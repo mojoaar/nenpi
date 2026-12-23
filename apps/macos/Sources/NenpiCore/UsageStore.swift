@@ -10,6 +10,7 @@ import Observation
   public private(set) var lastUpdated: Date?
   public private(set) var lastAttemptAt: Date?
   public private(set) var enabled: Set<ProviderID>
+  private var requestGeneration: [ProviderID: Int] = [:]
 
   init(
     providers: [any UsageProvider],
@@ -43,6 +44,8 @@ import Observation
     guard enabled.contains(id), let index = cards.firstIndex(where: { $0.provider == id }) else {
       return
     }
+    let generation = (requestGeneration[id] ?? 0) + 1
+    requestGeneration[id] = generation
     let resolved = credentials.resolve(id)
     guard let providerCredentials = resolved.providerCredentials else {
       cards[index].snapshot = nil
@@ -61,11 +64,15 @@ import Observation
 
     do {
       let result = try await provider.fetch(credentials: providerCredentials, now: now())
-      guard let currentIndex = cards.firstIndex(where: { $0.provider == id }) else { return }
+      guard requestGeneration[id] == generation,
+        let currentIndex = cards.firstIndex(where: { $0.provider == id })
+      else { return }
       cards[currentIndex].snapshot = result
       cards[currentIndex].state = .ok
     } catch {
-      guard let currentIndex = cards.firstIndex(where: { $0.provider == id }) else { return }
+      guard requestGeneration[id] == generation,
+        let currentIndex = cards.firstIndex(where: { $0.provider == id })
+      else { return }
       let errorKey = (error as? ProviderError)?.messageKey ?? ProviderError.unknown.messageKey
       if let old = cards[currentIndex].snapshot {
         cards[currentIndex].state = .stale(errorKey: errorKey, lastSuccess: old.updatedAt)

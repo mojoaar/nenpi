@@ -56,6 +56,17 @@ struct OpenCodeProvider: UsageProvider {
       let rolling: Window?
       let weekly: Window?
       let monthly: Window?
+
+      private enum CodingKeys: String, CodingKey {
+        case rolling, weekly, monthly
+      }
+
+      init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        rolling = (try? container.decodeIfPresent(Window.self, forKey: .rolling)) ?? nil
+        weekly = (try? container.decodeIfPresent(Window.self, forKey: .weekly)) ?? nil
+        monthly = (try? container.decodeIfPresent(Window.self, forKey: .monthly)) ?? nil
+      }
     }
 
     struct Window: Decodable {

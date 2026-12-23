@@ -45,6 +45,13 @@ struct CommandCodeMapperTests {
     #expect(overridden.windows.last?.value == .money(used: money("44.1937833337"), cap: money("100"), remaining: money("55.8062166663")))
   }
 
+  @Test func malformedWindowDoesNotDropOtherWindows() throws {
+    let body = Data(#"{"windowLimits":{"fiveHour":{"used":"bad","cap":14},"weekly":{"used":1,"cap":5,"resetAt":"2026-12-28T00:00:00.000Z"}},"credits":{"monthlyCredits":2}}"#.utf8)
+    let snap = try CommandCodeMapper.snapshot(credits: body, planID: "go", subscriptionLimit: nil, billingResetAt: nil, accountName: nil, now: now)
+    #expect(snap.windows.map(\.id) == [.weekly, .monthly])
+    #expect(snap.windows[0].resetAt == nil)
+  }
+
   @Test func partialAndInvalidResponses() throws {
     let partial = Data(#"{"windowLimits":{"weekly":{"used":1,"cap":5}},"credits":{"monthlyCredits":2}}"#.utf8)
     let snap = try CommandCodeMapper.snapshot(credits: partial, planID: "go", subscriptionLimit: nil, billingResetAt: nil, accountName: nil, now: now)
