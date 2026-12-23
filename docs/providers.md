@@ -244,16 +244,27 @@ the raw `planId`, else absent. Window order is fixed: 5-hour, weekly, monthly.
 Headers: `Authorization: Bearer <apiKey>`; when an organization id is known,
 also `x-opencode-org-id: <orgID>`.
 
-Expected response shape (fixture, matching OpenCode CLI's local
-`/api/experimental/usage/limits` `data.go` shape and the remote parser found
-in the CLI binary):
+Live response shape captured 2026-12-23 with a fresh API key (no
+`x-opencode-org-id` header was needed for that account):
 
 ```json
 {
   "usage": {
-    "rolling": { "percent": 0, "limited": false, "resetsAt": 1798041021000 },
-    "weekly": { "percent": 99, "limited": false, "resetsAt": 1798416000000 },
-    "monthly": { "percent": 0, "limited": false, "resetsAt": 1800620183000 }
+    "rolling": {
+      "status": "ok",
+      "percent": 0,
+      "resetsAt": "2026-12-23T15:50:21.000Z"
+    },
+    "weekly": {
+      "status": "ok",
+      "percent": 99,
+      "resetsAt": "2026-12-28T00:00:00.000Z"
+    },
+    "monthly": {
+      "status": "ok",
+      "percent": 0,
+      "resetsAt": "2027-01-22T12:16:23.000Z"
+    }
   }
 }
 ```
@@ -263,18 +274,18 @@ Mapping:
 - `usage.rolling` -> window `rolling`, `usage.weekly` -> `weekly`,
   `usage.monthly` -> `monthly` (in that order; omit absent entries).
 - Each entry needs numeric `percent`; value is percent points.
-  `limited` defaults to false; `resetsAt` is epoch milliseconds / 1000.
+- `status` is `ok` or `rate-limited`; `isLimited` is true only when `status`
+  is `rate-limited`.
+- `resetsAt` is an ISO 8601 timestamp (fractional seconds or plain).
+  Nenpi also tolerates the older fixture shape: boolean `limited` and epoch
+  millisecond `resetsAt`.
 - If no windows are present, or a present entry lacks `percent`, fail with
   `decode`.
 - Plan badge is always `Go`; account name is absent.
 
-Live probe status: as of 2026-12-23 the captured `opencode_usage.json` fixture
-is the reference shape from OpenCode's local API and CLI binary, not yet from
-a live authenticated remote call. Older stored API keys returned HTTP 401
-`api_key_expired`. Confirm the remote response once with a fresh API key
-before relying on it in a release; if the shape differs, update the fixture,
-parser and this section together. Nenpi calls the remote endpoint directly
-and never depends on OpenCode or its local service running.
+Nenpi calls the remote endpoint directly and never depends on OpenCode or its
+local service running. Older stored API keys return HTTP 401
+`api_key_expired`.
 
 ## Locales
 

@@ -1,1 +1,1 @@
-{"usage":{"rolling":{"percent":0,"limited":false,"resetsAt":1798041021000},"weekly":{"percent":99,"limited":false,"resetsAt":1798416000000},"monthly":{"percent":0,"limited":false,"resetsAt":1800620183000}}}
+{"usage":{"rolling":{"status":"ok","percent":0,"resetsAt":"2026-12-23T15:50:21.000Z"},"weekly":{"status":"ok","percent":99,"resetsAt":"2026-12-28T00:00:00.000Z"},"monthly":{"status":"ok","percent":0,"resetsAt":"2027-01-22T12:16:23.000Z"}}}

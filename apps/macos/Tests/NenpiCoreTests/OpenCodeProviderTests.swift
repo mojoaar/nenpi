@@ -44,7 +44,7 @@ struct OpenCodeProviderTests {
 
   @Test func sendsOrgHeaderAndLimitedFlag() async throws {
     let body = String(decoding: fixture(), as: UTF8.self)
-      .replacingOccurrences(of: "\"percent\":0,\"limited\":false,\"resetsAt\":1800620183000", with: "\"percent\":100,\"limited\":true,\"resetsAt\":1800620183000")
+      .replacingOccurrences(of: "\"monthly\":{\"status\":\"ok\",\"percent\":0,\"resetsAt\":\"2027-01-22T12:16:23.000Z\"}", with: "\"monthly\":{\"status\":\"rate-limited\",\"percent\":100,\"resetsAt\":\"2027-01-22T12:16:23.000Z\"}")
     let (client, log) = makeClient(data: Data(body.utf8))
     let provider = OpenCodeProvider(client: client, endpoint: endpoint)
     let snapshot = try await provider.fetch(credentials: ProviderCredentials(apiKey: "key", orgID: "org_123"), now: now)
@@ -56,7 +56,7 @@ struct OpenCodeProviderTests {
   }
 
   @Test func missingOptionalWindowsAndInvalidBody() async throws {
-    let partial = Data(#"{"usage":{"weekly":{"percent":99,"limited":false,"resetsAt":1798416000000},"monthly":{"percent":0,"limited":false,"resetsAt":1800620183000}}}"#.utf8)
+    let partial = Data(#"{"usage":{"weekly":{"status":"ok","percent":99,"resetsAt":"2026-12-28T00:00:00.000Z"},"monthly":{"status":"ok","percent":0,"resetsAt":"2027-01-22T12:16:23.000Z"}}}"#.utf8)
     let (client, _) = makeClient(data: partial)
     let snapshot = try await OpenCodeProvider(client: client, endpoint: endpoint)
       .fetch(credentials: ProviderCredentials(apiKey: "key", orgID: nil), now: now)

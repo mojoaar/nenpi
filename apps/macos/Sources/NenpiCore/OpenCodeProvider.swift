@@ -46,8 +46,8 @@ struct OpenCodeProvider: UsageProvider {
         return UsageWindow(
           id: id,
           value: .percent(window.percent),
-          resetAt: window.resetsAt.map { Date(timeIntervalSince1970: $0 / 1000) },
-          isLimited: window.limited ?? false
+          resetAt: window.resetDate,
+          isLimited: window.isLimited
         )
       }
     }
@@ -60,8 +60,35 @@ struct OpenCodeProvider: UsageProvider {
 
     struct Window: Decodable {
       let percent: Double
-      let limited: Bool?
-      let resetsAt: Double?
+      let resetDate: Date?
+      let isLimited: Bool
+
+      private enum CodingKeys: String, CodingKey {
+        case percent, status, limited, resetsAt
+      }
+
+      init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        percent = try container.decode(Double.self, forKey: .percent)
+        let status = try container.decodeIfPresent(String.self, forKey: .status)
+        let limited = try container.decodeIfPresent(Bool.self, forKey: .limited)
+        // Live API uses status "ok"/"rate-limited" and ISO resetsAt; keep the older fixture shape readable.
+        isLimited = status.map { $0 == "rate-limited" } ?? limited ?? false
+        if let text = try? container.decode(String.self, forKey: .resetsAt) {
+          resetDate = Self.parseISO8601(text)
+        } else if let millis = try? container.decode(Double.self, forKey: .resetsAt) {
+          resetDate = Date(timeIntervalSince1970: millis / 1000)
+        } else {
+          resetDate = nil
+        }
+      }
+
+      private static func parseISO8601(_ value: String) -> Date? {
+        let fractional = ISO8601DateFormatter()
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let date = fractional.date(from: value) { return date }
+        return ISO8601DateFormatter().date(from: value)
+      }
     }
   }
 }
