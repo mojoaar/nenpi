@@ -40,6 +40,12 @@ public final class LaunchAtLoginController: ObservableObject {
     bundleURL.resolvingSymlinksInPath().standardizedFileURL.deletingLastPathComponent().path == "/Applications"
   }
 
+  public func refresh() {
+    errorKey = nil
+    errorDetail = nil
+    apply(service.status)
+  }
+
   public func set(_ on: Bool) {
     errorKey = nil
     errorDetail = nil

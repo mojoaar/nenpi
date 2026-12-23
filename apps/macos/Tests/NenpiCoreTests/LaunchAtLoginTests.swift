@@ -138,4 +138,36 @@ struct LaunchAtLoginTests {
     #expect(LaunchAtLoginController.isBundleInApplications(URL(fileURLWithPath: "/Applications/Nenpi.app")))
     #expect(!LaunchAtLoginController.isBundleInApplications(URL(fileURLWithPath: "/Volumes/extdev/private/nenpi/dist/Nenpi.app")))
   }
+
+  @Test @MainActor func refreshUpdatesStatusAfterExternalChange() {
+    let service = FakeLaunchAtLoginService(status: .requiresApproval)
+    let controller = LaunchAtLoginController(service: service, isInstalledInApplications: true)
+    #expect(controller.isEnabled)
+    #expect(controller.noticeKey == "settings.launchAtLoginRequiresApproval")
+
+    service.status = .enabled
+    controller.refresh()
+    #expect(controller.isEnabled)
+    #expect(controller.noticeKey == nil)
+
+    service.status = .notRegistered
+    controller.refresh()
+    #expect(!controller.isEnabled)
+    #expect(controller.noticeKey == nil)
+  }
+
+  @Test @MainActor func refreshClearsPriorError() {
+    let service = FakeLaunchAtLoginService(status: .notRegistered)
+    service.registerError = FakeServiceError(errorDescription: "Operation not permitted")
+    let controller = LaunchAtLoginController(service: service, isInstalledInApplications: true)
+    controller.set(true)
+    #expect(controller.errorKey == "settings.launchAtLoginError")
+
+    service.status = .notRegistered
+    controller.refresh()
+
+    #expect(controller.errorKey == nil)
+    #expect(controller.errorDetail == nil)
+    #expect(!controller.isEnabled)
+  }
 }

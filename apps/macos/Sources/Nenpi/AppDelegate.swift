@@ -32,6 +32,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     Task { await model.store.refreshAll() }
   }
 
+  func applicationDidBecomeActive(_ notification: Notification) {
+    settingsWindowController?.refreshLaunchAtLogin()
+  }
+
   func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
     false
   }

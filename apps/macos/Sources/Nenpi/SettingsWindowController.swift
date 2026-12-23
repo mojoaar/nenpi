@@ -17,11 +17,16 @@ final class SettingsWindowController {
   }
 
   func show() {
+    launchAtLogin.refresh()
     let window = makeWindowIfNeeded()
     window.title = model.localization.t("settings.title")
     window.center()
     NSApp.activate(ignoringOtherApps: true)
     window.makeKeyAndOrderFront(nil)
+  }
+
+  func refreshLaunchAtLogin() {
+    launchAtLogin.refresh()
   }
 
   private func makeWindowIfNeeded() -> NSWindow {
