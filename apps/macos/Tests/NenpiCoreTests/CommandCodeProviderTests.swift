@@ -1,0 +1,150 @@
+import Foundation
+import Testing
+@testable import NenpiCore
+
+final class RequestLog: @unchecked Sendable {
+  private let lock = NSLock()
+  private var storage: [URLRequest] = []
+
+  func append(_ request: URLRequest) {
+    lock.lock(); defer { lock.unlock() }
+    storage.append(request)
+  }
+
+  var requests: [URLRequest] {
+    lock.lock(); defer { lock.unlock() }
+    return storage
+  }
+}
+
+struct CommandCodeProviderTests {
+  private let now = Date(timeIntervalSince1970: 1_800_000_000)
+  private func fixture(_ name: String) -> Data {
+    try! Data(contentsOf: TestPaths.fixturesDirectory.appendingPathComponent("\(name).json"))
+  }
+
+  private func makeClient(
+    whoami: (Int, Data)? = nil,
+    credits: (Int, Data)? = nil,
+    subscriptions: (Int, Data)? = nil
+  ) -> (StubHTTPClient, RequestLog) {
+    let log = RequestLog()
+    let whoamiBody = whoami ?? (200, fixture("commandcode_whoami"))
+    let creditsBody = credits ?? (200, fixture("commandcode_credits"))
+    let subscriptionsBody = subscriptions ?? (200, fixture("commandcode_subscriptions"))
+    let client = StubHTTPClient { request in
+      log.append(request)
+      let path = request.url?.path ?? ""
+      let (status, data): (Int, Data)
+      if path.hasSuffix("/alpha/whoami") {
+        data = whoamiBody.1; status = whoamiBody.0
+      } else if path.hasSuffix("/alpha/billing/credits") {
+        data = creditsBody.1; status = creditsBody.0
+      } else {
+        data = subscriptionsBody.1; status = subscriptionsBody.0
+      }
+      let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!
+      return (data, response)
+    }
+    return (client, log)
+  }
+
+  @Test func fetchesAccountPlanAndCredits() async throws {
+    let (client, log) = makeClient()
+    let provider = CommandCodeProvider(client: client)
+    let snapshot = try await provider.fetch(credentials: ProviderCredentials(apiKey: "tok", orgID: nil), now: now)
+    #expect(snapshot.provider == .commandCode)
+    #expect(snapshot.planName == "GOAT")
+    #expect(snapshot.accountName == "mojoaar")
+    #expect(snapshot.windows.map(\.id) == [.fiveHour, .weekly, .monthly])
+    #expect(snapshot.windows[2].resetAt == ISO8601DateFormatter().date(from: "2027-01-23T10:30:45Z"))
+    if case .money(_, let cap, _) = snapshot.windows[2].value {
+      #expect(cap == Money(amount: 70, currency: "USD"))
+    } else {
+      Issue.record("expected monthly money window")
+    }
+    #expect(snapshot.windows[0].isLimited)
+    #expect(log.requests.count == 3)
+    for request in log.requests {
+      #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer tok")
+    }
+  }
+
+  @Test func orgAccountAddsOrgIDQuery() async throws {
+    let whoami = Data(#"{"success":true,"user":{"id":"user_test","name":"Test User","email":"test@example.com","userName":"mojoaar"},"org":{"id":"org_123","name":"Acme"}}"#.utf8)
+    let (client, log) = makeClient(whoami: (200, whoami))
+    let provider = CommandCodeProvider(client: client)
+    _ = try await provider.fetch(credentials: ProviderCredentials(apiKey: "tok", orgID: nil), now: now)
+    let requests = log.requests
+    let whoamiRequest = requests.first { $0.url?.path.hasSuffix("/alpha/whoami") == true }!
+    let creditsRequest = requests.first { $0.url?.path.hasSuffix("/alpha/billing/credits") == true }!
+    let subsRequest = requests.first { $0.url?.path.hasSuffix("/alpha/billing/subscriptions") == true }!
+    #expect(whoamiRequest.url?.query?.contains("orgId") != true)
+    #expect(URLComponents(url: creditsRequest.url!, resolvingAgainstBaseURL: false)?.queryItems?.contains(URLQueryItem(name: "orgId", value: "org_123")) == true)
+    #expect(URLComponents(url: subsRequest.url!, resolvingAgainstBaseURL: false)?.queryItems?.contains(URLQueryItem(name: "orgId", value: "org_123")) == true)
+  }
+
+  @Test func optionalMetadataFailureDoesNotBreakCredits() async throws {
+    let (client, _) = makeClient(whoami: (500, Data()), subscriptions: (500, Data()))
+    let provider = CommandCodeProvider(client: client)
+    let snapshot = try await provider.fetch(credentials: ProviderCredentials(apiKey: "tok", orgID: nil), now: now)
+    #expect(snapshot.planName == nil)
+    #expect(snapshot.accountName == nil)
+    #expect(snapshot.windows.last?.value == .remainingCredits(Money(amount: Decimal(string: "55.8062166663")!, currency: "USD")))
+    #expect(snapshot.windows.last?.resetAt == nil)
+  }
+
+  @Test func subscriptionPeriodEndWithoutFractionalSeconds() async throws {
+    let body = String(decoding: fixture("commandcode_subscriptions"), as: UTF8.self)
+      .replacingOccurrences(of: "2027-01-23T10:30:45.000Z", with: "2027-01-23T10:30:45Z")
+    let (client, _) = makeClient(subscriptions: (200, Data(body.utf8)))
+    let snapshot = try await CommandCodeProvider(client: client)
+      .fetch(credentials: ProviderCredentials(apiKey: "tok", orgID: nil), now: now)
+    #expect(snapshot.windows[2].resetAt == ISO8601DateFormatter().date(from: "2027-01-23T10:30:45Z"))
+  }
+
+  @Test func creditsErrorsThrow() async {
+    let cases: [(Int, Data, ProviderError)] = [
+      (401, Data(), .unauthorized),
+      (500, Data(), .server(500)),
+      (200, Data("not json".utf8), .decode)
+    ]
+    for (status, data, expected) in cases {
+      let (client, _) = makeClient(credits: (status, data))
+      let provider = CommandCodeProvider(client: client)
+      do {
+        _ = try await provider.fetch(credentials: ProviderCredentials(apiKey: "tok", orgID: nil), now: now)
+        Issue.record("expected \(expected)")
+      } catch {
+        #expect(error as? ProviderError == expected)
+      }
+    }
+  }
+
+  @Test func proUsesCatalogUnlessSubscriptionAmountPresent() async throws {
+    let proBody = String(decoding: fixture("commandcode_subscriptions"), as: UTF8.self)
+      .replacingOccurrences(of: "\"planId\":\"individual-goat\"", with: "\"planId\":\"individual-pro\"")
+    let (client, _) = makeClient(subscriptions: (200, Data(proBody.utf8)))
+    let snapshot = try await CommandCodeProvider(client: client)
+      .fetch(credentials: ProviderCredentials(apiKey: "tok", orgID: nil), now: now)
+    if case .money(_, let cap, _) = snapshot.windows[2].value {
+      #expect(cap == Money(amount: 30, currency: "USD"))
+    } else {
+      Issue.record("expected monthly money window")
+    }
+
+    let withAmount = proBody.replacingOccurrences(
+      of: "\"planId\":\"individual-pro\",",
+      with: "\"planId\":\"individual-pro\",\"monthlyCredits\":80,"
+    )
+    let (client2, _) = makeClient(subscriptions: (200, Data(withAmount.utf8)))
+    let snapshot2 = try await CommandCodeProvider(client: client2)
+      .fetch(credentials: ProviderCredentials(apiKey: "tok", orgID: nil), now: now)
+    if case .money(_, let cap, let remaining) = snapshot2.windows[2].value {
+      #expect(cap == Money(amount: 80, currency: "USD"))
+      #expect(remaining == Money(amount: Decimal(string: "55.8062166663")!, currency: "USD"))
+    } else {
+      Issue.record("expected monthly money window")
+    }
+  }
+}
