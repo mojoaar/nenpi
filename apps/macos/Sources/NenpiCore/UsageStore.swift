@@ -85,7 +85,13 @@ import Observation
 
   public func refreshIfStale(maxAge: TimeInterval = 60) async {
     let current = now()
-    if !hasExpiredWindowReset(at: current) {
+    if hasExpiredWindowReset(at: current) {
+      // Don't hammer a failing API on every open while the expired snapshot remains.
+      let minimumRetryGap: TimeInterval = 5
+      if let lastAttemptAt, current.timeIntervalSince(lastAttemptAt) < minimumRetryGap {
+        return
+      }
+    } else {
       if let lastAttemptAt, current.timeIntervalSince(lastAttemptAt) < maxAge {
         return
       }

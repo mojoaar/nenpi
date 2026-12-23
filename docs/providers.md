@@ -62,7 +62,8 @@ amount and currency.
 
 - Fetch all enabled providers at app launch.
 - Opening the popover refreshes when the last attempt is older than 60 seconds,
-  or immediately when a stored window's reset time has already passed.
+  or when a stored window's reset time has already passed (at most once every
+  5 seconds so a failing API is not hammered on repeated opens).
 - While the popover stays open, refresh every 60 seconds. Closing it stops
   polling; there is no background polling while closed.
 - The popover header has a manual refresh button and shows `Updated HH:mm` for
@@ -161,7 +162,8 @@ Live response shape captured 2026-12-23:
 Field mapping:
 
 - `windowLimits.fiveHour` -> window `fiveHour`, value money `used` of `cap`
-  in USD, `isLimited = exceeded`, `resetAt` = epoch milliseconds / 1000.
+  in USD, `isLimited = exceeded`, `resetAt` = epoch milliseconds / 1000
+  (normalized below).
 - `windowLimits.weekly` -> window `weekly`, same mapping.
 - A missing, zero, negative or non-finite `resetAt` means no reset time
   (`nil`). The live API uses `resetAt: 0` after a window resets; never render

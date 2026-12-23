@@ -181,6 +181,43 @@ struct UsageStoreTests {
     #expect(cc.calls.count == 2)
   }
 
+  @Test @MainActor func testRefreshIfStaleExpiredResetStillRespectsShortRetryGap() async {
+    let clock = MutableClock(t0)
+    let resetAt = t0.addingTimeInterval(10)
+    let expiring = UsageWindow(
+      id: .fiveHour,
+      value: .money(
+        used: Money(amount: 14, currency: "USD"),
+        cap: Money(amount: 14, currency: "USD"),
+        remaining: nil
+      ),
+      resetAt: resetAt,
+      isLimited: true
+    )
+    let cc = FakeUsageProvider(id: .commandCode, result: .success(snapshot(.commandCode, now: t0, windows: [expiring])))
+    let store = UsageStore(
+      providers: [cc],
+      credentials: FakeCredentialResolver(),
+      enabled: [.commandCode],
+      now: { clock.now }
+    )
+    await store.refreshAll()
+    #expect(cc.calls.count == 1)
+
+    cc.result = .failure(.network)
+    clock.now = resetAt.addingTimeInterval(1)
+    await store.refreshIfStale()
+    #expect(cc.calls.count == 2)
+
+    clock.now = resetAt.addingTimeInterval(2)
+    await store.refreshIfStale()
+    #expect(cc.calls.count == 2)
+
+    clock.now = resetAt.addingTimeInterval(6)
+    await store.refreshIfStale()
+    #expect(cc.calls.count == 3)
+  }
+
   @Test @MainActor func testSlowRequestDoesNotOverwriteRemovedCredentials() async {
     let clock = MutableClock(t0)
     let cc = FakeUsageProvider(id: .commandCode, result: .success(snapshot(.commandCode, now: t0, windows: [window(10)])))
