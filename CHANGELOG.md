@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/mojoaar/nenpi/compare/v0.3.2...v0.4.0) (2026-12-23)
+
+
+### Features
+
+* audit fixes, disk cache, and settings improvements ([#13](https://github.com/mojoaar/nenpi/issues/13)) ([04e6c41](https://github.com/mojoaar/nenpi/commit/04e6c41daa8198ba882e2713acbaf67b7970d3a4))
+
 ## [0.3.2](https://github.com/mojoaar/nenpi/compare/v0.3.1...v0.3.2) (2026-12-23)
 
 
