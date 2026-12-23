@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/mojoaar/nenpi/compare/v0.3.0...v0.3.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **settings:** make launch at login reliable and actionable ([#9](https://github.com/mojoaar/nenpi/issues/9)) ([ff10b87](https://github.com/mojoaar/nenpi/commit/ff10b87f4d6045e9a633fbe1262020409e0effb4))
+
 ## [0.3.0](https://github.com/mojoaar/nenpi/compare/v0.2.0...v0.3.0) (2026-12-23)
 
 
