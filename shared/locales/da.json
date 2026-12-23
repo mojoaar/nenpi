@@ -56,6 +56,8 @@
   "language.da": "Dansk",
   "settings.launchAtLogin": "Start ved logind",
   "settings.launchAtLoginError": "Kunne ikke opdatere logind-element.",
+  "settings.launchAtLoginRequiresApproval": "Godkend Nenpi i Systemindstillinger › Generelt › Loginobjekter og baggrundsprocesser.",
+  "settings.launchAtLoginNeedsApplications": "Flyt Nenpi til Programmer for at bruge start ved logind.",
   "settings.keychainError": "Kunne ikke gemme nøglen i Nøglering.",
   "settings.organizationID": "Organisations-ID (valgfrit)",
   "accessibility.refresh": "Opdatér forbrug",

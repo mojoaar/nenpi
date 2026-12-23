@@ -56,6 +56,8 @@
   "language.da": "Dansk",
   "settings.launchAtLogin": "Launch at login",
   "settings.launchAtLoginError": "Couldn't update login item.",
+  "settings.launchAtLoginRequiresApproval": "Approve Nenpi in System Settings › General › Login Items & Background.",
+  "settings.launchAtLoginNeedsApplications": "Move Nenpi to Applications to use launch at login.",
   "settings.keychainError": "Couldn't save the key to Keychain.",
   "settings.organizationID": "Organization ID (optional)",
   "accessibility.refresh": "Refresh usage",
