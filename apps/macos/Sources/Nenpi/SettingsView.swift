@@ -45,7 +45,10 @@ struct SettingsView: View {
       model: model,
       onLanguageChange: onLanguageChange,
       form: SettingsFormState(),
-      launchAtLogin: LaunchAtLoginController()
+      launchAtLogin: LaunchAtLoginController(
+        service: SystemLaunchAtLoginService(),
+        isInstalledInApplications: LaunchAtLoginController.isBundleInApplications()
+      )
     )
   }
 
@@ -192,11 +195,24 @@ struct SettingsView: View {
         .toggleStyle(.switch)
         .accessibilityLabel(loc.t("settings.launchAtLogin"))
       }
+      if let noticeKey = launchAtLogin.noticeKey {
+        Label(loc.t(noticeKey), systemImage: "info.circle")
+          .font(.caption)
+          .foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+      }
       if let errorKey = launchAtLogin.errorKey {
         Label(loc.t(errorKey), systemImage: "exclamationmark.triangle.fill")
           .font(.caption)
           .foregroundStyle(.red)
           .fixedSize(horizontal: false, vertical: true)
+        if let detail = launchAtLogin.errorDetail {
+          Text(detail)
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .textSelection(.enabled)
+        }
       }
     }
     .padding(12)

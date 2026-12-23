@@ -6,7 +6,10 @@ import SwiftUI
 final class SettingsWindowController {
   private let model: AppModel
   private let formState = SettingsFormState()
-  private let launchAtLogin = LaunchAtLoginController()
+  private let launchAtLogin = LaunchAtLoginController(
+    service: SystemLaunchAtLoginService(),
+    isInstalledInApplications: LaunchAtLoginController.isBundleInApplications()
+  )
   private var window: NSWindow?
 
   init(model: AppModel) {
