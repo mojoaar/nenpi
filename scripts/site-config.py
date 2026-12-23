@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Sync the static site URL and Umami tracker from site/config.json."""
+
+from __future__ import annotations
+
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = ROOT / "site"
+CONFIG = SITE / "config.json"
+INDEX = SITE / "index.html"
+SITEMAP = SITE / "sitemap.xml"
+ROBOTS = SITE / "robots.txt"
+
+CANONICAL_RE = re.compile(r'<link rel="canonical" href="(https?://[^/"]+)/?">')
+UMAMI_RE = re.compile(r"\n?[ \t]*<!-- umami:start -->.*?<!-- umami:end -->", re.S)
+
+
+def load_config() -> dict:
+    config = json.loads(CONFIG.read_text())
+    url = str(config.get("url", "")).strip().rstrip("/")
+    if not re.match(r"^https?://[^/\s]+$", url):
+        raise SystemExit(f"Invalid site url in {CONFIG.relative_to(ROOT)}: {url!r}")
+    return config | {"url": url}
+
+
+def sync_origin(path: Path, old: str, new: str) -> bool:
+    text = path.read_text()
+    if old != new:
+        if old not in text and new not in text:
+            raise SystemExit(f"No site URL found in {path.relative_to(ROOT)}")
+        text = text.replace(old, new)
+    if text != path.read_text():
+        path.write_text(text)
+        return True
+    return False
+
+
+def render_umami(umami: dict) -> str:
+    website_id = str(umami.get("websiteId", "")).strip()
+    if not website_id:
+        return ""
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", website_id):
+        raise SystemExit(f"Invalid Umami websiteId: {website_id!r}")
+    src = str(umami.get("scriptSrc", "https://cloud.umami.is/script.js")).strip()
+    if not re.match(r"^(https?://|/)", src):
+        raise SystemExit(f"Invalid Umami scriptSrc: {src!r}")
+    attrs = [
+        f'defer src="{html.escape(src, quote=True)}"',
+        f'data-website-id="{website_id}"',
+    ]
+    domains = str(umami.get("domains", "")).strip()
+    if domains:
+        attrs.append(f'data-domains="{html.escape(domains, quote=True)}"')
+    if umami.get("doNotTrack", True):
+        attrs.append('data-do-not-track="true"')
+    return (
+        "  <!-- umami:start -->\n"
+        f"  <script {' '.join(attrs)}></script>\n"
+        "  <!-- umami:end -->\n"
+    )
+
+
+def sync_html(config: dict) -> bool:
+    original = INDEX.read_text()
+    match = CANONICAL_RE.search(original)
+    if not match:
+        raise SystemExit("Missing canonical link in site/index.html")
+    old = match.group(1)
+    text = original.replace(old, config["url"]) if old != config["url"] else original
+    text = UMAMI_RE.sub("", text)
+    tracker = render_umami(config.get("umami", {}))
+    if tracker:
+        if "</head>" not in text:
+            raise SystemExit("Missing </head> in site/index.html")
+        text = text.replace("</head>", tracker + "</head>", 1)
+    if text != original:
+        INDEX.write_text(text)
+        return True
+    return False
+
+
+def main() -> None:
+    config = load_config()
+    old_url = CANONICAL_RE.search(INDEX.read_text())
+    if not old_url:
+        raise SystemExit("Missing canonical link in site/index.html")
+    old = old_url.group(1)
+    changed = []
+    if sync_html(config):
+        changed.append(INDEX)
+    for path in (SITEMAP, ROBOTS):
+        if sync_origin(path, old, config["url"]):
+            changed.append(path)
+    for path in changed:
+        print(f"Updated {path.relative_to(ROOT)}")
+    if not changed:
+        print("Site already matches config.json")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

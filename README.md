@@ -86,6 +86,18 @@ bash apps/macos/scripts/build-app.sh
 The second command builds a universal release and writes
 `dist/Nenpi-<version>.zip` plus `dist/Nenpi.app`. Tests use Swift Testing.
 
+## Landing page
+
+The static landing page lives in `site/` and is served directly by Caddy. Set
+the public URL and Umami analytics in `site/config.json`, then run:
+
+```sh
+python3 scripts/site-config.py
+```
+
+The script updates the canonical and social URLs plus `sitemap.xml` and
+`robots.txt`. Leave `umami.websiteId` empty to disable analytics.
+
 ## Repository layout
 
 ```text
@@ -93,10 +105,11 @@ apps/macos/        SwiftPM package, tests, app bundle script, resources
 apps/linux/        placeholder for the later tray app
 shared/locales/    en.json and da.json UI strings (parity-tested)
 shared/branding/   SVG masters, PNG exports, favicon, social preview
+site/              static landing page (zero dependencies, served by Caddy)
 docs/screenshots/  README showcase images
 docs/providers.md  portable provider and formatting spec
 docs/brand.md      mark, colours, clear space, voice and usage rules
-scripts/           branding export script
+scripts/           branding export and site config scripts
 ```
 
 The same repository will host the Linux tray app as a small sibling that
