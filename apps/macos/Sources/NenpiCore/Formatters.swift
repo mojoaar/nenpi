@@ -1,21 +1,21 @@
 import Foundation
 
-struct Formatters: Sendable {
-  let timeZone: TimeZone
+public struct Formatters: Sendable {
+  public let timeZone: TimeZone
 
-  init(timeZone: TimeZone = .current) {
+  public init(timeZone: TimeZone = .current) {
     self.timeZone = timeZone
   }
 
-  func date(_ d: Date) -> String { format("yyyy-MM-dd", d) }
-  func time(_ d: Date) -> String { format("HH:mm", d) }
-  func dateTime(_ d: Date) -> String { format("yyyy-MM-dd HH:mm", d) }
+  public func date(_ d: Date) -> String { format("yyyy-MM-dd", d) }
+  public func time(_ d: Date) -> String { format("HH:mm", d) }
+  public func dateTime(_ d: Date) -> String { format("yyyy-MM-dd HH:mm", d) }
 
-  func percent(_ points: Double) -> String {
+  public func percent(_ points: Double) -> String {
     String(format: "%.0f%%", locale: Locale(identifier: "en_US_POSIX"), points)
   }
 
-  func resetDate(_ resetAt: Date, now: Date) -> String {
+  public func resetDate(_ resetAt: Date, now: Date) -> String {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = timeZone
     return calendar.isDate(resetAt, inSameDayAs: now) ? time(resetAt) : dateTime(resetAt)

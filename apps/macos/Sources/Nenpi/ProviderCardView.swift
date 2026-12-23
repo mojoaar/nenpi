@@ -1,0 +1,153 @@
+import NenpiCore
+import SwiftUI
+
+@MainActor
+struct ProviderCardView: View {
+  private static let bodyMinHeight: CGFloat = 152
+  private static let unauthorizedKey = "error.unauthorized"
+
+  let card: ProviderCardState
+  let localization: Localization
+  let formatters: Formatters
+  let moneyFormatter: MoneyFormatter
+  let now: Date
+  let onOpenSettings: () -> Void
+
+  @Environment(\.colorSchemeContrast) private var colorSchemeContrast
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 9) {
+      topLine
+      bodyContent
+    }
+    .padding(10)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .background(
+      RoundedRectangle(cornerRadius: 11, style: .continuous)
+        .fill(Color.primary.opacity(colorSchemeContrast == .increased ? 0.07 : 0.05))
+    )
+    .overlay(
+      RoundedRectangle(cornerRadius: 11, style: .continuous)
+        .strokeBorder(
+          Color.primary.opacity(colorSchemeContrast == .increased ? 0.26 : 0.08),
+          lineWidth: 1
+        )
+    )
+  }
+
+  private var topLine: some View {
+    HStack(alignment: .center, spacing: 6) {
+      Text(localization.t(card.provider.nameKey))
+        .font(.system(size: 13, weight: .semibold))
+        .lineLimit(1)
+        .layoutPriority(1)
+      if let plan = card.snapshot?.planName, !plan.isEmpty {
+        Text(plan.uppercased())
+          .font(.caption2.weight(.semibold))
+          .foregroundStyle(Color.primary.opacity(0.75))
+          .lineLimit(1)
+          .padding(.horizontal, 6)
+          .padding(.vertical, 2)
+          .background(Capsule().fill(Color.primary.opacity(0.08)))
+      }
+      Spacer(minLength: 6)
+      if let account = card.snapshot?.accountName, !account.isEmpty {
+        Text(account)
+          .font(.caption2)
+          .foregroundStyle(.secondary)
+          .lineLimit(1)
+          .truncationMode(.middle)
+      }
+    }
+    .frame(minHeight: 20)
+  }
+
+  @ViewBuilder
+  private var bodyContent: some View {
+    switch card.state {
+    case .loading:
+      if let snapshot = card.snapshot {
+        windows(snapshot)
+      } else {
+        placeholders
+      }
+    case .ok:
+      if let snapshot = card.snapshot {
+        windows(snapshot)
+      } else {
+        placeholders
+      }
+    case .stale(let errorKey, let lastSuccess):
+      if let snapshot = card.snapshot {
+        VStack(alignment: .leading, spacing: 8) {
+          windows(snapshot)
+          Text(localization.t("state.stale", [formatters.time(lastSuccess)]))
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+            .monospacedDigit()
+            .fixedSize(horizontal: false, vertical: true)
+        }
+      } else {
+        message(
+          localization.t(errorKey),
+          showSettings: errorKey == Self.unauthorizedKey
+        )
+      }
+    case .missingCredentials:
+      message(localization.t("state.missingKey"), showSettings: true)
+    case .failed(let errorKey):
+      message(
+        localization.t(errorKey),
+        showSettings: errorKey == Self.unauthorizedKey
+      )
+    }
+  }
+
+  private func windows(_ snapshot: ProviderSnapshot) -> some View {
+    VStack(alignment: .leading, spacing: 8) {
+      ForEach(snapshot.windows) { window in
+        UsageRowView(
+          window: window,
+          localization: localization,
+          formatters: formatters,
+          moneyFormatter: moneyFormatter,
+          now: now
+        )
+      }
+    }
+    .frame(maxWidth: .infinity, minHeight: Self.bodyMinHeight, alignment: .topLeading)
+  }
+
+  private var placeholders: some View {
+    VStack(spacing: 14) {
+      ForEach(0..<3, id: \.self) { _ in
+        Capsule()
+          .fill(Color.primary.opacity(0.06))
+          .frame(maxWidth: .infinity)
+          .frame(height: 22)
+      }
+    }
+    .frame(maxWidth: .infinity, minHeight: Self.bodyMinHeight, alignment: .center)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(localization.t("header.notUpdated"))
+  }
+
+  private func message(_ text: String, showSettings: Bool) -> some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Text(text)
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
+        .multilineTextAlignment(.leading)
+      if showSettings {
+        Button(localization.t("action.openSettings")) {
+          onOpenSettings()
+        }
+        .buttonStyle(.plain)
+        .font(.caption.weight(.medium))
+        .foregroundStyle(Color.accentColor)
+      }
+    }
+    .frame(maxWidth: .infinity, minHeight: Self.bodyMinHeight, alignment: .leading)
+  }
+}

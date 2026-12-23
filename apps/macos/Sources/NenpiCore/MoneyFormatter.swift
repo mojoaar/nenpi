@@ -1,18 +1,22 @@
 import Foundation
 
-struct CurrencyConverter: Sendable {
-  let convert: @Sendable (Money) -> Money
-  static let identity = CurrencyConverter { $0 }
+public struct CurrencyConverter: Sendable {
+  public let convert: @Sendable (Money) -> Money
+  public static let identity = CurrencyConverter { $0 }
+
+  public init(convert: @escaping @Sendable (Money) -> Money) {
+    self.convert = convert
+  }
 }
 
-struct MoneyFormatter: Sendable {
-  let converter: CurrencyConverter
+public struct MoneyFormatter: Sendable {
+  public let converter: CurrencyConverter
 
-  init(converter: CurrencyConverter = .identity) {
+  public init(converter: CurrencyConverter = .identity) {
     self.converter = converter
   }
 
-  func string(from money: Money) -> String {
+  public func string(from money: Money) -> String {
     let converted = converter.convert(money)
     let formatter = NumberFormatter()
     formatter.locale = Locale(identifier: "en_US")

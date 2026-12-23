@@ -1,6 +1,5 @@
 import AppKit
 import NenpiCore
-import SwiftUI
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -21,21 +20,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     self.model = model
     settingsWindowController = settings
 
-    let placeholder = AnyView(
-      VStack(spacing: 12) {
-        Text("Nenpi")
-          .font(.headline)
-        Button(model.localization.t("action.settings")) {
-          settings.show()
-        }
-      }
-      .padding(24)
-    )
-
     statusItemController = StatusItemController(
       icon: icon,
-      rootView: placeholder,
-      onOpenSettings: { settings.show() }
+      model: model,
+      onOpenSettings: { [weak self] in
+        self?.statusItemController?.closePopover()
+        self?.settingsWindowController?.show()
+      }
     )
 
     Task { await model.store.refreshAll() }
