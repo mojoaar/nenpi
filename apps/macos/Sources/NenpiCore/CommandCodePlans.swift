@@ -1,0 +1,31 @@
+import Foundation
+
+enum CommandCodePlans {
+  private static let pools: [String: (amount: Decimal, name: String)] = [
+    "go": (10, "Go"),
+    "goat": (70, "GOAT"),
+    "pro": (30, "Pro"),
+    "provider": (15, "Provider"),
+    "max": (150, "Max"),
+    "ultra": (300, "Ultra"),
+    "teamspro": (40, "Teams Pro")
+  ]
+
+  static func monthlyPool(for planID: String) -> Money? {
+    guard let entry = pools[normalize(planID)] else { return nil }
+    return Money(amount: entry.amount, currency: "USD")
+  }
+
+  static func displayName(for planID: String) -> String {
+    pools[normalize(planID)]?.name ?? planID
+  }
+
+  static func normalize(_ planID: String) -> String {
+    var value = planID.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    for prefix in ["individual-", "personal-"] where value.hasPrefix(prefix) {
+      value.removeFirst(prefix.count)
+      break
+    }
+    return String(value.filter { $0.isASCII && ($0.isLetter || $0.isNumber) })
+  }
+}
