@@ -78,6 +78,12 @@ struct SettingsView: View {
           .foregroundStyle(.secondary)
         generalCard(loc: loc)
       }
+      VStack(alignment: .leading, spacing: 8) {
+        Text(loc.t("settings.about"))
+          .font(.system(size: 13, weight: .semibold))
+          .foregroundStyle(.secondary)
+        aboutCard(loc: loc)
+      }
     }
     .padding(20)
     .frame(width: 420, alignment: .leading)
@@ -185,6 +191,39 @@ struct SettingsView: View {
     .overlay(
       RoundedRectangle(cornerRadius: 10, style: .continuous)
         .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+    )
+  }
+
+  private func aboutCard(loc: Localization) -> some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Text("Nenpi \(appVersion)")
+        .font(.system(size: 13, weight: .semibold))
+      Link(destination: URL(string: "https://johansen.foo")!) {
+        Text(loc.t("settings.aboutAuthor"))
+          .font(.caption)
+      }
+      .accessibilityLabel(loc.t("settings.aboutAuthor"))
+      Link(destination: URL(string: "https://github.com/mojoaar/nenpi")!) {
+        Text(loc.t("settings.aboutSource"))
+          .font(.caption)
+      }
+      .accessibilityLabel(loc.t("settings.aboutSource"))
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(12)
+    .background(
+      RoundedRectangle(cornerRadius: 10, style: .continuous)
+        .fill(Color(nsColor: .controlBackgroundColor))
+    )
+    .overlay(
+      RoundedRectangle(cornerRadius: 10, style: .continuous)
+        .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+    )
+  }
+
+  private var appVersion: String {
+    AppVersion.display(
+      shortVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
     )
   }
 
