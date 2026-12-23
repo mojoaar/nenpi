@@ -11,7 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let icon = Bundle.main.url(forResource: "MenuBarIcon", withExtension: "pdf")
       .flatMap { NSImage(contentsOf: $0) }
     icon?.isTemplate = true
-    icon?.size = NSSize(width: 18, height: 18)
+    icon?.size = NSSize(width: 20, height: 20)
 
     let localeDirectory = (Bundle.main.resourceURL ?? Bundle.main.bundleURL)
       .appendingPathComponent("locales", isDirectory: true)

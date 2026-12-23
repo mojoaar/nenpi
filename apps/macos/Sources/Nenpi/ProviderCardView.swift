@@ -3,10 +3,10 @@ import SwiftUI
 
 @MainActor
 struct ProviderCardView: View {
-  private static let bodyMinHeight: CGFloat = 152
   private static let unauthorizedKey = "error.unauthorized"
 
   let card: ProviderCardState
+  let style: DisplayStyle
   let localization: Localization
   let formatters: Formatters
   let moneyFormatter: MoneyFormatter
@@ -15,21 +15,37 @@ struct ProviderCardView: View {
 
   @Environment(\.colorSchemeContrast) private var colorSchemeContrast
 
+  private var bodyMinHeight: CGFloat {
+    switch style {
+    case .cards, .focus: return 152
+    case .rings: return 118
+    case .dense: return 72
+    }
+  }
+
+  private var loadedMinHeight: CGFloat? {
+    style == .dense ? nil : bodyMinHeight
+  }
+
   var body: some View {
-    VStack(alignment: .leading, spacing: 9) {
+    VStack(alignment: .leading, spacing: style == .dense ? 6 : 9) {
       topLine
       bodyContent
     }
-    .padding(10)
+    .padding(style == .dense ? 0 : 10)
     .frame(maxWidth: .infinity, alignment: .leading)
     .background(
       RoundedRectangle(cornerRadius: 11, style: .continuous)
-        .fill(Color.primary.opacity(colorSchemeContrast == .increased ? 0.07 : 0.05))
+        .fill(style == .dense
+          ? Color.clear
+          : Color.primary.opacity(colorSchemeContrast == .increased ? 0.07 : 0.05))
     )
     .overlay(
       RoundedRectangle(cornerRadius: 11, style: .continuous)
         .strokeBorder(
-          Color.primary.opacity(colorSchemeContrast == .increased ? 0.26 : 0.08),
+          style == .dense
+            ? Color.clear
+            : Color.primary.opacity(colorSchemeContrast == .increased ? 0.26 : 0.08),
           lineWidth: 1
         )
     )
@@ -104,18 +120,50 @@ struct ProviderCardView: View {
   }
 
   private func windows(_ snapshot: ProviderSnapshot) -> some View {
-    VStack(alignment: .leading, spacing: 8) {
-      ForEach(snapshot.windows) { window in
-        UsageRowView(
-          window: window,
-          localization: localization,
-          formatters: formatters,
-          moneyFormatter: moneyFormatter,
-          now: now
-        )
+    windowsContent(snapshot)
+      .frame(maxWidth: .infinity, minHeight: loadedMinHeight, alignment: .topLeading)
+  }
+
+  @ViewBuilder
+  private func windowsContent(_ snapshot: ProviderSnapshot) -> some View {
+    switch style {
+    case .cards:
+      VStack(alignment: .leading, spacing: 8) {
+        ForEach(snapshot.windows) { window in
+          UsageRowView(
+            window: window,
+            localization: localization,
+            formatters: formatters,
+            moneyFormatter: moneyFormatter,
+            now: now
+          )
+        }
       }
+    case .focus:
+      FocusWindowsView(
+        snapshot: snapshot,
+        localization: localization,
+        formatters: formatters,
+        moneyFormatter: moneyFormatter,
+        now: now
+      )
+    case .rings:
+      RingsWindowsView(
+        snapshot: snapshot,
+        localization: localization,
+        formatters: formatters,
+        moneyFormatter: moneyFormatter,
+        now: now
+      )
+    case .dense:
+      DenseWindowsView(
+        snapshot: snapshot,
+        localization: localization,
+        formatters: formatters,
+        moneyFormatter: moneyFormatter,
+        now: now
+      )
     }
-    .frame(maxWidth: .infinity, minHeight: Self.bodyMinHeight, alignment: .topLeading)
   }
 
   private var placeholders: some View {
@@ -127,7 +175,7 @@ struct ProviderCardView: View {
           .frame(height: 22)
       }
     }
-    .frame(maxWidth: .infinity, minHeight: Self.bodyMinHeight, alignment: .center)
+    .frame(maxWidth: .infinity, minHeight: bodyMinHeight, alignment: .center)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(localization.t("header.notUpdated"))
   }
@@ -148,6 +196,6 @@ struct ProviderCardView: View {
         .foregroundStyle(Color.accentColor)
       }
     }
-    .frame(maxWidth: .infinity, minHeight: Self.bodyMinHeight, alignment: .leading)
+    .frame(maxWidth: .infinity, minHeight: bodyMinHeight, alignment: .leading)
   }
 }

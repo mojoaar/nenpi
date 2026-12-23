@@ -46,8 +46,10 @@ Nenpi never writes keys to preferences, logs or disk fixtures.
   account belongs to an organization, the optional organization id belongs in
   Keychain account `openCodeGo.orgID` and is sent as `x-opencode-org-id`.
 
-Open **Settings…** from the popover footer to manage keys, enable or disable
-providers, pick the language, or turn on launch at login.
+Open **Settings…** from the popover footer, or right-click the menu-bar icon,
+to manage keys, enable or disable providers, choose the popover display style
+(Cards by default, plus Focus, Rings and Dense), pick the language, or turn on
+launch at login. The same right-click menu can quit Nenpi.
 
 ### Behaviour
 

@@ -91,25 +91,49 @@ struct PopoverView: View {
     .accessibilityHidden(true)
   }
 
+  @ViewBuilder
   private func cards(
     localization: Localization,
     formatters: Formatters,
     moneyFormatter: MoneyFormatter,
     now: Date
   ) -> some View {
-    VStack(spacing: 8) {
-      ForEach(model.store.cards, id: \.provider) { card in
-        ProviderCardView(
-          card: card,
-          localization: localization,
-          formatters: formatters,
-          moneyFormatter: moneyFormatter,
-          now: now,
-          onOpenSettings: onOpenSettings
-        )
+    let style = model.displayStyle
+    if style == .dense {
+      VStack(spacing: 0) {
+        ForEach(Array(model.store.cards.indices), id: \.self) { index in
+          if index > 0 {
+            Divider().padding(.vertical, 9)
+          }
+          ProviderCardView(
+            card: model.store.cards[index],
+            style: style,
+            localization: localization,
+            formatters: formatters,
+            moneyFormatter: moneyFormatter,
+            now: now,
+            onOpenSettings: onOpenSettings
+          )
+        }
       }
+      .padding(.horizontal, 14)
+      .padding(.vertical, 10)
+    } else {
+      VStack(spacing: 8) {
+        ForEach(model.store.cards, id: \.provider) { card in
+          ProviderCardView(
+            card: card,
+            style: style,
+            localization: localization,
+            formatters: formatters,
+            moneyFormatter: moneyFormatter,
+            now: now,
+            onOpenSettings: onOpenSettings
+          )
+        }
+      }
+      .padding(12)
     }
-    .padding(12)
   }
 
   private func footer(localization: Localization) -> some View {

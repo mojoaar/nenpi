@@ -34,7 +34,7 @@ cut-out, so the petrol background shows through the flame's inner shape.
 - **Marketing mark:** `shared/branding/nenpi-mark.svg` plus generated PNGs and
   favicon. Always on the petrol-blue squircle.
 - **Menu-bar icon:** solid monochrome flame silhouette only, no cut-out
-  (`shared/branding/nenpi-menubar.svg`, exported as an 18×18 pt vector PDF).
+  (`shared/branding/nenpi-menubar.svg`, exported as a 20×20 pt vector PDF).
   Use as a macOS template image so it adapts to light and dark menu bars.
 - **Wordmark and lockup:** `wordmark.svg` and `nenpi-lockup.svg`.
 
@@ -50,7 +50,7 @@ cut-out, so the petrol background shows through the flame's inner shape.
 ### Clear space and minimum sizes
 
 - Keep clear space of at least 25% of the mark width on all sides.
-- Minimum sizes: app icon 16 px, favicon 32 px, menu-bar icon 18 pt.
+- Minimum sizes: app icon 16 px, favicon 32 px, menu-bar icon 20 pt.
 
 ### Light and dark use
 
