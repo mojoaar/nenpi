@@ -148,6 +148,31 @@ struct UsageStoreTests {
     #expect(failing.calls.count == 2)
   }
 
+  @Test @MainActor func testSlowRequestDoesNotOverwriteRemovedCredentials() async {
+    let clock = MutableClock(t0)
+    let cc = FakeUsageProvider(id: .commandCode, result: .success(snapshot(.commandCode, now: t0, windows: [window(10)])))
+    cc.delay = 0.15
+    let resolver = FakeCredentialResolver()
+    let store = UsageStore(
+      providers: [cc],
+      credentials: resolver,
+      enabled: [.commandCode],
+      now: { clock.now }
+    )
+
+    let first = Task { await store.refresh(.commandCode) }
+    while cc.calls.isEmpty {
+      try? await Task.sleep(nanoseconds: 5_000_000)
+    }
+    resolver.credentials[.commandCode] = nil
+    await store.refresh(.commandCode)
+    await first.value
+
+    let card = store.cards.first { $0.provider == .commandCode }!
+    #expect(card.state == .missingCredentials)
+    #expect(card.snapshot == nil)
+  }
+
   @Test @MainActor func testSetEnabledRemovesAndFetchesOnlyEnabled() async {
     let clock = MutableClock(t0)
     let cc = FakeUsageProvider(id: .commandCode, result: .success(snapshot(.commandCode, now: t0)))

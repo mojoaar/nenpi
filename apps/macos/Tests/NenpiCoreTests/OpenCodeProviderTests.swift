@@ -55,6 +55,14 @@ struct OpenCodeProviderTests {
     #expect(snapshot.windows[2].level == .reached)
   }
 
+  @Test func malformedWindowIsSkipped() async throws {
+    let body = Data(#"{"usage":{"rolling":{"status":"ok","resetsAt":"2026-12-28T00:00:00.000Z"},"weekly":{"status":"ok","percent":99,"resetsAt":"2026-12-28T00:00:00.000Z"},"monthly":{"status":"ok","percent":0,"resetsAt":"2027-01-22T12:16:23.000Z"}}}"#.utf8)
+    let (client, _) = makeClient(data: body)
+    let snapshot = try await OpenCodeProvider(client: client, endpoint: endpoint)
+      .fetch(credentials: ProviderCredentials(apiKey: "key", orgID: nil), now: now)
+    #expect(snapshot.windows.map(\.id) == [.weekly, .monthly])
+  }
+
   @Test func missingOptionalWindowsAndInvalidBody() async throws {
     let partial = Data(#"{"usage":{"weekly":{"status":"ok","percent":99,"resetsAt":"2026-12-28T00:00:00.000Z"},"monthly":{"status":"ok","percent":0,"resetsAt":"2027-01-22T12:16:23.000Z"}}}"#.utf8)
     let (client, _) = makeClient(data: partial)

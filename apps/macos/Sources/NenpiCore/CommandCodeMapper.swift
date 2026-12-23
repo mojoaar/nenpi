@@ -71,6 +71,16 @@ enum CommandCodeMapper {
   private struct WindowLimits: Decodable {
     let fiveHour: WindowData?
     let weekly: WindowData?
+
+    private enum CodingKeys: String, CodingKey {
+      case fiveHour, weekly
+    }
+
+    init(from decoder: Decoder) throws {
+      let container = try decoder.container(keyedBy: CodingKeys.self)
+      fiveHour = (try? container.decodeIfPresent(WindowData.self, forKey: .fiveHour)) ?? nil
+      weekly = (try? container.decodeIfPresent(WindowData.self, forKey: .weekly)) ?? nil
+    }
   }
 
   private struct WindowData: Decodable {
@@ -78,5 +88,17 @@ enum CommandCodeMapper {
     let cap: Decimal?
     let exceeded: Bool?
     let resetAt: Double?
+
+    private enum CodingKeys: String, CodingKey {
+      case used, cap, exceeded, resetAt
+    }
+
+    init(from decoder: Decoder) throws {
+      let container = try decoder.container(keyedBy: CodingKeys.self)
+      used = (try? container.decodeIfPresent(Decimal.self, forKey: .used)) ?? nil
+      cap = (try? container.decodeIfPresent(Decimal.self, forKey: .cap)) ?? nil
+      exceeded = (try? container.decodeIfPresent(Bool.self, forKey: .exceeded)) ?? nil
+      resetAt = (try? container.decodeIfPresent(Double.self, forKey: .resetAt)) ?? nil
+    }
   }
 }

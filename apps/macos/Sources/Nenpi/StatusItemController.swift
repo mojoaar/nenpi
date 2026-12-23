@@ -60,7 +60,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
       while !Task.isCancelled {
         try? await Task.sleep(for: .seconds(60))
         if Task.isCancelled { return }
-        await model.store.refreshIfStale()
+        await model.store.refreshAll()
       }
     }
   }
