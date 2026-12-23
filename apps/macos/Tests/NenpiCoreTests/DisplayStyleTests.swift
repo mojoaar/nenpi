@@ -40,6 +40,9 @@ struct DisplayStyleTests {
     #expect(preferences.displayStyle == .cards)
     preferences.setDisplayStyle(.rings)
     #expect(AppPreferences(defaults: defaults).displayStyle == .rings)
+
+    defaults.set("unknown-style", forKey: "displayStyle")
+    #expect(AppPreferences(defaults: defaults).displayStyle == .cards)
   }
 
   @Test @MainActor func appModelLoadsAndPersistsDisplayStyle() throws {
@@ -94,5 +97,12 @@ struct DisplayStyleTests {
     #expect(snapshot([window(.weekly, .percent(10)), remaining]).focusWindow?.id == .weekly)
     #expect(snapshot([remaining]).focusWindow?.id == .monthly)
     #expect(snapshot([]).focusWindow == nil)
+
+    let limitedNoFraction = window(.monthly, .remainingCredits(money14), limited: true)
+    #expect(snapshot([warningHigh, limitedNoFraction]).focusWindow?.id == .monthly)
+
+    let overCap = window(.weekly, .percent(120))
+    let limitedLow = window(.fiveHour, .percent(50), limited: true)
+    #expect(snapshot([limitedLow, overCap]).focusWindow?.id == .weekly)
   }
 }

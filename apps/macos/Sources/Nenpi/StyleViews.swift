@@ -106,6 +106,7 @@ struct FocusWindowsView: View {
           .font(.caption2.weight(.semibold))
           .foregroundStyle(.secondary)
           .lineLimit(1)
+          .accessibilityHidden(true)
         hero(focus)
         let extras = snapshot.windows.filter { $0.id != focus.id }
         if !extras.isEmpty {
@@ -155,6 +156,9 @@ struct FocusWindowsView: View {
       }
       Spacer(minLength: 0)
     }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(presentation.accessibilityLabel(window))
+    .accessibilityValue(presentation.accessibilityValue(window) ?? "")
   }
 
   @ViewBuilder
@@ -193,31 +197,43 @@ struct FocusWindowsView: View {
   }
 
   private func miniRow(_ window: UsageWindow) -> some View {
-    HStack(spacing: 8) {
-      Text(presentation.label(window))
-        .font(.caption2)
-        .foregroundStyle(.secondary)
-        .lineLimit(1)
-        .frame(width: 48, alignment: .leading)
-      StyleBar(
-        fraction: window.barFraction,
-        color: presentation.color(for: window.level),
-        height: 4
-      )
-      HStack(spacing: 4) {
-        presentation.styledValue(window)
-          .font(.system(size: 10))
-          .monospacedDigit()
-        if let percent = presentation.percentText(window) {
-          Text(percent)
+    let footer = presentation.footerText(window, includePercent: false)
+    return VStack(alignment: .leading, spacing: 2) {
+      HStack(spacing: 8) {
+        Text(presentation.label(window))
+          .font(.caption2)
+          .foregroundStyle(.secondary)
+          .lineLimit(1)
+          .minimumScaleFactor(0.75)
+          .frame(width: 48, alignment: .leading)
+        StyleBar(
+          fraction: window.barFraction,
+          color: presentation.color(for: window.level),
+          height: 4
+        )
+        HStack(spacing: 4) {
+          presentation.styledValue(window)
             .font(.system(size: 10))
-            .foregroundStyle(.secondary)
             .monospacedDigit()
+          if let percent = presentation.percentText(window) {
+            Text(percent)
+              .font(.system(size: 10))
+              .foregroundStyle(.secondary)
+              .monospacedDigit()
+          }
         }
+        .lineLimit(1)
+        .fixedSize(horizontal: true, vertical: false)
+        .layoutPriority(1)
       }
-      .lineLimit(1)
-      .fixedSize(horizontal: true, vertical: false)
-      .layoutPriority(1)
+      if !footer.isEmpty {
+        Text(footer)
+          .font(.caption2)
+          .foregroundStyle(presentation.footerColor(window))
+          .monospacedDigit()
+          .fixedSize(horizontal: false, vertical: true)
+          .padding(.leading, 56)
+      }
     }
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(presentation.accessibilityLabel(window))

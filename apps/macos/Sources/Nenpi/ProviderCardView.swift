@@ -18,9 +18,13 @@ struct ProviderCardView: View {
   private var bodyMinHeight: CGFloat {
     switch style {
     case .cards, .focus: return 152
-    case .rings: return 132
-    case .dense: return 132
+    case .rings: return 118
+    case .dense: return 72
     }
+  }
+
+  private var loadedMinHeight: CGFloat? {
+    style == .dense ? nil : bodyMinHeight
   }
 
   var body: some View {
@@ -117,7 +121,7 @@ struct ProviderCardView: View {
 
   private func windows(_ snapshot: ProviderSnapshot) -> some View {
     windowsContent(snapshot)
-      .frame(maxWidth: .infinity, minHeight: bodyMinHeight, alignment: .topLeading)
+      .frame(maxWidth: .infinity, minHeight: loadedMinHeight, alignment: .topLeading)
   }
 
   @ViewBuilder

@@ -43,7 +43,7 @@
   "settings.commandCodeOverride": "Tilsidesæt nøgle (valgfrit)",
   "settings.openCodeKey": "OpenCode Go API-nøgle",
   "settings.language": "Sprog",
-  "settings.displayStyle": "Visningstil",
+  "settings.displayStyle": "Visningsstil",
   "display.cards": "Kort",
   "display.focus": "Fokus",
   "display.rings": "Ringe",
