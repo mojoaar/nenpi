@@ -150,6 +150,22 @@ struct SettingsView: View {
   private func generalCard(loc: Localization) -> some View {
     VStack(alignment: .leading, spacing: 10) {
       HStack {
+        Text(loc.t("settings.displayStyle"))
+        Spacer()
+        Picker(loc.t("settings.displayStyle"), selection: Binding(
+          get: { model.displayStyle },
+          set: { model.setDisplayStyle($0) }
+        )) {
+          ForEach(DisplayStyle.allCases, id: \.self) { style in
+            Text(loc.t(style.labelKey)).tag(style)
+          }
+        }
+        .labelsHidden()
+        .frame(width: 160)
+        .accessibilityLabel(loc.t("settings.displayStyle"))
+      }
+      Divider()
+      HStack {
         Text(loc.t("settings.language"))
         Spacer()
         Picker(loc.t("settings.language"), selection: Binding(

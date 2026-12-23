@@ -51,7 +51,7 @@ PY
 
 "$RSVG" -w 1280 -h 640 "$BRAND/social-preview.svg" -o "$BRAND/social-preview.png"
 
-"$RSVG" -f pdf -d 72 -p 72 -w 18 -h 18 "$BRAND/nenpi-menubar.svg" -o "$RESOURCES/MenuBarIcon.pdf"
+"$RSVG" -f pdf -d 72 -p 72 -w 20 -h 20 "$BRAND/nenpi-menubar.svg" -o "$RESOURCES/MenuBarIcon.pdf"
 
 iconset="$tmp/AppIcon.iconset"
 mkdir -p "$iconset"

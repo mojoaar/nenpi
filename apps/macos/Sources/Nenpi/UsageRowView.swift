@@ -11,31 +11,40 @@ struct UsageRowView: View {
 
   @Environment(\.colorSchemeContrast) private var colorSchemeContrast
 
+  private var presentation: UsagePresentation {
+    UsagePresentation(
+      localization: localization,
+      formatters: formatters,
+      moneyFormatter: moneyFormatter,
+      now: now
+    )
+  }
+
   var body: some View {
     if let fraction = window.barFraction {
       content
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(rowAccessibilityLabel)
+        .accessibilityLabel(presentation.accessibilityLabel(window))
         .accessibilityValue(localization.t("accessibility.usageBar", [
-          labelText,
+          presentation.label(window),
           formatters.percent(fraction * 100)
         ]))
     } else {
       content
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(rowAccessibilityLabel)
+        .accessibilityLabel(presentation.accessibilityLabel(window))
     }
   }
 
   private var content: some View {
     VStack(alignment: .leading, spacing: 4) {
       HStack(alignment: .firstTextBaseline, spacing: 8) {
-        Text(labelText)
+        Text(presentation.label(window))
           .font(.caption)
           .foregroundStyle(.secondary)
           .lineLimit(1)
         Spacer(minLength: 8)
-        styledValue
+        presentation.styledValue(window)
           .font(.system(size: 12))
           .monospacedDigit()
           .lineLimit(1)
@@ -45,10 +54,10 @@ struct UsageRowView: View {
       if let fraction = window.barFraction {
         bar(fraction: fraction)
       }
-      if !footerText.isEmpty {
-        Text(footerText)
+      if !presentation.footerText(window).isEmpty {
+        Text(presentation.footerText(window))
           .font(.caption2)
-          .foregroundStyle(footerColor)
+          .foregroundStyle(presentation.footerColor(window))
           .monospacedDigit()
           .fixedSize(horizontal: false, vertical: true)
       }
@@ -72,91 +81,7 @@ struct UsageRowView: View {
     .animation(.easeInOut(duration: 0.25), value: fraction)
   }
 
-  private var labelText: String {
-    localization.t(window.id.labelKey)
-  }
-
-  private var plainValue: String {
-    switch window.value {
-    case .money(let used, let cap, _):
-      let usedText = moneyFormatter.string(from: used)
-      if let cap {
-        return localization.t("window.of", [usedText, moneyFormatter.string(from: cap)])
-      }
-      return usedText
-    case .percent(let points):
-      return formatters.percent(points)
-    case .remainingCredits(let remaining):
-      return localization.t("window.left", [moneyFormatter.string(from: remaining)])
-    }
-  }
-
-  private var styledValue: Text {
-    switch window.value {
-    case .money(let used, let cap, _):
-      let usedText = Text(moneyFormatter.string(from: used)).fontWeight(.semibold)
-      if let cap {
-        let suffix = localization.t("window.of", ["", moneyFormatter.string(from: cap)])
-        return usedText + Text(suffix)
-      }
-      return usedText
-    case .percent(let points):
-      return Text(formatters.percent(points)).fontWeight(.semibold)
-    case .remainingCredits(let remaining):
-      return Text(localization.t("window.left", [moneyFormatter.string(from: remaining)]))
-        .fontWeight(.semibold)
-    }
-  }
-
-  private var footerPieces: [String] {
-    var pieces: [String] = []
-    switch window.level {
-    case .reached:
-      pieces.append(localization.t("window.limitReached"))
-    case .warning:
-      pieces.append(localization.t("window.almostAtLimit"))
-    case .normal:
-      break
-    }
-    if case .money(_, let cap, let remaining) = window.value {
-      if cap != nil, let fraction = window.fraction, fraction.isFinite {
-        pieces.append(formatters.percent(fraction * 100))
-      }
-      if let remaining {
-        pieces.append(localization.t("window.left", [moneyFormatter.string(from: remaining)]))
-      }
-    }
-    if let resetAt = window.resetAt {
-      pieces.append(localization.t("window.reset", [
-        formatters.resetDate(resetAt, now: now)
-      ]))
-    }
-    return pieces
-  }
-
-  private var footerText: String {
-    footerPieces.joined(separator: " · ")
-  }
-
-  private var footerColor: Color {
-    switch window.level {
-    case .reached: return Color(nsColor: .systemRed)
-    case .warning: return Color(nsColor: .systemOrange)
-    case .normal: return Color(nsColor: .secondaryLabelColor)
-    }
-  }
-
   private var barColor: Color {
-    switch window.level {
-    case .reached: return Color(nsColor: .systemRed)
-    case .warning: return Color(nsColor: .systemOrange)
-    case .normal: return Color(nsColor: .systemGreen)
-    }
-  }
-
-  private var rowAccessibilityLabel: String {
-    [labelText, plainValue, footerPieces.joined(separator: ", ")]
-      .filter { !$0.isEmpty }
-      .joined(separator: ", ")
+    presentation.color(for: window.level)
   }
 }

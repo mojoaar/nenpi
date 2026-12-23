@@ -7,12 +7,14 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
   private let statusItem: NSStatusItem
   private let popover: NSPopover
   private let model: AppModel
+  private let onOpenSettings: () -> Void
   private var timerTask: Task<Void, Never>?
 
   init(icon: NSImage?, model: AppModel, onOpenSettings: @escaping () -> Void) {
     statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     popover = NSPopover()
     self.model = model
+    self.onOpenSettings = onOpenSettings
     super.init()
 
     let button = statusItem.button
@@ -20,7 +22,8 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     button?.image?.isTemplate = true
     button?.imagePosition = .imageOnly
     button?.target = self
-    button?.action = #selector(togglePopover(_:))
+    button?.action = #selector(handleStatusItemClick(_:))
+    button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
     button?.setAccessibilityLabel("Nenpi")
 
     let root = PopoverView(
@@ -42,12 +45,59 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
       : NSSize(width: 352, height: 240)
   }
 
+  @objc private func handleStatusItemClick(_ sender: Any?) {
+    let event = NSApp.currentEvent
+    let isRightClick = event?.type == .rightMouseUp
+      || (event?.type == .leftMouseUp && event?.modifierFlags.contains(.control) == true)
+    if isRightClick {
+      showContextMenu()
+    } else {
+      togglePopover(sender)
+    }
+  }
+
   @objc private func togglePopover(_ sender: Any?) {
     if popover.isShown {
       closePopover()
     } else {
       showPopover()
     }
+  }
+
+  private func showContextMenu() {
+    if popover.isShown {
+      closePopover()
+    }
+    guard let button = statusItem.button else { return }
+    let localization = model.localization
+    let menu = NSMenu()
+    let settingsItem = NSMenuItem(
+      title: localization.t("action.settings"),
+      action: #selector(openSettingsFromMenu),
+      keyEquivalent: ","
+    )
+    settingsItem.target = self
+    menu.addItem(settingsItem)
+    menu.addItem(.separator())
+    let quitItem = NSMenuItem(
+      title: localization.t("menu.quit"),
+      action: #selector(quitFromMenu),
+      keyEquivalent: "q"
+    )
+    quitItem.target = self
+    menu.addItem(quitItem)
+    statusItem.menu = menu
+    button.performClick(nil)
+    statusItem.menu = nil
+  }
+
+  @objc private func openSettingsFromMenu() {
+    closePopover()
+    onOpenSettings()
+  }
+
+  @objc private func quitFromMenu() {
+    NSApp.terminate(nil)
   }
 
   func showPopover() {
