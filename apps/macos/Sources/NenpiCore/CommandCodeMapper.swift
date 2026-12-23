@@ -18,10 +18,10 @@ enum CommandCodeMapper {
 
     var windows: [UsageWindow] = []
     if let five = decoded.windowLimits?.fiveHour, let used = five.used, let cap = five.cap {
-      windows.append(window(id: .fiveHour, data: five, used: used, cap: cap))
+      windows.append(window(id: .fiveHour, data: five, used: used, cap: cap, now: now))
     }
     if let weekly = decoded.windowLimits?.weekly, let used = weekly.used, let cap = weekly.cap {
-      windows.append(window(id: .weekly, data: weekly, used: used, cap: cap))
+      windows.append(window(id: .weekly, data: weekly, used: used, cap: cap, now: now))
     }
     if let remaining = decoded.credits?.monthlyCredits {
       let remainingMoney = Money(amount: remaining, currency: "USD")
@@ -46,17 +46,24 @@ enum CommandCodeMapper {
     )
   }
 
-  private static func window(id: WindowID, data: WindowData, used: Decimal, cap: Decimal) -> UsageWindow {
-    UsageWindow(
+  private static func window(id: WindowID, data: WindowData, used: Decimal, cap: Decimal, now: Date) -> UsageWindow {
+    let resetAt = resetDate(fromMilliseconds: data.resetAt)
+    let isExpired = resetAt.map { $0 <= now } ?? false
+    return UsageWindow(
       id: id,
       value: .money(
-        used: Money(amount: used, currency: "USD"),
+        used: Money(amount: isExpired ? Decimal(0) : used, currency: "USD"),
         cap: Money(amount: cap, currency: "USD"),
         remaining: nil
       ),
-      resetAt: data.resetAt.map { Date(timeIntervalSince1970: $0 / 1000) },
-      isLimited: data.exceeded ?? false
+      resetAt: isExpired ? nil : resetAt,
+      isLimited: isExpired ? false : (data.exceeded ?? false)
     )
+  }
+
+  private static func resetDate(fromMilliseconds milliseconds: Double?) -> Date? {
+    guard let milliseconds, milliseconds.isFinite, milliseconds > 0 else { return nil }
+    return Date(timeIntervalSince1970: milliseconds / 1000)
   }
 
   private struct CreditsResponse: Decodable {

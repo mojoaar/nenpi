@@ -85,13 +85,24 @@ import Observation
 
   public func refreshIfStale(maxAge: TimeInterval = 60) async {
     let current = now()
-    if let lastAttemptAt, current.timeIntervalSince(lastAttemptAt) < maxAge {
-      return
-    }
-    if let lastUpdated, current.timeIntervalSince(lastUpdated) < maxAge {
-      return
+    if !hasExpiredWindowReset(at: current) {
+      if let lastAttemptAt, current.timeIntervalSince(lastAttemptAt) < maxAge {
+        return
+      }
+      if let lastUpdated, current.timeIntervalSince(lastUpdated) < maxAge {
+        return
+      }
     }
     await refreshAll()
+  }
+
+  private func hasExpiredWindowReset(at date: Date) -> Bool {
+    cards.contains { card in
+      card.snapshot?.windows.contains { window in
+        guard let resetAt = window.resetAt else { return false }
+        return resetAt <= date
+      } ?? false
+    }
   }
 
   public func setEnabled(_ enabled: Set<ProviderID>) async {
