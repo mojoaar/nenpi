@@ -1,19 +1,19 @@
 import Foundation
 
-enum AppLanguage: String, CaseIterable, Sendable {
+public enum AppLanguage: String, CaseIterable, Sendable {
   case system, en, da
 }
 
-struct Localization: Equatable, Sendable {
-  let table: [String: String]
-  let languageCode: String
+public struct Localization: Equatable, Sendable {
+  public let table: [String: String]
+  public let languageCode: String
 
-  init(table: [String: String], languageCode: String) {
+  public init(table: [String: String], languageCode: String) {
     self.table = table
     self.languageCode = languageCode
   }
 
-  func t(_ key: String, _ args: [String] = []) -> String {
+  public func t(_ key: String, _ args: [String] = []) -> String {
     guard var value = table[key] else { return key }
     for (index, arg) in args.enumerated() {
       value = value.replacingOccurrences(of: "{\(index)}", with: arg)
@@ -21,7 +21,7 @@ struct Localization: Equatable, Sendable {
     return value
   }
 
-  static func resolveCode(language: AppLanguage, preferred: [String]) -> String {
+  public static func resolveCode(language: AppLanguage, preferred: [String]) -> String {
     switch language {
     case .en: return "en"
     case .da: return "da"
@@ -30,7 +30,7 @@ struct Localization: Equatable, Sendable {
     }
   }
 
-  static func load(language: AppLanguage, preferred: [String], directory: URL) throws -> Localization {
+  public static func load(language: AppLanguage, preferred: [String], directory: URL) throws -> Localization {
     let code = resolveCode(language: language, preferred: preferred)
     let data = try Data(contentsOf: directory.appendingPathComponent("\(code).json"))
     let table = try JSONDecoder().decode([String: String].self, from: data)

@@ -1,0 +1,206 @@
+import NenpiCore
+import Observation
+import SwiftUI
+
+@MainActor @Observable
+final class SettingsFormState {
+  var drafts: [ProviderID: String] = [:]
+  var saveFailures: Set<ProviderID> = []
+
+  func draft(_ provider: ProviderID) -> String {
+    drafts[provider] ?? ""
+  }
+
+  func setDraft(_ value: String, for provider: ProviderID) {
+    drafts[provider] = value
+  }
+
+  func save(_ provider: ProviderID, using model: AppModel) {
+    let raw = draft(provider)
+    guard !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+    if model.saveKey(raw, for: provider) {
+      drafts[provider] = ""
+      saveFailures.remove(provider)
+    } else {
+      saveFailures.insert(provider)
+    }
+  }
+
+  func remove(_ provider: ProviderID, using model: AppModel) {
+    model.removeKey(for: provider)
+    drafts[provider] = ""
+    saveFailures.remove(provider)
+  }
+}
+
+@MainActor
+struct SettingsView: View {
+  let model: AppModel
+  var onLanguageChange: (() -> Void)?
+  private let form: SettingsFormState
+  @ObservedObject private var launchAtLogin: LaunchAtLoginController
+
+  init(model: AppModel, onLanguageChange: (() -> Void)? = nil) {
+    self.init(
+      model: model,
+      onLanguageChange: onLanguageChange,
+      form: SettingsFormState(),
+      launchAtLogin: LaunchAtLoginController()
+    )
+  }
+
+  init(
+    model: AppModel,
+    onLanguageChange: (() -> Void)?,
+    form: SettingsFormState,
+    launchAtLogin: LaunchAtLoginController
+  ) {
+    self.model = model
+    self.onLanguageChange = onLanguageChange
+    self.form = form
+    self._launchAtLogin = ObservedObject(wrappedValue: launchAtLogin)
+  }
+
+  var body: some View {
+    let loc = model.localization
+    VStack(alignment: .leading, spacing: 18) {
+      VStack(alignment: .leading, spacing: 8) {
+        Text(loc.t("settings.providers"))
+          .font(.system(size: 13, weight: .semibold))
+          .foregroundStyle(.secondary)
+        ForEach(ProviderID.allCases, id: \.self) { provider in
+          providerCard(provider, loc: loc)
+        }
+      }
+      VStack(alignment: .leading, spacing: 8) {
+        Text(loc.t("settings.general"))
+          .font(.system(size: 13, weight: .semibold))
+          .foregroundStyle(.secondary)
+        generalCard(loc: loc)
+      }
+    }
+    .padding(20)
+    .frame(width: 420, alignment: .leading)
+    .fixedSize(horizontal: false, vertical: true)
+    .background(Color(nsColor: .windowBackgroundColor))
+    .onChange(of: model.language) { _, _ in onLanguageChange?() }
+  }
+
+  private func providerCard(_ provider: ProviderID, loc: Localization) -> some View {
+    let source = model.credentialSource(for: provider)
+    let hasDraft = !form.draft(provider).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    return VStack(alignment: .leading, spacing: 10) {
+      HStack(alignment: .firstTextBaseline, spacing: 8) {
+        Toggle(loc.t(provider.nameKey), isOn: Binding(
+          get: { model.enabledProviders.contains(provider) },
+          set: { model.setEnabled(provider, $0) }
+        ))
+        .toggleStyle(.switch)
+        .font(.system(size: 13, weight: .semibold))
+        Spacer(minLength: 8)
+        Text(loc.t(sourceKey(source)))
+          .font(.caption)
+          .foregroundStyle(.secondary)
+          .lineLimit(1)
+          .truncationMode(.middle)
+      }
+      VStack(alignment: .leading, spacing: 4) {
+        Text(loc.t("settings.apiKey"))
+          .font(.caption.weight(.medium))
+          .foregroundStyle(.secondary)
+        HStack(spacing: 8) {
+          SecureField(loc.t(hintKey(provider)), text: Binding(
+            get: { form.draft(provider) },
+            set: { form.setDraft($0, for: provider) }
+          ))
+          .textFieldStyle(.roundedBorder)
+          .accessibilityLabel(loc.t(hintKey(provider)))
+          Button(loc.t("action.save")) { form.save(provider, using: model) }
+            .disabled(!hasDraft)
+          if source == .keychain {
+            Button(loc.t("action.remove")) { form.remove(provider, using: model) }
+              .buttonStyle(.borderless)
+              .foregroundStyle(.red)
+          }
+        }
+      }
+      if form.saveFailures.contains(provider) {
+        Label(loc.t("settings.keychainError"), systemImage: "exclamationmark.triangle.fill")
+          .font(.caption)
+          .foregroundStyle(.red)
+      }
+    }
+    .padding(12)
+    .background(
+      RoundedRectangle(cornerRadius: 10, style: .continuous)
+        .fill(Color(nsColor: .controlBackgroundColor))
+    )
+    .overlay(
+      RoundedRectangle(cornerRadius: 10, style: .continuous)
+        .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+    )
+  }
+
+  private func generalCard(loc: Localization) -> some View {
+    VStack(alignment: .leading, spacing: 10) {
+      HStack {
+        Text(loc.t("settings.language"))
+        Spacer()
+        Picker(loc.t("settings.language"), selection: Binding(
+          get: { model.language },
+          set: { model.setLanguage($0) }
+        )) {
+          ForEach(AppLanguage.allCases, id: \.self) { language in
+            Text(loc.t("language.\(language.rawValue)")).tag(language)
+          }
+        }
+        .labelsHidden()
+        .frame(width: 160)
+        .accessibilityLabel(loc.t("settings.language"))
+      }
+      Divider()
+      HStack {
+        Text(loc.t("settings.launchAtLogin"))
+        Spacer()
+        Toggle(loc.t("settings.launchAtLogin"), isOn: Binding(
+          get: { launchAtLogin.isEnabled },
+          set: { launchAtLogin.set($0) }
+        ))
+        .labelsHidden()
+        .toggleStyle(.switch)
+        .accessibilityLabel(loc.t("settings.launchAtLogin"))
+      }
+      if let errorKey = launchAtLogin.errorKey {
+        Label(loc.t(errorKey), systemImage: "exclamationmark.triangle.fill")
+          .font(.caption)
+          .foregroundStyle(.red)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+    }
+    .padding(12)
+    .background(
+      RoundedRectangle(cornerRadius: 10, style: .continuous)
+        .fill(Color(nsColor: .controlBackgroundColor))
+    )
+    .overlay(
+      RoundedRectangle(cornerRadius: 10, style: .continuous)
+        .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+    )
+  }
+
+  private func sourceKey(_ source: CredentialSource?) -> String {
+    switch source {
+    case .some(.keychain): return "credentials.source.keychain"
+    case .some(.environment): return "credentials.source.environment"
+    case .some(.authFile): return "credentials.source.authFile"
+    case .none: return "credentials.source.missing"
+    }
+  }
+
+  private func hintKey(_ provider: ProviderID) -> String {
+    switch provider {
+    case .commandCode: return "settings.commandCodeOverride"
+    case .openCodeGo: return "settings.openCodeKey"
+    }
+  }
+}

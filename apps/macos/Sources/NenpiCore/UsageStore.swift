@@ -1,15 +1,15 @@
 import Foundation
 import Observation
 
-@MainActor @Observable final class UsageStore {
+@MainActor @Observable public final class UsageStore {
   private let providersByID: [ProviderID: any UsageProvider]
   private let credentials: any CredentialResolver
   private let now: () -> Date
 
-  private(set) var cards: [ProviderCardState]
-  private(set) var lastUpdated: Date?
-  private(set) var lastAttemptAt: Date?
-  private(set) var enabled: Set<ProviderID>
+  public private(set) var cards: [ProviderCardState]
+  public private(set) var lastUpdated: Date?
+  public private(set) var lastAttemptAt: Date?
+  public private(set) var enabled: Set<ProviderID>
 
   init(
     providers: [any UsageProvider],
@@ -28,18 +28,18 @@ import Observation
     self.lastAttemptAt = nil
   }
 
-  var summary: UsageSummary {
+  public var summary: UsageSummary {
     UsageSummary.make(cards: cards)
   }
 
-  func refreshAll() async {
+  public func refreshAll() async {
     lastAttemptAt = now()
     for id in ProviderID.allCases where enabled.contains(id) {
       await refresh(id)
     }
   }
 
-  func refresh(_ id: ProviderID) async {
+  public func refresh(_ id: ProviderID) async {
     guard enabled.contains(id), let index = cards.firstIndex(where: { $0.provider == id }) else {
       return
     }
@@ -76,7 +76,7 @@ import Observation
     recomputeLastUpdated()
   }
 
-  func refreshIfStale(maxAge: TimeInterval = 60) async {
+  public func refreshIfStale(maxAge: TimeInterval = 60) async {
     let current = now()
     if let lastAttemptAt, current.timeIntervalSince(lastAttemptAt) < maxAge {
       return
@@ -87,7 +87,7 @@ import Observation
     await refreshAll()
   }
 
-  func setEnabled(_ enabled: Set<ProviderID>) async {
+  public func setEnabled(_ enabled: Set<ProviderID>) async {
     self.enabled = enabled
     cards.removeAll { !enabled.contains($0.provider) }
     for id in ProviderID.allCases where enabled.contains(id) {

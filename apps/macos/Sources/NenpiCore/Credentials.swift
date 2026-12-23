@@ -1,7 +1,7 @@
 import Foundation
 import Security
 
-enum CredentialSource: Equatable, Sendable {
+public enum CredentialSource: Equatable, Sendable {
   case keychain, environment, authFile
 }
 
@@ -22,7 +22,7 @@ protocol CredentialResolver: Sendable {
   func resolve(_ provider: ProviderID) -> ResolvedCredentials
 }
 
-protocol KeychainClient: Sendable {
+public protocol KeychainClient: Sendable {
   func read(service: String, account: String) -> String?
   func save(_ value: String, service: String, account: String) -> Bool
   func delete(service: String, account: String)
@@ -34,8 +34,10 @@ enum KeychainAccount {
   static let openCodeOrgID = "openCodeGo.orgID"
 }
 
-struct SystemKeychain: KeychainClient {
-  func read(service: String, account: String) -> String? {
+public struct SystemKeychain: KeychainClient {
+  public init() {}
+
+  public func read(service: String, account: String) -> String? {
     var query = baseQuery(service: service, account: account)
     query[kSecReturnData as String] = true
     query[kSecMatchLimit as String] = kSecMatchLimitOne
@@ -45,7 +47,7 @@ struct SystemKeychain: KeychainClient {
     return String(data: data, encoding: .utf8)
   }
 
-  func save(_ value: String, service: String, account: String) -> Bool {
+  public func save(_ value: String, service: String, account: String) -> Bool {
     let query = baseQuery(service: service, account: account)
     let data = Data(value.utf8)
     let attributes = [kSecValueData as String: data]
@@ -58,7 +60,7 @@ struct SystemKeychain: KeychainClient {
     return SecItemAdd(item as CFDictionary, nil) == errSecSuccess
   }
 
-  func delete(service: String, account: String) {
+  public func delete(service: String, account: String) {
     let query = baseQuery(service: service, account: account)
     SecItemDelete(query as CFDictionary)
   }

@@ -1,0 +1,137 @@
+import Foundation
+import Observation
+
+@MainActor @Observable public final class AppModel {
+  public let store: UsageStore
+  public private(set) var language: AppLanguage
+  public private(set) var localization: Localization
+  public private(set) var enabledProviders: Set<ProviderID>
+  public private(set) var credentialRevision = 0
+
+  private let preferences: AppPreferences
+  private let keychain: any KeychainClient
+  private let resolver: any CredentialResolver
+  private let localeDirectory: URL
+  private let preferredLanguages: [String]
+
+  public convenience init(
+    defaults: UserDefaults = .standard,
+    keychain: any KeychainClient = SystemKeychain(),
+    localeDirectory: URL,
+    now: @escaping () -> Date = Date.init
+  ) {
+    let resolver = SystemCredentialResolver(keychain: keychain)
+    self.init(
+      defaults: defaults,
+      keychain: keychain,
+      resolver: resolver,
+      providers: [
+        CommandCodeProvider(client: URLSessionHTTPClient()),
+        OpenCodeProvider(client: URLSessionHTTPClient())
+      ],
+      localeDirectory: localeDirectory,
+      now: now,
+      preferredLanguages: Locale.preferredLanguages
+    )
+  }
+
+  init(
+    defaults: UserDefaults,
+    keychain: any KeychainClient,
+    resolver: any CredentialResolver,
+    providers: [any UsageProvider],
+    localeDirectory: URL,
+    now: @escaping () -> Date,
+    preferredLanguages: [String]
+  ) {
+    let preferences = AppPreferences(defaults: defaults)
+    let language = preferences.language
+    let enabled = preferences.enabledProviders
+    self.preferences = preferences
+    self.keychain = keychain
+    self.resolver = resolver
+    self.localeDirectory = localeDirectory
+    self.preferredLanguages = preferredLanguages
+    self.language = language
+    self.enabledProviders = enabled
+    self.localization = Self.loadLocalization(
+      language: language,
+      preferred: preferredLanguages,
+      directory: localeDirectory
+    )
+    self.store = UsageStore(
+      providers: providers,
+      credentials: resolver,
+      enabled: enabled,
+      now: now
+    )
+  }
+
+  public func setLanguage(_ language: AppLanguage) {
+    preferences.setLanguage(language)
+    self.language = language
+    localization = Self.loadLocalization(
+      language: language,
+      preferred: preferredLanguages,
+      directory: localeDirectory
+    )
+  }
+
+  public func setEnabled(_ provider: ProviderID, _ enabled: Bool) {
+    preferences.setEnabled(provider, enabled)
+    if enabled {
+      enabledProviders.insert(provider)
+    } else {
+      enabledProviders.remove(provider)
+    }
+    let providers = enabledProviders
+    Task { await store.setEnabled(providers) }
+  }
+
+  @discardableResult
+  public func saveKey(_ raw: String, for provider: ProviderID) -> Bool {
+    let key = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !key.isEmpty else { return false }
+    guard keychain.save(key, service: SystemCredentialResolver.service, account: account(for: provider)) else {
+      return false
+    }
+    credentialRevision += 1
+    refreshIfEnabled(provider)
+    return true
+  }
+
+  public func removeKey(for provider: ProviderID) {
+    keychain.delete(service: SystemCredentialResolver.service, account: account(for: provider))
+    credentialRevision += 1
+    refreshIfEnabled(provider)
+  }
+
+  public func credentialSource(for provider: ProviderID) -> CredentialSource? {
+    _ = credentialRevision
+    return resolver.resolve(provider).source
+  }
+
+  private func account(for provider: ProviderID) -> String {
+    switch provider {
+    case .commandCode: return KeychainAccount.commandCode
+    case .openCodeGo: return KeychainAccount.openCodeGo
+    }
+  }
+
+  private func refreshIfEnabled(_ provider: ProviderID) {
+    guard enabledProviders.contains(provider) else { return }
+    Task { await store.refresh(provider) }
+  }
+
+  private static func loadLocalization(
+    language: AppLanguage,
+    preferred: [String],
+    directory: URL
+  ) -> Localization {
+    do {
+      return try Localization.load(language: language, preferred: preferred, directory: directory)
+    } catch {
+      return Localization(table: [:], languageCode: "en")
+    }
+  }
+}

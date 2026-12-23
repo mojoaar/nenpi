@@ -1,33 +1,40 @@
 import Foundation
 
-enum ProviderID: String, CaseIterable, Sendable {
+public enum ProviderID: String, CaseIterable, Sendable {
   case commandCode, openCodeGo
-  var nameKey: String { "provider.\(rawValue)" }
+  public var nameKey: String { "provider.\(rawValue)" }
 }
 
-struct Money: Equatable, Sendable {
-  var amount: Decimal
-  var currency: String
+public struct Money: Equatable, Sendable {
+  public var amount: Decimal
+  public var currency: String
 }
 
-enum WindowID: String, CaseIterable, Sendable {
+public enum WindowID: String, CaseIterable, Sendable {
   case rolling, fiveHour, weekly, monthly
-  var labelKey: String { "window.\(rawValue)" }
+  public var labelKey: String { "window.\(rawValue)" }
 }
 
-enum WindowValue: Equatable, Sendable {
+public enum WindowValue: Equatable, Sendable {
   case money(used: Money, cap: Money?, remaining: Money?)
   case percent(Double)
   case remainingCredits(Money)
 }
 
-struct UsageWindow: Identifiable, Equatable, Sendable {
-  let id: WindowID
-  let value: WindowValue
-  let resetAt: Date?
-  let isLimited: Bool
+public struct UsageWindow: Identifiable, Equatable, Sendable {
+  public let id: WindowID
+  public let value: WindowValue
+  public let resetAt: Date?
+  public let isLimited: Bool
 
-  var fraction: Double? {
+  public init(id: WindowID, value: WindowValue, resetAt: Date?, isLimited: Bool) {
+    self.id = id
+    self.value = value
+    self.resetAt = resetAt
+    self.isLimited = isLimited
+  }
+
+  public var fraction: Double? {
     switch value {
     case .money(let used, let cap, _):
       guard let cap, cap.amount > 0 else { return nil }
@@ -40,11 +47,11 @@ struct UsageWindow: Identifiable, Equatable, Sendable {
     }
   }
 
-  var barFraction: Double? {
+  public var barFraction: Double? {
     fraction.map { min(max($0, 0), 1) }
   }
 
-  var level: UsageLevel {
+  public var level: UsageLevel {
     if isLimited { return .reached }
     guard let fraction, fraction.isFinite else { return .normal }
     if fraction >= 1 { return .reached }
@@ -52,7 +59,7 @@ struct UsageWindow: Identifiable, Equatable, Sendable {
     return .normal
   }
 
-  var isExceeded: Bool { level == .reached }
+  public var isExceeded: Bool { level == .reached }
 
   private func ratio(_ numerator: Decimal, _ denominator: Decimal) -> Double? {
     let value = NSDecimalNumber(decimal: numerator).doubleValue / NSDecimalNumber(decimal: denominator).doubleValue
@@ -60,15 +67,29 @@ struct UsageWindow: Identifiable, Equatable, Sendable {
   }
 }
 
-struct ProviderSnapshot: Equatable, Sendable {
-  let provider: ProviderID
-  let planName: String?
-  let accountName: String?
-  let windows: [UsageWindow]
-  let updatedAt: Date
+public struct ProviderSnapshot: Equatable, Sendable {
+  public let provider: ProviderID
+  public let planName: String?
+  public let accountName: String?
+  public let windows: [UsageWindow]
+  public let updatedAt: Date
+
+  public init(
+    provider: ProviderID,
+    planName: String?,
+    accountName: String?,
+    windows: [UsageWindow],
+    updatedAt: Date
+  ) {
+    self.provider = provider
+    self.planName = planName
+    self.accountName = accountName
+    self.windows = windows
+    self.updatedAt = updatedAt
+  }
 }
 
-enum SnapshotState: Equatable, Sendable {
+public enum SnapshotState: Equatable, Sendable {
   case loading
   case ok
   case stale(errorKey: String, lastSuccess: Date)
@@ -76,8 +97,14 @@ enum SnapshotState: Equatable, Sendable {
   case failed(errorKey: String)
 }
 
-struct ProviderCardState: Equatable, Sendable {
-  let provider: ProviderID
-  var snapshot: ProviderSnapshot?
-  var state: SnapshotState
+public struct ProviderCardState: Equatable, Sendable {
+  public let provider: ProviderID
+  public var snapshot: ProviderSnapshot?
+  public var state: SnapshotState
+
+  public init(provider: ProviderID, snapshot: ProviderSnapshot?, state: SnapshotState) {
+    self.provider = provider
+    self.snapshot = snapshot
+    self.state = state
+  }
 }

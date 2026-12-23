@@ -1,0 +1,47 @@
+import AppKit
+import NenpiCore
+import SwiftUI
+
+@MainActor
+final class SettingsWindowController {
+  private let model: AppModel
+  private let formState = SettingsFormState()
+  private let launchAtLogin = LaunchAtLoginController()
+  private var window: NSWindow?
+
+  init(model: AppModel) {
+    self.model = model
+  }
+
+  func show() {
+    let window = makeWindowIfNeeded()
+    window.title = model.localization.t("settings.title")
+    window.center()
+    NSApp.activate(ignoringOtherApps: true)
+    window.makeKeyAndOrderFront(nil)
+  }
+
+  private func makeWindowIfNeeded() -> NSWindow {
+    if let window { return window }
+    let rootView = SettingsView(
+      model: model,
+      onLanguageChange: { [weak self] in
+        guard let self else { return }
+        self.window?.title = self.model.localization.t("settings.title")
+      },
+      form: formState,
+      launchAtLogin: launchAtLogin
+    )
+    let hosting = NSHostingController(rootView: rootView)
+    hosting.sizingOptions = [.preferredContentSize]
+    let window = NSWindow(contentViewController: hosting)
+    window.styleMask = [.titled, .closable]
+    window.isReleasedWhenClosed = false
+    window.title = model.localization.t("settings.title")
+    let fitting = hosting.view.fittingSize
+    window.setContentSize(NSSize(width: 420, height: max(fitting.height, 1)))
+    window.center()
+    self.window = window
+    return window
+  }
+}

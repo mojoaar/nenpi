@@ -30,6 +30,6 @@ enum ProviderError: Error, Equatable, Sendable {
   }
 }
 
-enum UsageLevel: Equatable, Sendable {
+public enum UsageLevel: Equatable, Sendable {
   case normal, warning, reached
 }

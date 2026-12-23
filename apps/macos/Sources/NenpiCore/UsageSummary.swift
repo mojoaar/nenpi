@@ -1,10 +1,10 @@
 import Foundation
 
-struct UsageSummary: Equatable, Sendable {
-  let limitsReached: Int
-  let providersNotRefreshing: Int
+public struct UsageSummary: Equatable, Sendable {
+  public let limitsReached: Int
+  public let providersNotRefreshing: Int
 
-  static func make(cards: [ProviderCardState]) -> UsageSummary {
+  public static func make(cards: [ProviderCardState]) -> UsageSummary {
     var limitsReached = 0
     var providersNotRefreshing = 0
     for card in cards {
@@ -19,7 +19,7 @@ struct UsageSummary: Equatable, Sendable {
     return UsageSummary(limitsReached: limitsReached, providersNotRefreshing: providersNotRefreshing)
   }
 
-  var statusKey: String {
+  public var statusKey: String {
     switch (limitsReached > 0, providersNotRefreshing > 0) {
     case (true, true): return "status.both"
     case (true, false): return "status.limitReached"
@@ -28,7 +28,7 @@ struct UsageSummary: Equatable, Sendable {
     }
   }
 
-  var statusArguments: [String] {
+  public var statusArguments: [String] {
     switch (limitsReached > 0, providersNotRefreshing > 0) {
     case (true, true): return ["\(limitsReached)", "\(providersNotRefreshing)"]
     case (true, false): return ["\(limitsReached)"]
