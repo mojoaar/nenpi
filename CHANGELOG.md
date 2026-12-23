@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/mojoaar/nenpi/compare/v0.3.1...v0.3.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* **commandcode:** reset stale windows at their reset time ([#11](https://github.com/mojoaar/nenpi/issues/11)) ([f744959](https://github.com/mojoaar/nenpi/commit/f74495914a157cb417572a093e600d0345d8b3e1))
+
 ## [0.3.1](https://github.com/mojoaar/nenpi/compare/v0.3.0...v0.3.1) (2026-12-23)
 
 
