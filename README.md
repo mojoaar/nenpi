@@ -9,13 +9,22 @@ Nenpi (燃費) — "fuel efficiency / burn rate."
 燃 = burn, 費 = cost/expense. Pronounced "nen-pee". It is the product and the
 concept: a menu-bar glance at how fast your AI coding plans are burning.
 
-Nenpi lives in the macOS menu bar as one plain flame icon. Click it for a
-battery-menu-style popover with one card per provider, one row per usage
-window, thin bars and reset times. It reads the remote APIs directly from
-stored credentials, so it works whether or not OpenCode is running.
+Nenpi lives in the macOS menu bar as one plain flame icon. Left-click it for a
+popover with your providers' usage; right-click it for Settings… and Quit
+Nenpi. It reads the remote APIs directly from stored credentials, so it works
+whether or not OpenCode is running.
 
 First providers: **Command Code** (Go, GOAT, Pro, Max, and other plans) and
 **OpenCode Go**.
+
+## Display styles
+
+Choose how the popover looks under **Display style** in Settings: **Cards**
+(default), **Focus** (headline gauge for the tightest window), **Rings** (a
+fuel gauge per window), or **Dense** (flat compact list). Every style keeps
+the same values, reset times and error states, and follows light and dark mode.
+
+![Nenpi display styles: Cards, Focus, Rings and Dense](docs/screenshots/display-styles.png)
 
 ## Install
 
@@ -84,6 +93,7 @@ apps/macos/        SwiftPM package, tests, app bundle script, resources
 apps/linux/        placeholder for the later tray app
 shared/locales/    en.json and da.json UI strings (parity-tested)
 shared/branding/   SVG masters, PNG exports, favicon, social preview
+docs/screenshots/  README showcase images
 docs/providers.md  portable provider and formatting spec
 docs/brand.md      mark, colours, clear space, voice and usage rules
 scripts/           branding export script
