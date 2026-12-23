@@ -58,12 +58,20 @@ struct PopoverView: View {
       Button {
         Task { await model.store.refreshAll() }
       } label: {
-        Image(systemName: "arrow.clockwise")
-          .font(.system(size: 12, weight: .medium))
-          .frame(width: 22, height: 22)
-          .contentShape(Rectangle())
+        Group {
+          if model.store.isRefreshing {
+            ProgressView()
+              .controlSize(.small)
+          } else {
+            Image(systemName: "arrow.clockwise")
+              .font(.system(size: 12, weight: .medium))
+          }
+        }
+        .frame(width: 22, height: 22)
+        .contentShape(Rectangle())
       }
       .buttonStyle(.plain)
+      .disabled(model.store.isRefreshing)
       .foregroundStyle(.secondary)
       .accessibilityLabel(localization.t("accessibility.refresh"))
       .help(localization.t("action.refresh"))

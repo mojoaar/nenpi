@@ -1,37 +1,5 @@
 import NenpiCore
-import Observation
 import SwiftUI
-
-@MainActor @Observable
-final class SettingsFormState {
-  var drafts: [ProviderID: String] = [:]
-  var saveFailures: Set<ProviderID> = []
-
-  func draft(_ provider: ProviderID) -> String {
-    drafts[provider] ?? ""
-  }
-
-  func setDraft(_ value: String, for provider: ProviderID) {
-    drafts[provider] = value
-  }
-
-  func save(_ provider: ProviderID, using model: AppModel) {
-    let raw = draft(provider)
-    guard !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-    if model.saveKey(raw, for: provider) {
-      drafts[provider] = ""
-      saveFailures.remove(provider)
-    } else {
-      saveFailures.insert(provider)
-    }
-  }
-
-  func remove(_ provider: ProviderID, using model: AppModel) {
-    model.removeKey(for: provider)
-    drafts[provider] = ""
-    saveFailures.remove(provider)
-  }
-}
 
 @MainActor
 struct SettingsView: View {
@@ -98,6 +66,10 @@ struct SettingsView: View {
   private func providerCard(_ provider: ProviderID, loc: Localization) -> some View {
     let source = model.credentialSource(for: provider)
     let hasDraft = !form.draft(provider).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    let savedOrganizationID = model.organizationID(for: provider)
+    let organizationDraft = form.organizationDraft(provider, saved: savedOrganizationID)
+    let hasOrganizationChanges = organizationDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+      != (savedOrganizationID ?? "")
     return VStack(alignment: .leading, spacing: 10) {
       HStack(alignment: .firstTextBaseline, spacing: 8) {
         Toggle(loc.t(provider.nameKey), isOn: Binding(
@@ -133,7 +105,24 @@ struct SettingsView: View {
           }
         }
       }
-      if form.saveFailures.contains(provider) {
+      if provider == .openCodeGo {
+        VStack(alignment: .leading, spacing: 4) {
+          Text(loc.t("settings.organizationID"))
+            .font(.caption.weight(.medium))
+            .foregroundStyle(.secondary)
+          HStack(spacing: 8) {
+            TextField(loc.t("settings.organizationID"), text: Binding(
+              get: { form.organizationDraft(provider, saved: model.organizationID(for: provider)) },
+              set: { form.setOrganizationDraft($0, for: provider) }
+            ))
+            .textFieldStyle(.roundedBorder)
+            .accessibilityLabel(loc.t("settings.organizationID"))
+            Button(loc.t("action.save")) { form.saveOrganizationID(provider, using: model) }
+              .disabled(!hasOrganizationChanges)
+          }
+        }
+      }
+      if form.saveFailures.contains(provider) || form.organizationSaveFailures.contains(provider) {
         Label(loc.t("settings.keychainError"), systemImage: "exclamationmark.triangle.fill")
           .font(.caption)
           .foregroundStyle(.red)

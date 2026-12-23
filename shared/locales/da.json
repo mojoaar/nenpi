@@ -28,6 +28,7 @@
   "error.server": "Serveren returnerede en fejl.",
   "error.decode": "Uventet svar fra API'et.",
   "error.missingCredentials": "Ingen API-nøgle.",
+  "error.keychainDenied": "Adgang til Nøglering blev afvist. Tillad adgang, eller kontrollér Indstillinger.",
   "error.unknown": "Noget gik galt.",
   "credentials.source.keychain": "Angivet i Nenpi",
   "credentials.source.environment": "Fundet i miljø",

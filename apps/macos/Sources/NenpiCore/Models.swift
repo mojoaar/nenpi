@@ -1,27 +1,27 @@
 import Foundation
 
-public enum ProviderID: String, CaseIterable, Sendable {
+public enum ProviderID: String, CaseIterable, Codable, Sendable {
   case commandCode, openCodeGo
   public var nameKey: String { "provider.\(rawValue)" }
 }
 
-public struct Money: Equatable, Sendable {
+public struct Money: Codable, Equatable, Sendable {
   public var amount: Decimal
   public var currency: String
 }
 
-public enum WindowID: String, CaseIterable, Sendable {
+public enum WindowID: String, CaseIterable, Codable, Sendable {
   case rolling, fiveHour, weekly, monthly
   public var labelKey: String { "window.\(rawValue)" }
 }
 
-public enum WindowValue: Equatable, Sendable {
+public enum WindowValue: Codable, Equatable, Sendable {
   case money(used: Money, cap: Money?, remaining: Money?)
   case percent(Double)
   case remainingCredits(Money)
 }
 
-public struct UsageWindow: Identifiable, Equatable, Sendable {
+public struct UsageWindow: Identifiable, Codable, Equatable, Sendable {
   public let id: WindowID
   public let value: WindowValue
   public let resetAt: Date?
@@ -67,7 +67,7 @@ public struct UsageWindow: Identifiable, Equatable, Sendable {
   }
 }
 
-public struct ProviderSnapshot: Equatable, Sendable {
+public struct ProviderSnapshot: Codable, Equatable, Sendable {
   public let provider: ProviderID
   public let planName: String?
   public let accountName: String?

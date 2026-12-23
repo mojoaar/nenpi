@@ -8,6 +8,8 @@ import Observation
   public private(set) var enabledProviders: Set<ProviderID>
   public private(set) var displayStyle: DisplayStyle
   public private(set) var credentialRevision = 0
+  public private(set) var credentialSources: [ProviderID: CredentialSource] = [:]
+  public private(set) var organizationIDs: [ProviderID: String] = [:]
 
   private let preferences: AppPreferences
   private let keychain: any KeychainClient
@@ -22,6 +24,7 @@ import Observation
     now: @escaping () -> Date = Date.init
   ) {
     let resolver = SystemCredentialResolver(keychain: keychain)
+    let cache = UsageCache.defaultFileURL().map(UsageCache.init(fileURL:))
     self.init(
       defaults: defaults,
       keychain: keychain,
@@ -32,7 +35,8 @@ import Observation
       ],
       localeDirectory: localeDirectory,
       now: now,
-      preferredLanguages: Locale.preferredLanguages
+      preferredLanguages: Locale.preferredLanguages,
+      cache: cache
     )
   }
 
@@ -43,7 +47,8 @@ import Observation
     providers: [any UsageProvider],
     localeDirectory: URL,
     now: @escaping () -> Date,
-    preferredLanguages: [String]
+    preferredLanguages: [String],
+    cache: UsageCache? = nil
   ) {
     let preferences = AppPreferences(defaults: defaults)
     let language = preferences.language
@@ -65,8 +70,10 @@ import Observation
       providers: providers,
       credentials: resolver,
       enabled: enabled,
+      cache: cache,
       now: now
     )
+    reloadCredentialSources()
   }
 
   public func setLanguage(_ language: AppLanguage) {
@@ -103,19 +110,65 @@ import Observation
       return false
     }
     credentialRevision += 1
+    reloadCredentialSources()
     refreshIfEnabled(provider)
     return true
   }
 
   public func removeKey(for provider: ProviderID) {
     keychain.delete(service: SystemCredentialResolver.service, account: account(for: provider))
+    if provider == .openCodeGo {
+      keychain.delete(service: SystemCredentialResolver.service, account: KeychainAccount.openCodeOrgID)
+    }
     credentialRevision += 1
+    reloadCredentialSources()
     refreshIfEnabled(provider)
   }
 
+  @discardableResult
+  public func saveOrganizationID(_ raw: String, for provider: ProviderID) -> Bool {
+    guard provider == .openCodeGo else { return false }
+    let service = SystemCredentialResolver.service
+    let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    if trimmed.isEmpty {
+      keychain.delete(service: service, account: KeychainAccount.openCodeOrgID)
+    } else {
+      guard keychain.save(trimmed, service: service, account: KeychainAccount.openCodeOrgID) else {
+        return false
+      }
+    }
+    credentialRevision += 1
+    reloadCredentialSources()
+    refreshIfEnabled(provider)
+    return true
+  }
+
   public func credentialSource(for provider: ProviderID) -> CredentialSource? {
-    _ = credentialRevision
-    return resolver.resolve(provider).source
+    credentialSources[provider]
+  }
+
+  public func organizationID(for provider: ProviderID) -> String? {
+    organizationIDs[provider]
+  }
+
+  public func reloadCredentialSources() {
+    var sources: [ProviderID: CredentialSource] = [:]
+    for id in ProviderID.allCases {
+      if let source = resolver.resolve(id).source {
+        sources[id] = source
+      }
+    }
+    credentialSources = sources
+
+    var orgIDs: [ProviderID: String] = [:]
+    if case .found(let raw) = keychain.read(
+      service: SystemCredentialResolver.service,
+      account: KeychainAccount.openCodeOrgID
+    ) {
+      let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+      if !trimmed.isEmpty { orgIDs[.openCodeGo] = trimmed }
+    }
+    organizationIDs = orgIDs
   }
 
   private func account(for provider: ProviderID) -> String {

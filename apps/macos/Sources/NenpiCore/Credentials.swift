@@ -9,6 +9,14 @@ struct ResolvedCredentials: Equatable, Sendable {
   let apiKey: String?
   let source: CredentialSource?
   let orgID: String?
+  let keychainDenied: Bool
+
+  init(apiKey: String?, source: CredentialSource?, orgID: String?, keychainDenied: Bool = false) {
+    self.apiKey = apiKey
+    self.source = source
+    self.orgID = orgID
+    self.keychainDenied = keychainDenied
+  }
 
   var isMissing: Bool { apiKey == nil }
 
@@ -22,8 +30,14 @@ protocol CredentialResolver: Sendable {
   func resolve(_ provider: ProviderID) -> ResolvedCredentials
 }
 
+public enum KeychainReadResult: Equatable, Sendable {
+  case found(String)
+  case missing
+  case denied
+}
+
 public protocol KeychainClient: Sendable {
-  func read(service: String, account: String) -> String?
+  func read(service: String, account: String) -> KeychainReadResult
   func save(_ value: String, service: String, account: String) -> Bool
   func delete(service: String, account: String)
 }
@@ -37,14 +51,23 @@ enum KeychainAccount {
 public struct SystemKeychain: KeychainClient {
   public init() {}
 
-  public func read(service: String, account: String) -> String? {
+  public func read(service: String, account: String) -> KeychainReadResult {
     var query = baseQuery(service: service, account: account)
     query[kSecReturnData as String] = true
     query[kSecMatchLimit as String] = kSecMatchLimitOne
     var result: AnyObject?
     let status = SecItemCopyMatching(query as CFDictionary, &result)
-    guard status == errSecSuccess, let data = result as? Data else { return nil }
-    return String(data: data, encoding: .utf8)
+    switch status {
+    case errSecSuccess:
+      guard let data = result as? Data, let value = String(data: data, encoding: .utf8) else {
+        return .missing
+      }
+      return .found(value)
+    case errSecItemNotFound:
+      return .missing
+    default:
+      return .denied
+    }
   }
 
   public func save(_ value: String, service: String, account: String) -> Bool {
@@ -94,7 +117,8 @@ struct SystemCredentialResolver: CredentialResolver {
   func resolve(_ provider: ProviderID) -> ResolvedCredentials {
     switch provider {
     case .commandCode:
-      if let key = trimmed(keychain.read(service: Self.service, account: KeychainAccount.commandCode)) {
+      let keychainResult = keychain.read(service: Self.service, account: KeychainAccount.commandCode)
+      if case .found(let raw) = keychainResult, let key = trimmed(raw) {
         return ResolvedCredentials(apiKey: key, source: .keychain, orgID: nil)
       }
       if let key = trimmed(environment["COMMAND_CODE_API_KEY"]) {
@@ -103,13 +127,27 @@ struct SystemCredentialResolver: CredentialResolver {
       if let key = authFileAPIKey() {
         return ResolvedCredentials(apiKey: key, source: .authFile, orgID: nil)
       }
+      if case .denied = keychainResult {
+        return denied()
+      }
       return missing()
     case .openCodeGo:
-      guard let key = trimmed(keychain.read(service: Self.service, account: KeychainAccount.openCodeGo)) else {
+      let keychainResult = keychain.read(service: Self.service, account: KeychainAccount.openCodeGo)
+      switch keychainResult {
+      case .found(let raw):
+        guard let key = trimmed(raw) else { return missing() }
+        let orgID: String?
+        if case .found(let rawOrg) = keychain.read(service: Self.service, account: KeychainAccount.openCodeOrgID) {
+          orgID = trimmed(rawOrg)
+        } else {
+          orgID = nil
+        }
+        return ResolvedCredentials(apiKey: key, source: .keychain, orgID: orgID)
+      case .missing:
         return missing()
+      case .denied:
+        return denied()
       }
-      let orgID = trimmed(keychain.read(service: Self.service, account: KeychainAccount.openCodeOrgID))
-      return ResolvedCredentials(apiKey: key, source: .keychain, orgID: orgID)
     }
   }
 
@@ -130,6 +168,10 @@ struct SystemCredentialResolver: CredentialResolver {
 
   private func missing() -> ResolvedCredentials {
     ResolvedCredentials(apiKey: nil, source: nil, orgID: nil)
+  }
+
+  private func denied() -> ResolvedCredentials {
+    ResolvedCredentials(apiKey: nil, source: nil, orgID: nil, keychainDenied: true)
   }
 
   private struct AuthFile: Decodable {

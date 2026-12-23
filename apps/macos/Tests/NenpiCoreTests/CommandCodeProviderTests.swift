@@ -17,6 +17,29 @@ final class RequestLog: @unchecked Sendable {
   }
 }
 
+final class OverlapTracker: @unchecked Sendable {
+  private let lock = NSLock()
+  private var inFlight: Set<String> = []
+  private(set) var overlap = false
+
+  func begin(_ key: String) -> Bool {
+    lock.lock(); defer { lock.unlock() }
+    inFlight.insert(key)
+    if inFlight.count == 2 { overlap = true }
+    return inFlight.count == 2
+  }
+
+  func bothStarted() -> Bool {
+    lock.lock(); defer { lock.unlock() }
+    return inFlight.count == 2
+  }
+
+  func end(_ key: String) {
+    lock.lock(); defer { lock.unlock() }
+    inFlight.remove(key)
+  }
+}
+
 struct CommandCodeProviderTests {
   private let now = Date(timeIntervalSince1970: 1_798_000_000)
   private func fixture(_ name: String) -> Data {
@@ -68,6 +91,37 @@ struct CommandCodeProviderTests {
     for request in log.requests {
       #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer tok")
     }
+  }
+
+  @Test func fetchesCreditsAndSubscriptionsConcurrently() async throws {
+    let tracker = OverlapTracker()
+    let whoamiData = fixture("commandcode_whoami")
+    let creditsData = fixture("commandcode_credits")
+    let subscriptionsData = fixture("commandcode_subscriptions")
+    let client = StubHTTPClient { request in
+      let path = request.url?.path ?? ""
+      let status = 200
+      let data: Data
+      if path.hasSuffix("/alpha/whoami") {
+        data = whoamiData
+      } else {
+        let key = path.hasSuffix("/billing/credits") ? "credits" : "subscriptions"
+        let together = tracker.begin(key)
+        if !together {
+          for _ in 0..<200 {
+            if tracker.bothStarted() { break }
+            try? await Task.sleep(nanoseconds: 1_000_000)
+          }
+        }
+        tracker.end(key)
+        data = key == "credits" ? creditsData : subscriptionsData
+      }
+      let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!
+      return (data, response)
+    }
+    let provider = CommandCodeProvider(client: client)
+    _ = try await provider.fetch(credentials: ProviderCredentials(apiKey: "tok", orgID: nil), now: now)
+    #expect(tracker.overlap)
   }
 
   @Test func orgAccountAddsOrgIDQuery() async throws {

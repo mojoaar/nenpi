@@ -114,7 +114,7 @@ struct ProviderCardView: View {
     case .failed(let errorKey):
       message(
         localization.t(errorKey),
-        showSettings: errorKey == Self.unauthorizedKey
+        showSettings: errorKey == Self.unauthorizedKey || errorKey == "error.keychainDenied"
       )
     }
   }

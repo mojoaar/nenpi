@@ -19,7 +19,7 @@ struct OpenCodeProvider: UsageProvider {
     }
 
     let response = try await client.fetch(UsageResponse.self, request: request)
-    let windows = response.windows
+    let windows = response.windows(now: now)
     guard !windows.isEmpty else { throw ProviderError.decode }
 
     return ProviderSnapshot(
@@ -34,7 +34,7 @@ struct OpenCodeProvider: UsageProvider {
   private struct UsageResponse: Decodable {
     let usage: Usage?
 
-    var windows: [UsageWindow] {
+    func windows(now: Date) -> [UsageWindow] {
       guard let usage else { return [] }
       let entries: [(WindowID, Window?)] = [
         (.rolling, usage.rolling),
@@ -43,11 +43,13 @@ struct OpenCodeProvider: UsageProvider {
       ]
       return entries.compactMap { id, window in
         guard let window else { return nil }
+        let resetDate = window.resetDate
+        let expired = resetDate.map { $0 <= now } ?? false
         return UsageWindow(
           id: id,
-          value: .percent(window.percent),
-          resetAt: window.resetDate,
-          isLimited: window.isLimited
+          value: .percent(expired ? 0 : window.percent),
+          resetAt: expired ? nil : resetDate,
+          isLimited: expired ? false : window.isLimited
         )
       }
     }
@@ -86,19 +88,14 @@ struct OpenCodeProvider: UsageProvider {
         // Live API uses status "ok"/"rate-limited" and ISO resetsAt; keep the older fixture shape readable.
         isLimited = status.map { $0 == "rate-limited" } ?? limited ?? false
         if let text = try? container.decode(String.self, forKey: .resetsAt) {
-          resetDate = Self.parseISO8601(text)
-        } else if let millis = try? container.decode(Double.self, forKey: .resetsAt) {
+          resetDate = ISO8601Parser.date(from: text)
+        } else if let millis = try? container.decode(Double.self, forKey: .resetsAt),
+          millis.isFinite, millis > 0
+        {
           resetDate = Date(timeIntervalSince1970: millis / 1000)
         } else {
           resetDate = nil
         }
-      }
-
-      private static func parseISO8601(_ value: String) -> Date? {
-        let fractional = ISO8601DateFormatter()
-        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        if let date = fractional.date(from: value) { return date }
-        return ISO8601DateFormatter().date(from: value)
       }
     }
   }

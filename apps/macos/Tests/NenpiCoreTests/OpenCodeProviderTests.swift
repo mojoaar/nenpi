@@ -3,7 +3,7 @@ import Testing
 @testable import NenpiCore
 
 struct OpenCodeProviderTests {
-  private let now = Date(timeIntervalSince1970: 1_800_000_000)
+  private let now = Date(timeIntervalSince1970: 1_798_027_200)
   private let endpoint = URL(string: "https://opencode.ai/zen/go/v1/usage")!
 
   private func fixture() -> Data {
@@ -53,6 +53,22 @@ struct OpenCodeProviderTests {
     #expect(request.value(forHTTPHeaderField: "x-opencode-org-id") == "org_123")
     #expect(snapshot.windows[2].isLimited)
     #expect(snapshot.windows[2].level == .reached)
+  }
+
+  @Test func normalizesZeroAndPastResets() async throws {
+    let body = Data(#"{"usage":{"rolling":{"status":"rate-limited","percent":100,"resetsAt":0},"weekly":{"status":"rate-limited","percent":100,"resetsAt":1798027200000},"monthly":{"status":"ok","percent":25,"resetsAt":"2027-01-22T12:16:23.000Z"}}}"#.utf8)
+    let (client, _) = makeClient(data: body)
+    let snapshot = try await OpenCodeProvider(client: client, endpoint: endpoint)
+      .fetch(credentials: ProviderCredentials(apiKey: "key", orgID: nil), now: now)
+
+    #expect(snapshot.windows[0].resetAt == nil)
+    #expect(snapshot.windows[0].value == .percent(100))
+    #expect(snapshot.windows[0].isLimited)
+    #expect(snapshot.windows[1].resetAt == nil)
+    #expect(snapshot.windows[1].value == .percent(0))
+    #expect(!snapshot.windows[1].isLimited)
+    #expect(snapshot.windows[2].value == .percent(25))
+    #expect(snapshot.windows[2].resetAt != nil)
   }
 
   @Test func malformedWindowIsSkipped() async throws {
