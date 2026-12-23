@@ -1,0 +1,221 @@
+import Foundation
+import Testing
+@testable import NenpiCore
+
+struct UsageStoreTests {
+  private let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+
+  private func window(_ points: Double) -> UsageWindow {
+    UsageWindow(id: .rolling, value: .percent(points), resetAt: nil, isLimited: false)
+  }
+
+  @Test @MainActor func testInitialStateHasEnabledProvidersInFixedOrder() {
+    let clock = MutableClock(t0)
+    let store = UsageStore(
+      providers: [
+        FakeUsageProvider(id: .openCodeGo, result: .success(snapshot(.openCodeGo, now: clock.now))),
+        FakeUsageProvider(id: .commandCode, result: .success(snapshot(.commandCode, now: clock.now)))
+      ],
+      credentials: FakeCredentialResolver(),
+      enabled: [.openCodeGo, .commandCode],
+      now: { clock.now }
+    )
+
+    #expect(store.cards.map(\.provider) == [.commandCode, .openCodeGo])
+    #expect(store.cards.allSatisfy { $0.state == .loading && $0.snapshot == nil })
+    #expect(store.lastUpdated == nil)
+  }
+
+  @Test @MainActor func testRefreshAllSuccess() async {
+    let clock = MutableClock(t0)
+    let cc = FakeUsageProvider(id: .commandCode, result: .success(snapshot(.commandCode, now: t0, windows: [window(100)])))
+    let oc = FakeUsageProvider(id: .openCodeGo, result: .success(snapshot(.openCodeGo, now: t0, windows: [window(0)])))
+    let store = UsageStore(
+      providers: [oc, cc],
+      credentials: FakeCredentialResolver(),
+      enabled: [.commandCode, .openCodeGo],
+      now: { clock.now }
+    )
+
+    await store.refreshAll()
+
+    #expect(store.cards.allSatisfy { $0.state == .ok })
+    #expect(store.lastUpdated == clock.now)
+    #expect(store.summary.limitsReached == 1)
+    #expect(store.summary.providersNotRefreshing == 0)
+    #expect(store.summary.statusKey == "status.limitReached")
+    #expect(store.summary.statusArguments == ["1"])
+  }
+
+  @Test @MainActor func testFailureIsIsolatedAndStaleKeepsSnapshot() async {
+    let clock = MutableClock(t0)
+    let cc = FakeUsageProvider(id: .commandCode, result: .success(snapshot(.commandCode, now: t0, windows: [window(10)])))
+    let oc = FakeUsageProvider(id: .openCodeGo, result: .success(snapshot(.openCodeGo, now: t0, windows: [window(10)])))
+    let store = UsageStore(
+      providers: [cc, oc],
+      credentials: FakeCredentialResolver(),
+      enabled: [.commandCode, .openCodeGo],
+      now: { clock.now }
+    )
+    await store.refreshAll()
+
+    clock.now = t0.addingTimeInterval(60)
+    cc.result = .failure(.network)
+    oc.result = .success(snapshot(.openCodeGo, now: clock.now, windows: [window(10)]))
+    await store.refreshAll()
+
+    let ccCard = store.cards.first { $0.provider == .commandCode }!
+    #expect(ccCard.state == .stale(errorKey: "error.network", lastSuccess: t0))
+    #expect(ccCard.snapshot == snapshot(.commandCode, now: t0, windows: [window(10)]))
+    #expect(store.cards.first { $0.provider == .openCodeGo }?.state == .ok)
+    #expect(store.summary.providersNotRefreshing == 1)
+    #expect(store.summary.statusKey == "status.providerIssue")
+
+    let freshClock = MutableClock(t0)
+    let failing = FakeUsageProvider(id: .commandCode, result: .failure(.network))
+    let fresh = UsageStore(
+      providers: [failing],
+      credentials: FakeCredentialResolver(),
+      enabled: [.commandCode],
+      now: { freshClock.now }
+    )
+    await fresh.refreshAll()
+    #expect(fresh.cards.first?.state == .failed(errorKey: "error.network"))
+    #expect(fresh.cards.first?.snapshot == nil)
+  }
+
+  @Test @MainActor func testMissingCredentialsClearsSnapshotAndSkipsFetch() async {
+    let clock = MutableClock(t0)
+    let cc = FakeUsageProvider(id: .commandCode, result: .success(snapshot(.commandCode, now: t0, windows: [window(10)])))
+    let oc = FakeUsageProvider(id: .openCodeGo, result: .success(snapshot(.openCodeGo, now: t0, windows: [window(10)])))
+    let resolver = FakeCredentialResolver()
+    let store = UsageStore(
+      providers: [cc, oc],
+      credentials: resolver,
+      enabled: [.commandCode, .openCodeGo],
+      now: { clock.now }
+    )
+    await store.refreshAll()
+    let ccCalls = cc.calls.count
+
+    resolver.credentials[.commandCode] = nil
+    await store.refresh(.commandCode)
+
+    let ccCard = store.cards.first { $0.provider == .commandCode }!
+    #expect(ccCard.state == .missingCredentials)
+    #expect(ccCard.snapshot == nil)
+    #expect(cc.calls.count == ccCalls)
+    #expect(store.cards.first { $0.provider == .openCodeGo }?.state == .ok)
+  }
+
+  @Test @MainActor func testRefreshIfStaleThrottlesTo60s() async {
+    let clock = MutableClock(t0)
+    let cc = FakeUsageProvider(id: .commandCode, result: .success(snapshot(.commandCode, now: t0)))
+    let store = UsageStore(
+      providers: [cc],
+      credentials: FakeCredentialResolver(),
+      enabled: [.commandCode],
+      now: { clock.now }
+    )
+    await store.refreshAll()
+    #expect(cc.calls.count == 1)
+
+    clock.now = t0.addingTimeInterval(59)
+    await store.refreshIfStale()
+    #expect(cc.calls.count == 1)
+
+    clock.now = t0.addingTimeInterval(60)
+    await store.refreshIfStale()
+    #expect(cc.calls.count == 2)
+
+    let failureClock = MutableClock(t0)
+    let failing = FakeUsageProvider(id: .commandCode, result: .failure(.server(500)))
+    let fresh = UsageStore(
+      providers: [failing],
+      credentials: FakeCredentialResolver(),
+      enabled: [.commandCode],
+      now: { failureClock.now }
+    )
+    await fresh.refreshAll()
+    #expect(failing.calls.count == 1)
+
+    failureClock.now = t0.addingTimeInterval(59)
+    await fresh.refreshIfStale()
+    #expect(failing.calls.count == 1)
+
+    failureClock.now = t0.addingTimeInterval(60)
+    await fresh.refreshIfStale()
+    #expect(failing.calls.count == 2)
+  }
+
+  @Test @MainActor func testSetEnabledRemovesAndFetchesOnlyEnabled() async {
+    let clock = MutableClock(t0)
+    let cc = FakeUsageProvider(id: .commandCode, result: .success(snapshot(.commandCode, now: t0)))
+    let oc = FakeUsageProvider(id: .openCodeGo, result: .success(snapshot(.openCodeGo, now: t0)))
+    let store = UsageStore(
+      providers: [cc, oc],
+      credentials: FakeCredentialResolver(),
+      enabled: [.commandCode, .openCodeGo],
+      now: { clock.now }
+    )
+    await store.setEnabled([.commandCode])
+    #expect(store.cards.map(\.provider) == [.commandCode])
+    #expect(oc.calls.isEmpty)
+    let ocCallsAfterDisable = oc.calls.count
+    await store.refreshAll()
+    #expect(oc.calls.count == ocCallsAfterDisable)
+
+    await store.setEnabled([.commandCode, .openCodeGo])
+    #expect(store.cards.map(\.provider) == [.commandCode, .openCodeGo])
+    #expect(oc.calls.count == 1)
+    #expect(store.cards.first { $0.provider == .openCodeGo }?.state == .ok)
+  }
+
+  @Test func testSummaryStatuses() {
+    let okCards = [
+      ProviderCardState(provider: .commandCode, snapshot: snapshot(.commandCode, now: t0, windows: [window(10)]), state: .ok),
+      ProviderCardState(provider: .openCodeGo, snapshot: snapshot(.openCodeGo, now: t0, windows: [window(10)]), state: .loading)
+    ]
+    let clear = UsageSummary.make(cards: okCards)
+    #expect(clear.statusKey == "status.allClear")
+    #expect(clear.statusArguments.isEmpty)
+    #expect(clear.limitsReached == 0)
+    #expect(clear.providersNotRefreshing == 0)
+
+    let bothCards = [
+      ProviderCardState(provider: .commandCode, snapshot: snapshot(.commandCode, now: t0, windows: [window(100)]), state: .ok),
+      ProviderCardState(provider: .openCodeGo, snapshot: snapshot(.openCodeGo, now: t0), state: .failed(errorKey: "error.network"))
+    ]
+    let both = UsageSummary.make(cards: bothCards)
+    #expect(both.statusKey == "status.both")
+    #expect(both.statusArguments == ["1", "1"])
+
+    let loadingCards = [
+      ProviderCardState(provider: .commandCode, snapshot: nil, state: .loading),
+      ProviderCardState(provider: .openCodeGo, snapshot: nil, state: .missingCredentials)
+    ]
+    let loading = UsageSummary.make(cards: loadingCards)
+    #expect(loading.providersNotRefreshing == 1)
+    #expect(loading.statusKey == "status.providerIssue")
+    #expect(loading.statusArguments == ["1"])
+  }
+}
+
+struct PreferencesTests {
+  @Test func testDefaultsAndPersistence() {
+    let suite = "NenpiTests.\(UUID().uuidString)"
+    let defaults = UserDefaults(suiteName: suite)!
+    defer { defaults.removePersistentDomain(forName: suite) }
+
+    let preferences = AppPreferences(defaults: defaults)
+    #expect(preferences.enabledProviders == Set([.commandCode, .openCodeGo]))
+    #expect(preferences.language == .system)
+
+    preferences.setEnabled(.openCodeGo, false)
+    preferences.setLanguage(.da)
+
+    let reloaded = AppPreferences(defaults: defaults)
+    #expect(reloaded.enabledProviders == Set([.commandCode]))
+    #expect(reloaded.language == .da)
+  }
+}
