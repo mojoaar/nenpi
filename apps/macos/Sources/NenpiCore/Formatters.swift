@@ -1,5 +1,53 @@
 import Foundation
 
+private final class DateFormatCache: @unchecked Sendable {
+  private struct Key: Hashable {
+    let pattern: String
+    let timeZone: String
+  }
+
+  private let lock = NSLock()
+  private var formatters: [Key: DateFormatter] = [:]
+  private var calendars: [String: Calendar] = [:]
+
+  func string(pattern: String, timeZone: TimeZone, date: Date) -> String {
+    let key = Key(pattern: pattern, timeZone: timeZone.identifier)
+    lock.lock()
+    defer { lock.unlock() }
+    let formatter: DateFormatter
+    if let cached = formatters[key] {
+      formatter = cached
+    } else {
+      let created = DateFormatter()
+      created.locale = Locale(identifier: "en_US_POSIX")
+      created.calendar = Calendar(identifier: .gregorian)
+      created.timeZone = timeZone
+      created.dateFormat = pattern
+      formatters[key] = created
+      formatter = created
+    }
+    return formatter.string(from: date)
+  }
+
+  func isSameDay(_ lhs: Date, _ rhs: Date, timeZone: TimeZone) -> Bool {
+    let key = timeZone.identifier
+    lock.lock()
+    defer { lock.unlock() }
+    let calendar: Calendar
+    if let cached = calendars[key] {
+      calendar = cached
+    } else {
+      var created = Calendar(identifier: .gregorian)
+      created.timeZone = timeZone
+      calendars[key] = created
+      calendar = created
+    }
+    return calendar.isDate(lhs, inSameDayAs: rhs)
+  }
+}
+
+private let sharedDateFormatCache = DateFormatCache()
+
 public struct Formatters: Sendable {
   public let timeZone: TimeZone
 
@@ -16,17 +64,12 @@ public struct Formatters: Sendable {
   }
 
   public func resetDate(_ resetAt: Date, now: Date) -> String {
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.timeZone = timeZone
-    return calendar.isDate(resetAt, inSameDayAs: now) ? time(resetAt) : dateTime(resetAt)
+    sharedDateFormatCache.isSameDay(resetAt, now, timeZone: timeZone)
+      ? time(resetAt)
+      : dateTime(resetAt)
   }
 
   private func format(_ pattern: String, _ d: Date) -> String {
-    let formatter = DateFormatter()
-    formatter.locale = Locale(identifier: "en_US_POSIX")
-    formatter.calendar = Calendar(identifier: .gregorian)
-    formatter.timeZone = timeZone
-    formatter.dateFormat = pattern
-    return formatter.string(from: d)
+    sharedDateFormatCache.string(pattern: pattern, timeZone: timeZone, date: d)
   }
 }

@@ -4,8 +4,15 @@ import Testing
 
 final class FakeKeychain: KeychainClient, @unchecked Sendable {
   var values: [String: String]
+  var deniedAccounts: Set<String> = []
+  var readCount = 0
   init(_ values: [String: String] = [:]) { self.values = values }
-  func read(service: String, account: String) -> String? { values[account] }
+  func read(service: String, account: String) -> KeychainReadResult {
+    readCount += 1
+    if deniedAccounts.contains(account) { return .denied }
+    if let value = values[account] { return .found(value) }
+    return .missing
+  }
   func save(_ value: String, service: String, account: String) -> Bool { values[account] = value; return true }
   func delete(service: String, account: String) { values[account] = nil }
 }
@@ -68,5 +75,29 @@ struct CredentialsTests {
 
     let missing = SystemCredentialResolver(keychain: FakeKeychain(), environment: [:], homeDirectory: home)
     #expect(missing.resolve(.openCodeGo).isMissing)
+  }
+
+  @Test func keychainDenialIsDistinctFromMissing() throws {
+    let home = try makeHome()
+    defer { try? FileManager.default.removeItem(at: home) }
+    let keychain = FakeKeychain()
+    keychain.deniedAccounts = ["openCodeGo", "commandCode"]
+    let resolver = SystemCredentialResolver(keychain: keychain, environment: [:], homeDirectory: home)
+
+    let openCode = resolver.resolve(.openCodeGo)
+    #expect(openCode.isMissing)
+    #expect(openCode.keychainDenied)
+
+    let commandCode = resolver.resolve(.commandCode)
+    #expect(commandCode.isMissing)
+    #expect(commandCode.keychainDenied)
+
+    keychain.deniedAccounts = ["commandCode"]
+    let envResolver = SystemCredentialResolver(
+      keychain: keychain,
+      environment: ["COMMAND_CODE_API_KEY": "env-key"],
+      homeDirectory: home
+    )
+    #expect(envResolver.resolve(.commandCode) == ResolvedCredentials(apiKey: "env-key", source: .environment, orgID: nil))
   }
 }

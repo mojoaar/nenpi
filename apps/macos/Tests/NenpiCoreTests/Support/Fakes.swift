@@ -62,16 +62,32 @@ final class FakeCredentialResolver: CredentialResolver, @unchecked Sendable {
     .commandCode: ProviderCredentials(apiKey: "cc-key", orgID: nil),
     .openCodeGo: ProviderCredentials(apiKey: "oc-key", orgID: nil)
   ]
+  private var storedDenied: Set<ProviderID> = []
+  private var resolveCount = 0
 
   var credentials: [ProviderID: ProviderCredentials] {
     get { lock.lock(); defer { lock.unlock() }; return storage }
     set { lock.lock(); defer { lock.unlock() }; storage = newValue }
   }
 
+  var deniedProviders: Set<ProviderID> {
+    get { lock.lock(); defer { lock.unlock() }; return storedDenied }
+    set { lock.lock(); defer { lock.unlock() }; storedDenied = newValue }
+  }
+
+  var resolves: Int {
+    lock.lock(); defer { lock.unlock() }; return resolveCount
+  }
+
   func resolve(_ provider: ProviderID) -> ResolvedCredentials {
     lock.lock()
+    resolveCount += 1
     let credentials = storage[provider]
+    let denied = storedDenied.contains(provider)
     lock.unlock()
+    if denied {
+      return ResolvedCredentials(apiKey: nil, source: nil, orgID: nil, keychainDenied: true)
+    }
     guard let credentials else {
       return ResolvedCredentials(apiKey: nil, source: nil, orgID: nil)
     }

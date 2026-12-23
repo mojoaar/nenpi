@@ -16,6 +16,7 @@ enum ProviderError: Error, Equatable, Sendable {
   case server(Int)
   case decode
   case missingCredentials
+  case keychainDenied
   case unknown
 
   var messageKey: String {
@@ -25,6 +26,7 @@ enum ProviderError: Error, Equatable, Sendable {
     case .server: return "error.server"
     case .decode: return "error.decode"
     case .missingCredentials: return "error.missingCredentials"
+    case .keychainDenied: return "error.keychainDenied"
     case .unknown: return "error.unknown"
     }
   }

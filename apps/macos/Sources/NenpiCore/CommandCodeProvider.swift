@@ -19,10 +19,10 @@ struct CommandCodeProvider: UsageProvider {
       query: orgQuery(orgID),
       apiKey: credentials.apiKey
     )
-    let creditsData = try await client.fetchData(creditsRequest)
+    async let creditsData = client.fetchData(creditsRequest)
+    async let subscription = fetchSubscription(apiKey: credentials.apiKey, orgID: orgID)
 
-    let subscription = await fetchSubscription(apiKey: credentials.apiKey, orgID: orgID)
-    return try CommandCodeMapper.snapshot(
+    return try await CommandCodeMapper.snapshot(
       credits: creditsData,
       planID: subscription.planID,
       subscriptionLimit: subscription.monthlyLimit,
@@ -62,7 +62,7 @@ struct CommandCodeProvider: UsageProvider {
       let response = try JSONDecoder().decode(SubscriptionsResponse.self, from: data)
       let planID = nonEmpty(response.data?.planId)
       let limit = response.data?.monthlyCredits.map { Money(amount: $0, currency: "USD") }
-      let periodEnd = response.data?.currentPeriodEnd.flatMap(parseISO8601)
+      let periodEnd = response.data?.currentPeriodEnd.flatMap(ISO8601Parser.date(from:))
       return (planID, limit, periodEnd)
     } catch {
       return (nil, nil, nil)
@@ -89,15 +89,6 @@ struct CommandCodeProvider: UsageProvider {
     guard let value else { return nil }
     let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
     return trimmed.isEmpty ? nil : trimmed
-  }
-
-  private func parseISO8601(_ value: String) -> Date? {
-    let fractional = ISO8601DateFormatter()
-    fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-    if let date = fractional.date(from: value) { return date }
-    let plain = ISO8601DateFormatter()
-    plain.formatOptions = [.withInternetDateTime]
-    return plain.date(from: value)
   }
 
   private struct WhoamiResponse: Decodable {

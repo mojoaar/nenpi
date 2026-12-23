@@ -18,7 +18,7 @@ struct URLSessionHTTPClient: HTTPClient {
       let (data, response) = try await session.data(for: request)
       guard let http = response as? HTTPURLResponse else { throw ProviderError.unknown }
       return (data, http)
-    } catch let error as URLError {
+    } catch is URLError {
       throw ProviderError.network
     } catch let error as ProviderError {
       throw error
