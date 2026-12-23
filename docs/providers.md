@@ -1,0 +1,285 @@
+# Nenpi Provider Spec
+
+Portable contract for every Nenpi client (macOS today, Linux tray app later).
+It describes plain HTTPS requests, JSON fields, credential sources, display
+rules and error categories. A Rust/GTK or Go port should be implementable from
+this file alone, plus `shared/locales/*.json`.
+
+## Shared model
+
+A **provider** produces one snapshot:
+
+| Field | Meaning |
+| --- | --- |
+| provider id | `commandCode` or `openCodeGo`; fixed display order: Command Code, then OpenCode Go |
+| plan name | optional badge text (for example `GOAT`, `Go`) |
+| account name | optional muted text (username, email or workspace) |
+| windows | ordered list of usage windows, at least one |
+| updated at | timestamp of the successful fetch |
+
+A **usage window** has:
+
+| Field | Meaning |
+| --- | --- |
+| id | `rolling`, `fiveHour`, `weekly` or `monthly` (label key `window.<id>`) |
+| value | money used/cap, percent points, or remaining credits |
+| reset at | optional epoch timestamp |
+| is limited | true when the provider says the cap is reached |
+
+Money is always a decimal amount plus an ISO 4217 currency code (currently
+`USD`). Never store money as a float. The formatter is the single seam where a
+future exchange-rate converter hooks in; providers always return the original
+amount and currency.
+
+### Display and formatting
+
+- Dates: ISO `yyyy-MM-dd`; times: 24-hour `HH:mm`; combined date and time:
+  `yyyy-MM-dd HH:mm`. Never locale-default date formats.
+- A reset time on the same local calendar day as now renders as `HH:mm`;
+  otherwise as `yyyy-MM-dd HH:mm`.
+- Percent values render as rounded integers with `%` (for example `99%`).
+- Money renders with the currency symbol and two decimals (for example
+  `$14.19`).
+- Money rows show `<used> of <cap>`; when a cap is absent, show remaining
+  credits as `<amount> left` with no bar. A money row with a cap also shows
+  its remaining amount in the footer.
+- Percent rows show `<percent>%`; their footer shows the reset time only.
+- Bar fill: money `used / cap`, percent `percent / 100`, clamped to 0...1.
+- Level: `reached` when `isLimited` is true or fill is at least 1; `warning`
+  when fill is at least 0.9; otherwise `normal`. Bars are green for normal,
+  amber for warning and red for reached. The footer begins with `Limit reached`
+  for reached rows or `Almost at limit` for warning rows. Money rows with a cap
+  also include the rounded percent (for example `101%`) and, when known, the
+  remaining amount (`$55.81 left`). Footer pieces are joined with ` · `.
+- Status summary counts exceeded windows (`limitsReached`) and cards that are
+  stale, failed or missing credentials (`providersNotRefreshing`); the footer
+  picks `status.allClear`, `status.limitReached`, `status.providerIssue` or
+  `status.both` with those counts.
+- Missing data is never invented: a missing key, failed fetch or undecodable
+  response shows an error state, not zeros.
+
+### Refresh policy
+
+- Fetch all enabled providers at app launch.
+- Opening the popover refreshes when the last attempt is older than 60 seconds.
+- While the popover stays open, refresh every 60 seconds. Closing it stops
+  polling; there is no background polling while closed.
+- The popover header has a manual refresh button and shows `Updated HH:mm` for
+  the newest successful snapshot.
+- A failed refresh keeps the last successful snapshot and marks the card stale
+  (`couldn't refresh at HH:mm`). With no snapshot, the card shows the error.
+- No disk cache in v1: state lasts for the current run only.
+- HTTP timeout is 15 seconds with no automatic retries; each provider refreshes
+  independently.
+
+## Error categories
+
+| Category | Trigger | Locale key |
+| --- | --- | --- |
+| unauthorized | HTTP 401 or 403 | `error.unauthorized` |
+| network | transport or timeout failure | `error.network` |
+| server | any other non-2xx status | `error.server` |
+| decode | malformed/empty response, or no usable windows | `error.decode` |
+| missing credentials | no API key resolved | `error.missingCredentials` |
+| unknown | anything else | `error.unknown` |
+
+Cards in the `missingCredentials` state show `state.missingKey` and an
+`Open Settings…` button. Unauthorized cards also offer `Open Settings…`.
+Optional Command Code metadata failures never fail the provider; only the
+credits request is required.
+
+## Credentials
+
+Secrets live in the OS keychain (macOS service `dev.mojoaar.nenpi`), in an
+environment variable, or in an existing CLI auth file. Never write keys to
+plain preferences, logs, fixtures, the repository, or chat.
+
+### Command Code
+
+Precedence:
+
+1. Keychain override, service `dev.mojoaar.nenpi`, account `commandCode`.
+2. Environment variable `COMMAND_CODE_API_KEY`.
+3. `~/.commandcode/auth.json`, field `apiKey` (the Command Code CLI's file).
+
+Settings shows which source was found and lets the user save or remove the
+keychain override. An optional organization id can come from the provider's
+metadata response.
+
+### OpenCode Go
+
+Key from Keychain, service `dev.mojoaar.nenpi`, account `openCodeGo`. An
+optional organization id lives in the same service under account
+`openCodeGo.orgID`; when present it is sent as `x-opencode-org-id`. There is
+no environment or file fallback. Nenpi never reads OpenCode's local database,
+local API or console cookies.
+
+## Command Code
+
+Base URL: `https://api.commandcode.ai`. Every request is `GET` with
+`Authorization: Bearer <apiKey>`. When the account belongs to an organization,
+append the query parameter `orgId=<id>` to `/alpha/billing/credits` and
+`/alpha/billing/subscriptions`. These `/alpha/...` paths are the CLI's
+internal billing routes and may change; keep them isolated in one provider
+module.
+
+### Required: credits
+
+`GET /alpha/billing/credits`
+
+Live response shape captured 2026-12-23:
+
+```json
+{
+  "credits": {
+    "belowThreshold": false,
+    "creditThreshold": 0,
+    "monthlyCredits": 55.8062166663,
+    "purchasedCredits": 0,
+    "freeCredits": 0
+  },
+  "windowLimits": {
+    "limited": true,
+    "exceeded": "fiveHour",
+    "fiveHour": {
+      "used": 14.1937833337,
+      "cap": 14,
+      "exceeded": true,
+      "resetAt": 1798041058097
+    },
+    "weekly": {
+      "used": 14.1937833337,
+      "cap": 35,
+      "exceeded": false,
+      "resetAt": 1798627858097
+    }
+  }
+}
+```
+
+Field mapping:
+
+- `windowLimits.fiveHour` -> window `fiveHour`, value money `used` of `cap`
+  in USD, `isLimited = exceeded`, `resetAt` = epoch milliseconds / 1000.
+- `windowLimits.weekly` -> window `weekly`, same mapping.
+- `credits.monthlyCredits` -> monthly remaining credits in USD. It is the
+  **remaining** amount, not the amount used.
+- Ignore unrelated fields (`limited`, `belowThreshold`, `purchasedCredits`,
+  `freeCredits`, the string `exceeded` reason, future additions).
+- If no usable windows can be built, fail with `decode`.
+
+### Optional: account metadata
+
+`GET /alpha/whoami?limits=1`
+
+Live response: `{"success":true,"user":{"id":"...","name":"...",
+"email":"...","userName":"mojoaar"},"org":null}`; `org` has an `id` when the
+account belongs to an organization.
+
+- Account name: trimmed `user.userName`, falling back to `user.email`.
+- Organization id: trimmed `org.id`.
+- Any failure or malformed body is ignored (account name and org id stay
+  empty); it must not block the credits request.
+
+### Optional: subscription metadata
+
+`GET /alpha/billing/subscriptions` (add `orgId` when known)
+
+Live response shape:
+
+```json
+{
+  "success": true,
+  "data": {
+    "planId": "individual-goat",
+    "status": "active",
+    "currentPeriodEnd": "2027-01-23T10:30:45.000Z"
+  }
+}
+```
+
+- `data.planId`: plan identifier. Normalize by trimming, lowercasing, removing
+  one leading `individual-` or `personal-`, then keeping ASCII letters and
+  digits only. So `individual-goat` -> `goat`; `teams-pro` -> `teamspro`.
+- `data.monthlyCredits` (optional number): overrides the plan pool below when
+  present. It is the monthly credit pool in USD.
+- `data.currentPeriodEnd` (optional ISO 8601 with or without fractional
+  seconds): monthly row reset time.
+- Any failure is ignored: plan id, pool override and reset time stay empty.
+
+### Plan pool table
+
+Used **only** as the fallback monthly denominator when `planId` is known and
+the subscription gave no `monthlyCredits`. Caps and amounts shown for 5-hour
+and weekly windows always come from the credits response.
+
+| Normalized plan id | Display name | Monthly pool (USD) |
+| --- | --- | --- |
+| `go` | Go | 10 |
+| `goat` | GOAT | 70 |
+| `pro` | Pro | 30 |
+| `provider` | Provider | 15 |
+| `max` | Max | 150 |
+| `ultra` | Ultra | 300 |
+| `teamspro` | Teams Pro | 40 |
+
+Unknown plan ids are displayed as the raw `planId`. For the monthly window:
+
+- If a pool is known (subscription override or table), value = money
+  `used = max(0, pool - monthlyCredits)` of `cap = pool`, with `remaining =
+  monthlyCredits`; `resetAt = currentPeriodEnd`; `isLimited = false`.
+- If the plan is unknown and no pool exists, value = `remainingCredits
+  monthlyCredits`; no bar and no `of $X`; `resetAt = currentPeriodEnd` if
+  known.
+- Live example on GOAT: remaining `55.8062166663` against pool `70` gives
+  used `14.1937833337`, `$14.19 of $70.00`, `$55.81 left`.
+
+Plan name on the card comes from the table display name if normalized, else
+the raw `planId`, else absent. Window order is fixed: 5-hour, weekly, monthly.
+
+## OpenCode Go
+
+`GET https://opencode.ai/zen/go/v1/usage`
+
+Headers: `Authorization: Bearer <apiKey>`; when an organization id is known,
+also `x-opencode-org-id: <orgID>`.
+
+Expected response shape (fixture, matching OpenCode CLI's local
+`/api/experimental/usage/limits` `data.go` shape and the remote parser found
+in the CLI binary):
+
+```json
+{
+  "usage": {
+    "rolling": { "percent": 0, "limited": false, "resetsAt": 1798041021000 },
+    "weekly": { "percent": 99, "limited": false, "resetsAt": 1798416000000 },
+    "monthly": { "percent": 0, "limited": false, "resetsAt": 1800620183000 }
+  }
+}
+```
+
+Mapping:
+
+- `usage.rolling` -> window `rolling`, `usage.weekly` -> `weekly`,
+  `usage.monthly` -> `monthly` (in that order; omit absent entries).
+- Each entry needs numeric `percent`; value is percent points.
+  `limited` defaults to false; `resetsAt` is epoch milliseconds / 1000.
+- If no windows are present, or a present entry lacks `percent`, fail with
+  `decode`.
+- Plan badge is always `Go`; account name is absent.
+
+Live probe status: as of 2026-12-23 the captured `opencode_usage.json` fixture
+is the reference shape from OpenCode's local API and CLI binary, not yet from
+a live authenticated remote call. Older stored API keys returned HTTP 401
+`api_key_expired`. Confirm the remote response once with a fresh API key
+before relying on it in a release; if the shape differs, update the fixture,
+parser and this section together. Nenpi calls the remote endpoint directly
+and never depends on OpenCode or its local service running.
+
+## Locales
+
+All user-facing text comes from `shared/locales/en.json` and
+`shared/locales/da.json` (identical key sets, parity-tested). Placeholders are
+`{0}`, `{1}`. Dates and times inside strings are already formatted by the
+rules above, not by locale date formatting. New providers must add provider,
+window, error and state keys to both files.

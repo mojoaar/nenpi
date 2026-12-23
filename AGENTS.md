@@ -1,0 +1,111 @@
+# AGENTS.md
+
+Working notes for anyone (human or agent) changing Nenpi.
+
+## What this is
+
+Native macOS menu-bar app in Swift + SwiftUI (AppKit `NSStatusItem` +
+`NSPopover`), built with SwiftPM into a universal `.app` by
+`apps/macos/scripts/build-app.sh`. No Xcode project, no third-party Swift
+packages. `apps/macos/Sources/NenpiCore` holds models, formatters,
+localization, HTTP, providers, credentials and the usage store;
+`apps/macos/Sources/Nenpi` is the thin app shell and SwiftUI views. The future
+Linux tray app lives in `apps/linux` and shares `shared/locales` and
+`docs/providers.md`.
+
+Read `docs/providers.md` before touching provider endpoints or mappings, and
+`docs/brand.md` before touching icons, colours or UI copy.
+
+## Commands
+
+```sh
+swift test --package-path apps/macos
+bash apps/macos/scripts/build-app.sh
+bash -n apps/macos/scripts/build-app.sh
+bash scripts/export-branding.sh   # only when branding SVGs change; needs rsvg-convert + iconutil
+```
+
+- Tests use **Swift Testing** (`import Testing`, `@Test`, `#expect`), not
+  XCTest.
+- This repo often lives on an exFAT external volume. exFAT breaks codesigning
+  of `.xctest` bundles inside `.build`; pass an internal APFS scratch path for
+  local tests:
+
+  ```sh
+  swift test --package-path apps/macos --scratch-path /private/var/folders/5c/pqk6kqvn3fs1qwdv_hrc1jvh0000gn/T/opencode/nenpi-build
+  ```
+
+  CI uses the default path. `build-app.sh` already stages in an internal APFS
+  temp directory and packages with `ditto --norsrc --noextattr --noacl` and
+  `COPYFILE_DISABLE=1`.
+- exFAT constantly regenerates AppleDouble `._*` files. Delete them before
+  every `git add`, commit, or archive check:
+
+  ```sh
+  find . -name '._*' -not -path './.git/*' -delete
+  find .git -name '._*' -delete
+  ```
+
+  If git prints `non-monotonic index .git/objects/pack/._pack...`, run that
+  cleanup again. Never commit `._*`, `.build/`, `dist/` or `*.xcuserstate`.
+
+## Release and commits
+
+- Conventional Commits with a scope, for example `feat(popover): ...`,
+  `fix(opencode): ...`, `docs: ...`, `ci(release): ...`.
+- Semantic Versioning. Single version source: `version.txt`.
+- release-please (`release-type: simple`) on pushes to `main` opens the release
+  PR, updates `version.txt` and `CHANGELOG.md`, tags `vX.Y.Z`, and dispatches
+  the Release workflow, which builds the macOS zip and attaches it.
+- Never hand-edit `CHANGELOG.md`. Tags are `vX.Y.Z`.
+- Release artifacts come from GitHub Releases only: no App Store, no Sparkle.
+
+## Secrets
+
+- Never put API keys in the repo, fixtures, logs, preferences, commits or chat.
+- In the app: Keychain service `dev.mojoaar.nenpi`, accounts `commandCode`,
+  `openCodeGo`, and optional `openCodeGo.orgID`. Command Code also accepts
+  `COMMAND_CODE_API_KEY` and `~/.commandcode/auth.json`.
+- Tests use fixtures and stub HTTP/keychain clients. Never call live APIs from
+  tests.
+
+## Localization and formatting
+
+- All UI strings live in `shared/locales/en.json` and `shared/locales/da.json`;
+  key sets must stay identical (parity test). Add new keys to both.
+- Dates are ISO `yyyy-MM-dd`, times 24-hour `HH:mm`, combined
+  `yyyy-MM-dd HH:mm`, in both languages. Use `Formatters`; never locale-default
+  date formats.
+- Money stays a decimal amount plus ISO 4217 currency code through providers
+  and models. `MoneyFormatter` is the only formatting/conversion seam.
+- Raw SwiftUI `Text` accessibility labels need explicit `.accessibilityLabel`
+  because the CLT toolchain lacks the SwiftUI string-catalog macros.
+- `@Observable` works locally; `@StateObject`/`@State` with newer macro-based
+  property wrappers do not under the CLT toolchain. Use `@ObservedObject` for
+  `ObservableObject` types in views.
+
+## Architecture pointers
+
+- `NenpiCore/HTTPClient.swift` — 15 s timeout, no retries, status mapping
+  (200..<300 ok, 401/403 unauthorized, other server code, decode failures).
+- `NenpiCore/CommandCodeProvider.swift` + `CommandCodeMapper.swift` +
+  `CommandCodePlans.swift` — `/alpha/...` routes are internal CLI endpoints and
+  may change; keep them isolated here.
+- `NenpiCore/OpenCodeProvider.swift` — direct remote call to
+  `opencode.ai/zen/go/v1/usage`; never read OpenCode's local database, local
+  API or console cookies.
+- `NenpiCore/Credentials.swift` — Keychain, environment and auth-file
+  resolution.
+- `NenpiCore/UsageStore.swift` — per-provider refresh, stale/error handling,
+  60 s stale rule; `UsageSummary.swift` — footer counts.
+- `Nenpi/PopoverView.swift`, `ProviderCardView.swift`, `UsageRowView.swift` —
+  the popover; `StatusItemController.swift` — status item, timer while open,
+  adaptive popover height.
+- `Nenpi/SettingsView.swift`, `SettingsWindowController.swift`,
+  `LaunchAtLogin.swift` — settings window and `SMAppService` login item.
+
+## Design docs
+
+- Design: `docs/superpowers/specs/2026-12-23-nenpi-design.md`.
+- Provider spec: `docs/providers.md`.
+- Brand: `docs/brand.md`.
