@@ -7,6 +7,7 @@ permissions:
 jobs:
   macos:
     runs-on: macos-15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - name: Remove AppleDouble files
