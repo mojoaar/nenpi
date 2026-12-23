@@ -1,0 +1,26 @@
+# Changelog
+
+## 1.0.0 (2026-12-23)
+
+
+### Features
+
+* **app:** bundle Nenpi as a menu-bar application ([a0689d4](https://github.com/mojoaar/nenpi/commit/a0689d42fa4375ced9c77f3b99cb3ecd126fdc59))
+* **brand:** add Nenpi mark, menu-bar icon and app icon ([2305ef6](https://github.com/mojoaar/nenpi/commit/2305ef64c0e3215707a18b4c52dfef9b67ea84a7))
+* **commandcode:** fetch credits with optional plan and account metadata ([257d192](https://github.com/mojoaar/nenpi/commit/257d1926d2775b039876ca9e5e5e01e1480e8a87))
+* **commandcode:** map credits and rolling windows from plan data ([24839d6](https://github.com/mojoaar/nenpi/commit/24839d65759a5f3f2e47479fa992a4c7f05b98d4))
+* **core:** add fixed ISO/24h and money formatters ([a2b2ea0](https://github.com/mojoaar/nenpi/commit/a2b2ea042b9932c16425dcaf50cc21a338a90af1))
+* **core:** add provider HTTP client with error categories ([182dfdf](https://github.com/mojoaar/nenpi/commit/182dfdf570d42f03e09e644917a84155e26903f6))
+* **core:** scaffold SwiftPM package and usage models ([4268d96](https://github.com/mojoaar/nenpi/commit/4268d9636f9a502b4f40f05a6389b199df26a830))
+* **credentials:** resolve Command Code and Keychain OpenCode keys ([1d7fb14](https://github.com/mojoaar/nenpi/commit/1d7fb14b84be3070a726ead3a00a81f9912843cc))
+* **i18n:** add English and Danish shared locales ([813cf98](https://github.com/mojoaar/nenpi/commit/813cf987bcbe9034cbb77bd935aba68829120c56))
+* **opencode:** map rollup quota windows from usage API ([cf2488e](https://github.com/mojoaar/nenpi/commit/cf2488e7976ac42be3f428e42e07841a103febcb))
+* **popover:** show provider burn-rate cards with honest states ([01d13bd](https://github.com/mojoaar/nenpi/commit/01d13bd50f15e93912be1aade5f2ef4a0ea69bc5))
+* **settings:** add credential, language and login settings ([c4179f4](https://github.com/mojoaar/nenpi/commit/c4179f4035a2f03fe87fba7f87a633319fe5aa66))
+* **store:** add usage store state machine and refresh policy ([53fe2fa](https://github.com/mojoaar/nenpi/commit/53fe2faf7eb5657651e215087ec73c554ebd721b))
+
+
+### Bug Fixes
+
+* **opencode:** map live usage status and ISO reset timestamps ([ad3dc82](https://github.com/mojoaar/nenpi/commit/ad3dc82268cb7c9fe2983b7bd0f132ebe1a7f55f))
+* **release:** start release-please manifest before first release ([77a470a](https://github.com/mojoaar/nenpi/commit/77a470ae317aa60a443af43632a941f512432198))
