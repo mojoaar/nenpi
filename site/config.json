@@ -1,8 +1,8 @@
 {
   "url": "https://nenpi.johansen.foo",
   "umami": {
-    "scriptSrc": "https://cloud.umami.is/script.js",
-    "websiteId": "",
+    "scriptSrc": "https://umami.johansen.foo/script.js",
+    "websiteId": "26a9dd77-eced-4a61-9800-840ed2bed284",
     "domains": "nenpi.johansen.foo",
     "doNotTrack": true
   }
