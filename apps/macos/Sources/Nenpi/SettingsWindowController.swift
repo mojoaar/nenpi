@@ -17,6 +17,7 @@ final class SettingsWindowController {
   }
 
   func show() {
+    model.reloadCredentialSources()
     launchAtLogin.refresh()
     let window = makeWindowIfNeeded()
     window.title = model.localization.t("settings.title")

@@ -5,27 +5,42 @@ import Observation
   private let providersByID: [ProviderID: any UsageProvider]
   private let credentials: any CredentialResolver
   private let now: () -> Date
+  private let cache: UsageCache?
 
   public private(set) var cards: [ProviderCardState]
   public private(set) var lastUpdated: Date?
   public private(set) var lastAttemptAt: Date?
   public private(set) var enabled: Set<ProviderID>
   private var requestGeneration: [ProviderID: Int] = [:]
+  private var activeRefreshes = 0
+
+  public var isRefreshing: Bool { activeRefreshes > 0 }
 
   init(
     providers: [any UsageProvider],
     credentials: any CredentialResolver,
     enabled: Set<ProviderID>,
+    cache: UsageCache? = nil,
     now: @escaping () -> Date = Date.init
   ) {
     self.providersByID = Dictionary(uniqueKeysWithValues: providers.map { ($0.id, $0) })
     self.credentials = credentials
     self.now = now
+    self.cache = cache
     self.enabled = enabled
-    self.cards = ProviderID.allCases
+    let cached = cache?.load() ?? [:]
+    let current = now()
+    let loaded = ProviderID.allCases
       .filter { enabled.contains($0) }
-      .map { ProviderCardState(provider: $0, snapshot: nil, state: .loading) }
-    self.lastUpdated = nil
+      .map { id -> ProviderCardState in
+        guard let snapshot = cached[id] else {
+          return ProviderCardState(provider: id, snapshot: nil, state: .loading)
+        }
+        let fresh = current.timeIntervalSince(snapshot.updatedAt) < 60
+        return ProviderCardState(provider: id, snapshot: snapshot, state: fresh ? .ok : .loading)
+      }
+    self.cards = loaded
+    self.lastUpdated = loaded.compactMap { $0.snapshot?.updatedAt }.max()
     self.lastAttemptAt = nil
   }
 
@@ -35,22 +50,40 @@ import Observation
 
   public func refreshAll() async {
     lastAttemptAt = now()
-    for id in ProviderID.allCases where enabled.contains(id) {
-      await refresh(id)
+    activeRefreshes += 1
+    defer { activeRefreshes -= 1 }
+    let ids = ProviderID.allCases.filter { enabled.contains($0) }
+    await withTaskGroup(of: Void.self) { group in
+      for id in ids {
+        group.addTask { await self.refresh(id) }
+      }
     }
+    persistCache()
   }
 
   public func refresh(_ id: ProviderID) async {
     guard enabled.contains(id), let index = cards.firstIndex(where: { $0.provider == id }) else {
       return
     }
+    activeRefreshes += 1
+    defer { activeRefreshes -= 1 }
     let generation = (requestGeneration[id] ?? 0) + 1
     requestGeneration[id] = generation
     let resolved = credentials.resolve(id)
     guard let providerCredentials = resolved.providerCredentials else {
-      cards[index].snapshot = nil
-      cards[index].state = .missingCredentials
+      if resolved.keychainDenied {
+        let errorKey = ProviderError.keychainDenied.messageKey
+        if let old = cards[index].snapshot {
+          cards[index].state = .stale(errorKey: errorKey, lastSuccess: old.updatedAt)
+        } else {
+          cards[index].state = .failed(errorKey: errorKey)
+        }
+      } else {
+        cards[index].snapshot = nil
+        cards[index].state = .missingCredentials
+      }
       recomputeLastUpdated()
+      persistCache()
       return
     }
     guard let provider = providersByID[id] else {
@@ -81,6 +114,7 @@ import Observation
       }
     }
     recomputeLastUpdated()
+    persistCache()
   }
 
   public func refreshIfStale(maxAge: TimeInterval = 60) async {
@@ -125,10 +159,20 @@ import Observation
       return left < right
     }
     recomputeLastUpdated()
+    persistCache()
     await refreshAll()
   }
 
   private func recomputeLastUpdated() {
     lastUpdated = cards.compactMap { $0.snapshot?.updatedAt }.max()
+  }
+
+  private func persistCache() {
+    guard let cache else { return }
+    var snapshots: [ProviderID: ProviderSnapshot] = [:]
+    for card in cards {
+      if let snapshot = card.snapshot { snapshots[card.provider] = snapshot }
+    }
+    cache.save(snapshots)
   }
 }

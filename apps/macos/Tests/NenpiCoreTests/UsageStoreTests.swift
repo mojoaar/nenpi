@@ -108,6 +108,79 @@ struct UsageStoreTests {
     #expect(store.cards.first { $0.provider == .openCodeGo }?.state == .ok)
   }
 
+  @Test @MainActor func testRefreshAllFetchesProvidersConcurrently() async {
+    let clock = MutableClock(t0)
+    let cc = FakeUsageProvider(id: .commandCode, result: .success(snapshot(.commandCode, now: t0, windows: [window(10)])))
+    let oc = FakeUsageProvider(id: .openCodeGo, result: .success(snapshot(.openCodeGo, now: t0, windows: [window(10)])))
+    cc.delay = 0.2
+    oc.delay = 0.2
+    let store = UsageStore(
+      providers: [cc, oc],
+      credentials: FakeCredentialResolver(),
+      enabled: [.commandCode, .openCodeGo],
+      now: { clock.now }
+    )
+
+    let start = ContinuousClock.now
+    await store.refreshAll()
+    #expect(start.duration(to: .now) < .milliseconds(350))
+    #expect(store.cards.allSatisfy { $0.state == .ok })
+    #expect(cc.calls.count == 1)
+    #expect(oc.calls.count == 1)
+  }
+
+  @Test @MainActor func testIsRefreshingTracksInFlightRefresh() async {
+    let clock = MutableClock(t0)
+    let cc = FakeUsageProvider(id: .commandCode, result: .success(snapshot(.commandCode, now: t0, windows: [window(10)])))
+    cc.delay = 0.1
+    let store = UsageStore(
+      providers: [cc],
+      credentials: FakeCredentialResolver(),
+      enabled: [.commandCode],
+      now: { clock.now }
+    )
+    #expect(!store.isRefreshing)
+
+    let task = Task { await store.refreshAll() }
+    for _ in 0..<100 where !store.isRefreshing {
+      try? await Task.sleep(nanoseconds: 1_000_000)
+    }
+    #expect(store.isRefreshing)
+    await task.value
+    #expect(!store.isRefreshing)
+  }
+
+  @Test @MainActor func testKeychainDeniedIsReportedSeparatelyAndKeepsStaleSnapshot() async {
+    let clock = MutableClock(t0)
+    let deniedResolver = FakeCredentialResolver()
+    deniedResolver.deniedProviders = [.openCodeGo]
+    let oc = FakeUsageProvider(id: .openCodeGo, result: .success(snapshot(.openCodeGo, now: t0, windows: [window(10)])))
+    let deniedStore = UsageStore(
+      providers: [oc],
+      credentials: deniedResolver,
+      enabled: [.openCodeGo],
+      now: { clock.now }
+    )
+    await deniedStore.refreshAll()
+    #expect(deniedStore.cards.first?.state == .failed(errorKey: "error.keychainDenied"))
+    #expect(oc.calls.isEmpty)
+
+    let resolver = FakeCredentialResolver()
+    let cc = FakeUsageProvider(id: .commandCode, result: .success(snapshot(.commandCode, now: t0, windows: [window(10)])))
+    let store = UsageStore(
+      providers: [cc],
+      credentials: resolver,
+      enabled: [.commandCode],
+      now: { clock.now }
+    )
+    await store.refreshAll()
+    resolver.deniedProviders = [.commandCode]
+    await store.refresh(.commandCode)
+    let card = store.cards.first { $0.provider == .commandCode }!
+    #expect(card.state == .stale(errorKey: "error.keychainDenied", lastSuccess: t0))
+    #expect(card.snapshot == snapshot(.commandCode, now: t0, windows: [window(10)]))
+  }
+
   @Test @MainActor func testRefreshIfStaleThrottlesTo60s() async {
     let clock = MutableClock(t0)
     let cc = FakeUsageProvider(id: .commandCode, result: .success(snapshot(.commandCode, now: t0)))

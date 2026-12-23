@@ -5,7 +5,7 @@ import Testing
 final class FailingKeychain: KeychainClient, @unchecked Sendable {
   var deleteCalls = 0
 
-  func read(service: String, account: String) -> String? { nil }
+  func read(service: String, account: String) -> KeychainReadResult { .missing }
   func save(_ value: String, service: String, account: String) -> Bool { false }
   func delete(service: String, account: String) { deleteCalls += 1 }
 }
@@ -199,7 +199,8 @@ struct AppModelTests {
     defer { try? FileManager.default.removeItem(at: home) }
     let keychain = FakeKeychain([
       KeychainAccount.commandCode: "cc-key",
-      KeychainAccount.openCodeGo: "oc-key"
+      KeychainAccount.openCodeGo: "oc-key",
+      KeychainAccount.openCodeOrgID: "org_123"
     ])
     let resolver = SystemCredentialResolver(keychain: keychain, environment: [:], homeDirectory: home)
     let cc = FakeUsageProvider(id: .commandCode, result: .success(snapshot(.commandCode, now: Date())))
@@ -216,6 +217,7 @@ struct AppModelTests {
 
     model.removeKey(for: .openCodeGo)
     #expect(keychain.values[KeychainAccount.openCodeGo] == nil)
+    #expect(keychain.values[KeychainAccount.openCodeOrgID] == nil)
     #expect(model.credentialSource(for: .openCodeGo) == nil)
     #expect(model.credentialRevision == 1)
     await waitFor { model.store.cards.first { $0.provider == .openCodeGo }?.state == .missingCredentials }
@@ -273,6 +275,38 @@ struct AppModelTests {
     #expect(model.store.cards.isEmpty)
     #expect(model.store.enabled.isEmpty)
     #expect(oc.calls.count == 1)
+  }
+
+  @Test @MainActor func testCredentialSourceIsCachedBetweenMutations() throws {
+    let (suite, defaults) = makeDefaults()
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let home = try makeHome()
+    defer { try? FileManager.default.removeItem(at: home) }
+    let keychain = FakeKeychain([
+      KeychainAccount.commandCode: "cc-key",
+      KeychainAccount.openCodeGo: "oc-key"
+    ])
+    let resolver = SystemCredentialResolver(keychain: keychain, environment: [:], homeDirectory: home)
+    let model = AppModel(
+      defaults: defaults,
+      keychain: keychain,
+      resolver: resolver,
+      providers: [],
+      localeDirectory: TestPaths.localesDirectory,
+      now: Date.init,
+      preferredLanguages: ["en-US"]
+    )
+
+    let baseline = keychain.readCount
+    #expect(model.credentialSource(for: .commandCode) == .keychain)
+    #expect(model.credentialSource(for: .openCodeGo) == .keychain)
+    #expect(model.credentialSource(for: .openCodeGo) == .keychain)
+    #expect(keychain.readCount == baseline)
+
+    #expect(model.saveKey("new-cc-key", for: .commandCode))
+    let afterSave = keychain.readCount
+    #expect(model.credentialSource(for: .commandCode) == .keychain)
+    #expect(keychain.readCount == afterSave)
   }
 
   @Test @MainActor func testMissingLocaleDirectoryFallsBackToEmptyEnglishTable() throws {

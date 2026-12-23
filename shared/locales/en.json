@@ -28,6 +28,7 @@
   "error.server": "The server returned an error.",
   "error.decode": "Unexpected response from the API.",
   "error.missingCredentials": "No API key.",
+  "error.keychainDenied": "Keychain access was denied. Allow access or check Settings.",
   "error.unknown": "Something went wrong.",
   "credentials.source.keychain": "Set in Nenpi",
   "credentials.source.environment": "Found in environment",

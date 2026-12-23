@@ -67,10 +67,16 @@ amount and currency.
 - While the popover stays open, refresh every 60 seconds. Closing it stops
   polling; there is no background polling while closed.
 - The popover header has a manual refresh button and shows `Updated HH:mm` for
-  the newest successful snapshot.
+  the newest successful snapshot. The button is disabled and shows a progress
+  indicator while a refresh is in flight.
 - A failed refresh keeps the last successful snapshot and marks the card stale
   (`couldn't refresh at HH:mm`). With no snapshot, the card shows the error.
-- No disk cache in v1: state lasts for the current run only.
+- Enabled providers fetch concurrently, and Command Code fetches credits and
+  subscriptions in parallel once account metadata has resolved.
+- Successful snapshots are cached on disk without credentials (macOS:
+  `~/Library/Application Support/Nenpi/cache.json`). On launch, cached
+  snapshots for enabled providers appear immediately while a fresh fetch runs.
+  Removing a key or disabling a provider removes its cached snapshot.
 - HTTP timeout is 15 seconds with no automatic retries; each provider refreshes
   independently.
 
@@ -83,10 +89,13 @@ amount and currency.
 | server | any other non-2xx status | `error.server` |
 | decode | malformed/empty response, or no usable windows | `error.decode` |
 | missing credentials | no API key resolved | `error.missingCredentials` |
+| keychain denied | keychain read was denied, cancelled or unavailable | `error.keychainDenied` |
 | unknown | anything else | `error.unknown` |
 
 Cards in the `missingCredentials` state show `state.missingKey` and an
-`Open Settings…` button. Unauthorized cards also offer `Open Settings…`.
+`Open Settings…` button. Unauthorized and Keychain-denied cards also offer
+`Open Settings…`. A Keychain denial keeps any existing snapshot as stale rather
+than clearing it.
 Optional Command Code metadata failures never fail the provider; only the
 credits request is required.
 
@@ -112,9 +121,10 @@ metadata response.
 
 Key from Keychain, service `dev.mojoaar.nenpi`, account `openCodeGo`. An
 optional organization id lives in the same service under account
-`openCodeGo.orgID`; when present it is sent as `x-opencode-org-id`. There is
-no environment or file fallback. Nenpi never reads OpenCode's local database,
-local API or console cookies.
+`openCodeGo.orgID`; when present it is sent as `x-opencode-org-id`. Settings
+lets the user save or clear this organization id. Removing the API key also
+deletes `openCodeGo.orgID`. There is no environment or file fallback. Nenpi
+never reads OpenCode's local database, local API or console cookies.
 
 ## Command Code
 
@@ -289,6 +299,10 @@ Mapping:
 - `resetsAt` is an ISO 8601 timestamp (fractional seconds or plain).
   Nenpi also tolerates the older fixture shape: boolean `limited` and epoch
   millisecond `resetsAt`.
+- A missing, zero, negative or non-finite numeric `resetsAt` means no reset
+  time (`nil`); never render it as a 1970 date.
+- If `resetsAt` is present and at or before the fetch time, treat the window
+  as already reset: `percent = 0`, `isLimited = false`, `resetAt = nil`.
 - If no windows are present, or a present entry lacks `percent`, fail with
   `decode`.
 - Plan badge is always `Go`; account name is absent.
