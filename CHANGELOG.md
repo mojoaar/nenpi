@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/mojoaar/nenpi/compare/v0.1.0...v0.2.0) (2026-12-23)
+
+
+### Features
+
+* **settings:** add about card with version and links ([164c8ad](https://github.com/mojoaar/nenpi/commit/164c8ad5367aa7e947463cbeaa2417990eb2ef70))
+
 ## [0.1.0](https://github.com/mojoaar/nenpi/compare/v0.0.1...v0.1.0) (2026-12-23)
 
 
