@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/mojoaar/nenpi/compare/v0.2.0...v0.3.0) (2026-12-23)
+
+
+### Features
+
+* **ui:** add display styles, right-click quit menu, and 20 pt icon ([#6](https://github.com/mojoaar/nenpi/issues/6)) ([a0bb590](https://github.com/mojoaar/nenpi/commit/a0bb590d2b64269074407835e7c172f1477460bd))
+
 ## [0.2.0](https://github.com/mojoaar/nenpi/compare/v0.1.0...v0.2.0) (2026-12-23)
 
 
