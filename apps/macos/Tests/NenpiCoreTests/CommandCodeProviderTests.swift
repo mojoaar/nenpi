@@ -18,7 +18,7 @@ final class RequestLog: @unchecked Sendable {
 }
 
 struct CommandCodeProviderTests {
-  private let now = Date(timeIntervalSince1970: 1_800_000_000)
+  private let now = Date(timeIntervalSince1970: 1_798_000_000)
   private func fixture(_ name: String) -> Data {
     try! Data(contentsOf: TestPaths.fixturesDirectory.appendingPathComponent("\(name).json"))
   }

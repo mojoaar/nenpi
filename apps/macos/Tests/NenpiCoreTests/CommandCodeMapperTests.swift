@@ -5,7 +5,7 @@ import Testing
 struct CommandCodeMapperTests {
   private func money(_ s: String) -> Money { Money(amount: Decimal(string: s)!, currency: "USD") }
   private let fixture = try! Data(contentsOf: TestPaths.fixturesDirectory.appendingPathComponent("commandcode_credits.json"))
-  private let now = Date(timeIntervalSince1970: 1_800_000_000)
+  private let now = Date(timeIntervalSince1970: 1_798_000_000)
   private func cents(_ d: Date) -> Double { d.timeIntervalSince1970 }
 
   @Test func planCatalog() {
@@ -43,6 +43,41 @@ struct CommandCodeMapperTests {
     #expect(unknown.planName == nil); #expect(unknown.windows.last?.value == .remainingCredits(money("55.8062166663")))
     let overridden = try CommandCodeMapper.snapshot(credits: fixture, planID: "individual-goat", subscriptionLimit: money("100"), billingResetAt: nil, accountName: nil, now: now)
     #expect(overridden.windows.last?.value == .money(used: money("44.1937833337"), cap: money("100"), remaining: money("55.8062166663")))
+  }
+
+  @Test func expiredResetTreatsWindowAsReset() throws {
+    let reset = Date(timeIntervalSince1970: 1_798_041_058.097)
+    for checkNow in [reset, reset.addingTimeInterval(1)] {
+      let snap = try CommandCodeMapper.snapshot(credits: fixture, planID: "individual-goat", subscriptionLimit: nil, billingResetAt: nil, accountName: nil, now: checkNow)
+      let five = snap.windows[0]
+      #expect(five.value == .money(used: money("0"), cap: money("14"), remaining: nil))
+      #expect(!five.isLimited)
+      #expect(five.resetAt == nil)
+      #expect(five.level == .normal)
+      let weekly = snap.windows[1]
+      #expect(weekly.value == .money(used: money("14.1937833337"), cap: money("35"), remaining: nil))
+      #expect(!weekly.isLimited)
+      #expect(abs(cents(weekly.resetAt!) - 1_798_627_858.097) < 0.001)
+    }
+  }
+
+  @Test func expiredResetWithoutExceededStillResetsUsage() throws {
+    let body = Data(#"{"windowLimits":{"fiveHour":{"used":13,"cap":14,"exceeded":false,"resetAt":1000}},"credits":{"monthlyCredits":2}}"#.utf8)
+    let snap = try CommandCodeMapper.snapshot(credits: body, planID: "go", subscriptionLimit: nil, billingResetAt: nil, accountName: nil, now: Date(timeIntervalSince1970: 2))
+    let five = snap.windows[0]
+    #expect(five.value == .money(used: money("0"), cap: money("14"), remaining: nil))
+    #expect(!five.isLimited)
+    #expect(five.resetAt == nil)
+  }
+
+  @Test func nonPositiveResetTimestampMeansNoResetTime() throws {
+    let body = Data(#"{"windowLimits":{"fiveHour":{"used":0,"cap":14,"exceeded":false,"resetAt":0},"weekly":{"used":1,"cap":5,"exceeded":false,"resetAt":-1}},"credits":{"monthlyCredits":2}}"#.utf8)
+    let snap = try CommandCodeMapper.snapshot(credits: body, planID: "go", subscriptionLimit: nil, billingResetAt: nil, accountName: nil, now: Date(timeIntervalSince1970: 2))
+    #expect(snap.windows.map(\.id) == [.fiveHour, .weekly, .monthly])
+    #expect(snap.windows[0].value == .money(used: money("0"), cap: money("14"), remaining: nil))
+    #expect(snap.windows[0].resetAt == nil)
+    #expect(snap.windows[1].value == .money(used: money("1"), cap: money("5"), remaining: nil))
+    #expect(snap.windows[1].resetAt == nil)
   }
 
   @Test func malformedWindowDoesNotDropOtherWindows() throws {
