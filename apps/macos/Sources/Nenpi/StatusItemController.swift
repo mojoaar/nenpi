@@ -84,7 +84,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     let links: [(String, String)] = [
       ("menu.commandCodeUsage", "https://commandcode.ai/usage"),
       ("menu.commandCodeBilling", "https://commandcode.ai/billing"),
-      ("menu.openCodeConsole", "https://opencode.ai/console/go")
+      ("menu.openCodeConsole", "https://opencode.ai/console/workspace")
     ]
     for (key, address) in links {
       guard let url = URL(string: address) else { continue }
