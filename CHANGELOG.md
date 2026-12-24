@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/mojoaar/nenpi/compare/v0.7.0...v0.7.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **commandcode:** derive monthly pool from usage summary ([c91f3cb](https://github.com/mojoaar/nenpi/commit/c91f3cbfadf6cd5c5ce445418f3efb6cc48b7a38))
+
 ## [0.7.0](https://github.com/mojoaar/nenpi/compare/v0.6.1...v0.7.0) (2026-12-24)
 
 
