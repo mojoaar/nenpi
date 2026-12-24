@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/mojoaar/nenpi/compare/v0.6.1...v0.7.0) (2026-12-24)
+
+
+### Features
+
+* **usage:** add usage history window and /v1 API support ([57020cc](https://github.com/mojoaar/nenpi/commit/57020cccc69c23c6731d4101f4005d03f93dc598))
+
 ## [0.6.1](https://github.com/mojoaar/nenpi/compare/v0.6.0...v0.6.1) (2026-12-24)
 
 
