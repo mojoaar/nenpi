@@ -1,7 +1,7 @@
 import Foundation
 
 public enum AppLanguage: String, CaseIterable, Sendable {
-  case system, en, da
+  case system, en, da, de, es, fr, it, sv, nb
 }
 
 public struct Localization: Equatable, Sendable {
@@ -22,12 +22,16 @@ public struct Localization: Equatable, Sendable {
   }
 
   public static func resolveCode(language: AppLanguage, preferred: [String]) -> String {
-    switch language {
-    case .en: return "en"
-    case .da: return "da"
-    case .system:
-      return preferred.first?.lowercased().hasPrefix("da") == true ? "da" : "en"
+    guard language == .system else { return language.rawValue }
+    for tag in preferred {
+      let prefix = tag.lowercased()
+        .split(whereSeparator: { $0 == "-" || $0 == "_" })
+        .first
+        .map(String.init) ?? ""
+      if prefix == "nb" || prefix == "no" { return "nb" }
+      if let match = AppLanguage(rawValue: prefix), match != .system { return match.rawValue }
     }
+    return "en"
   }
 
   public static func load(language: AppLanguage, preferred: [String], directory: URL) throws -> Localization {

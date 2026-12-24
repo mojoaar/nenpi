@@ -71,10 +71,10 @@ bash scripts/export-branding.sh   # only when branding SVGs change; needs rsvg-c
 
 ## Localization and formatting
 
-- All UI strings live in `shared/locales/en.json` and `shared/locales/da.json`;
-  key sets must stay identical (parity test). Add new keys to both.
+- All UI strings live in `shared/locales/*.json`; key sets and placeholders must
+  stay identical across every locale (parity test). Add new keys to every locale.
 - Dates are ISO `yyyy-MM-dd`, times 24-hour `HH:mm`, combined
-  `yyyy-MM-dd HH:mm`, in both languages. Use `Formatters`; never locale-default
+  `yyyy-MM-dd HH:mm`, in every language. Use `Formatters`; never locale-default
   date formats.
 - Money stays a decimal amount plus ISO 4217 currency code through providers
   and models. `MoneyFormatter` is the only formatting/conversion seam.

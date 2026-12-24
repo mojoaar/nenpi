@@ -71,10 +71,11 @@ launch at login. The same right-click menu can quit Nenpi.
 
 ## Language and dates
 
-English and Danish, switchable in Settings or following the system language.
-Dates are ISO `yyyy-MM-dd`, times are 24-hour `HH:mm`, in both languages. Money
-is displayed through a currency-formatting seam so conversion can be added
-later without touching providers.
+English, Danish, German, Spanish, French, Italian, Swedish and Norwegian
+(Bokmål), switchable in Settings or following the system language. Dates are
+ISO `yyyy-MM-dd`, times are 24-hour `HH:mm`, in every language. Money is
+displayed through a currency-formatting seam so conversion can be added later
+without touching providers.
 
 ## Build and test
 
@@ -103,7 +104,7 @@ The script updates the canonical and social URLs plus `sitemap.xml` and
 ```text
 apps/macos/        SwiftPM package, tests, app bundle script, resources
 apps/linux/        placeholder for the later tray app
-shared/locales/    en.json and da.json UI strings (parity-tested)
+shared/locales/    UI strings per locale (parity-tested)
 shared/branding/   SVG masters, PNG exports, favicon, social preview
 site/              static landing page (zero dependencies, served by Caddy)
 docs/screenshots/  README showcase images

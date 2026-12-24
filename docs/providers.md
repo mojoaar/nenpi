@@ -316,8 +316,9 @@ local service running. Older stored API keys return HTTP 401
 
 ## Locales
 
-All user-facing text comes from `shared/locales/en.json` and
-`shared/locales/da.json` (identical key sets, parity-tested). Placeholders are
-`{0}`, `{1}`. Dates and times inside strings are already formatted by the
-rules above, not by locale date formatting. New providers must add provider,
-window, error and state keys to both files.
+All user-facing text comes from `shared/locales/*.json` (identical key sets and
+placeholders, parity-tested). Locale codes are `en`, `da`, `de`, `es`, `fr`,
+`it`, `sv`, and `nb` for Norwegian Bokmål; system preferences `nb-*` and `no-*`
+map to `nb`. Placeholders are `{0}`, `{1}`. Dates and times inside strings are
+already formatted by the rules above, not by locale date formatting. New
+providers must add provider, window, error and state keys to every locale file.
