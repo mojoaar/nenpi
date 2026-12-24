@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/mojoaar/nenpi/compare/v0.8.0...v0.9.0) (2026-12-24)
+
+
+### Features
+
+* **settings:** allow percentage-only Command Code values ([045fcc1](https://github.com/mojoaar/nenpi/commit/045fcc1b74ada7d7dd3138f2608dd9f8e64149c3))
+
 ## [0.8.0](https://github.com/mojoaar/nenpi/compare/v0.7.1...v0.8.0) (2026-12-24)
 
 
