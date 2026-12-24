@@ -15,6 +15,7 @@
   --green: #34c759;
   --orange: #ff9f0a;
   --red: #ff453a;
+  --blue: #0a84ff;
   --radius: 18px;
   --max: 1120px;
 }
@@ -451,6 +452,23 @@ a { color: inherit; }
   font-variant-numeric: tabular-nums;
 }
 
+.provider-details {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.provider-details p {
+  margin: 0;
+  font-size: 0.67rem;
+  line-height: 1.35;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.provider-details.dense-details { margin-top: 6px; }
+
 .foot-reached { color: var(--red); }
 .foot-warning { color: var(--orange); }
 
@@ -717,6 +735,16 @@ h2 {
 svg:has(.ring-reached) .ring-num { fill: var(--red); }
 svg:has(.ring-warning) .ring-num { fill: var(--orange); }
 
+.coin { fill: var(--blue); }
+
+.coin-num {
+  fill: #fff;
+  font-family: inherit;
+  font-size: 9.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
 .hero-amount {
   margin: 0 0 3px;
   font-size: 1.18rem;
@@ -778,6 +806,10 @@ svg:has(.ring-warning) .ring-num { fill: var(--orange); }
   margin-left: 3px;
 }
 
+.mini-top.is-balance .mini-val,
+.dense-top.is-balance .dense-val { margin-left: auto; }
+.dense-top.is-balance .dense-label { font-size: 0.55rem; white-space: nowrap; }
+
 .mini-foot { padding-left: 56px; }
 
 /* Rings style */
@@ -788,6 +820,8 @@ svg:has(.ring-warning) .ring-num { fill: var(--orange); }
   text-align: center;
   padding-top: 2px;
 }
+
+.rings-grid-single { grid-template-columns: 1fr; }
 
 .ring-item {
   display: flex;

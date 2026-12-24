@@ -25,7 +25,7 @@ Choose how the popover looks under **Display style** in Settings: **Cards**
 fuel gauge per window), or **Dense** (flat compact list). Every style keeps
 the same values, reset times and error states, and follows light and dark mode.
 
-![Nenpi display styles: Cards, Focus, Rings and Dense](docs/screenshots/display-styles.png)
+![Nenpi display styles: Cards, Focus, Rings and Dense with DeepSeek API balance](docs/screenshots/display-styles.png)
 
 ## Install
 
