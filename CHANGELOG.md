@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/mojoaar/nenpi/compare/v0.4.1...v0.5.0) (2026-12-24)
+
+
+### Features
+
+* **l10n:** add German, Spanish, French, Italian, Swedish and Norwegian ([0618603](https://github.com/mojoaar/nenpi/commit/0618603773d40f77f05c75d5947710992fa0edac))
+
 ## [0.4.1](https://github.com/mojoaar/nenpi/compare/v0.4.0...v0.4.1) (2026-12-24)
 
 
