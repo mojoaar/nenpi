@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/mojoaar/nenpi/compare/v0.9.0...v0.10.0) (2026-12-24)
+
+
+### Features
+
+* **deepseek:** add balance provider and peak rate schedule ([84fc41b](https://github.com/mojoaar/nenpi/commit/84fc41b0a12c5c3702a5f2438331809fa30b0b83))
+
 ## [0.9.0](https://github.com/mojoaar/nenpi/compare/v0.8.0...v0.9.0) (2026-12-24)
 
 
