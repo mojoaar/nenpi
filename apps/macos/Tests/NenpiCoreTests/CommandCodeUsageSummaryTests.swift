@@ -18,6 +18,10 @@ struct CommandCodeUsageSummaryTests {
       "totalTokensOut": 70416731,
       "averageCost": 0.02,
       "successRate": 99.5,
+      "totalMonthlyCredits": 27.937,
+      "totalPurchasedCredits": 1.5,
+      "totalFreeCredits": 0.25,
+      "totalCredits": 29.687,
       "daily": []
     }
     """#.utf8)
@@ -41,6 +45,10 @@ struct CommandCodeUsageSummaryTests {
     #expect(summary.totalTokensOut == 70416731)
     #expect(summary.averageCost == Money(amount: Decimal(string: "0.02")!, currency: "USD"))
     #expect(summary.successRate == 99.5)
+    #expect(summary.totalMonthlyCredits == Money(amount: Decimal(string: "27.937")!, currency: "USD"))
+    #expect(summary.totalPurchasedCredits == Money(amount: Decimal(string: "1.5")!, currency: "USD"))
+    #expect(summary.totalFreeCredits == Money(amount: Decimal(string: "0.25")!, currency: "USD"))
+    #expect(summary.totalCredits == Money(amount: Decimal(string: "29.687")!, currency: "USD"))
 
     let request = try #require(log.requests.first)
     #expect(request.url?.path == "/v1/usage/summary")

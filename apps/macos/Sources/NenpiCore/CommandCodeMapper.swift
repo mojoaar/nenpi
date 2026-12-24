@@ -9,7 +9,8 @@ enum CommandCodeMapper {
     accountName: String?,
     now: Date,
     orgLimits: [SpendLimit] = [],
-    orgID: String? = nil
+    orgID: String? = nil,
+    summary: CommandCodeUsageSummary? = nil
   ) throws -> ProviderSnapshot {
     let decoded: CreditsResponse
     do {
@@ -28,11 +29,21 @@ enum CommandCodeMapper {
     }
     if let remaining = decoded.credits?.monthlyCredits {
       let remainingMoney = Money(amount: remaining, currency: "USD")
-      let pool = subscriptionLimit ?? CommandCodePlans.monthlyPool(for: effectivePlanID ?? "")
       let value: WindowValue
-      if let pool {
-        let usedAmount = max(Decimal(0), pool.amount - remaining)
-        value = .money(used: Money(amount: usedAmount, currency: pool.currency), cap: pool, remaining: remainingMoney)
+      if let subscriptionLimit {
+        let used = max(Decimal(0), subscriptionLimit.amount - remaining)
+        value = .money(used: Money(amount: used, currency: subscriptionLimit.currency), cap: subscriptionLimit, remaining: remainingMoney)
+      } else if let summaryUsed = summary?.totalMonthlyCredits, summaryUsed.amount.isFinite {
+        let used = max(Decimal(0), summaryUsed.amount)
+        let cap = Money(amount: used + remaining, currency: "USD")
+        if cap.amount > 0 {
+          value = .money(used: Money(amount: used, currency: "USD"), cap: cap, remaining: remainingMoney)
+        } else {
+          value = .remainingCredits(remainingMoney)
+        }
+      } else if let pool = CommandCodePlans.monthlyPool(for: effectivePlanID ?? "") {
+        let used = max(Decimal(0), pool.amount - remaining)
+        value = .money(used: Money(amount: used, currency: pool.currency), cap: pool, remaining: remainingMoney)
       } else {
         value = .remainingCredits(remainingMoney)
       }

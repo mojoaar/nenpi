@@ -21,17 +21,26 @@ struct CommandCodeProvider: UsageProvider {
     )
     async let creditsData = client.fetchData(creditsRequest)
     async let subscription = fetchSubscription(apiKey: credentials.apiKey, orgID: orgID)
+    async let summary = fetchUsageSummary(apiKey: credentials.apiKey, orgID: orgID)
 
+    let subscriptionData = await subscription
+    let summaryData = await summary
     return try await CommandCodeMapper.snapshot(
       credits: creditsData,
-      planID: subscription.planID,
-      subscriptionLimit: subscription.monthlyLimit,
-      billingResetAt: subscription.periodEnd,
+      planID: subscriptionData.planID,
+      subscriptionLimit: subscriptionData.monthlyLimit,
+      billingResetAt: subscriptionData.periodEnd,
       accountName: metadata.accountName,
       now: now,
       orgLimits: metadata.orgLimits,
-      orgID: orgID
+      orgID: orgID,
+      summary: summaryData
     )
+  }
+
+  private func fetchUsageSummary(apiKey: String, orgID: String?) async -> CommandCodeUsageSummary? {
+    try? await CommandCodeUsageSummaryClient(client: client)
+      .fetch(apiKey: apiKey, orgID: orgID, since: nil)
   }
 
   private func fetchWhoami(apiKey: String) async -> (accountName: String?, orgID: String?, orgLimits: [SpendLimit]) {

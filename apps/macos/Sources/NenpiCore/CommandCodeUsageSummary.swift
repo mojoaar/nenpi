@@ -12,6 +12,10 @@ public struct CommandCodeUsageSummary: Codable, Equatable, Sendable {
   public let totalTokensOut: Int?
   public let averageCost: Money?
   public let successRate: Double?
+  public let totalMonthlyCredits: Money?
+  public let totalPurchasedCredits: Money?
+  public let totalFreeCredits: Money?
+  public let totalCredits: Money?
 
   public init(
     periodBasis: String? = nil,
@@ -24,7 +28,11 @@ public struct CommandCodeUsageSummary: Codable, Equatable, Sendable {
     totalTokensIn: Int? = nil,
     totalTokensOut: Int? = nil,
     averageCost: Money? = nil,
-    successRate: Double? = nil
+    successRate: Double? = nil,
+    totalMonthlyCredits: Money? = nil,
+    totalPurchasedCredits: Money? = nil,
+    totalFreeCredits: Money? = nil,
+    totalCredits: Money? = nil
   ) {
     self.periodBasis = periodBasis
     self.periodStart = periodStart
@@ -37,11 +45,16 @@ public struct CommandCodeUsageSummary: Codable, Equatable, Sendable {
     self.totalTokensOut = totalTokensOut
     self.averageCost = averageCost
     self.successRate = successRate
+    self.totalMonthlyCredits = totalMonthlyCredits
+    self.totalPurchasedCredits = totalPurchasedCredits
+    self.totalFreeCredits = totalFreeCredits
+    self.totalCredits = totalCredits
   }
 
   private enum CodingKeys: String, CodingKey {
     case periodBasis, periodStart, totalCost, totalCount, completedCount, failedCount
     case totalTokens, totalTokensIn, totalTokensOut, averageCost, successRate
+    case totalMonthlyCredits, totalPurchasedCredits, totalFreeCredits, totalCredits
   }
 
   public init(from decoder: Decoder) throws {
@@ -65,6 +78,18 @@ public struct CommandCodeUsageSummary: Codable, Equatable, Sendable {
       Money(amount: $0, currency: "USD")
     }
     successRate = (try? c.decodeIfPresent(Double.self, forKey: .successRate)) ?? nil
+    totalMonthlyCredits = ((try? c.decodeIfPresent(Decimal.self, forKey: .totalMonthlyCredits)) ?? nil).map {
+      Money(amount: $0, currency: "USD")
+    }
+    totalPurchasedCredits = ((try? c.decodeIfPresent(Decimal.self, forKey: .totalPurchasedCredits)) ?? nil).map {
+      Money(amount: $0, currency: "USD")
+    }
+    totalFreeCredits = ((try? c.decodeIfPresent(Decimal.self, forKey: .totalFreeCredits)) ?? nil).map {
+      Money(amount: $0, currency: "USD")
+    }
+    totalCredits = ((try? c.decodeIfPresent(Decimal.self, forKey: .totalCredits)) ?? nil).map {
+      Money(amount: $0, currency: "USD")
+    }
   }
 }
 

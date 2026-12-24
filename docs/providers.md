@@ -227,8 +227,12 @@ Live response is top-level (not wrapped in `summary`): `totalCost`, `totalCount`
 - Without `since`, returns the current billing period.
 - With `since`, returns totals from that timestamp; date-only values return
   HTTP 400.
-- Fetch only from the Usage window, not on every popover refresh. Failures are
-  shown as an unavailable state and never block credits.
+- Fetched during provider refresh (to derive the exact monthly pool) and by the
+  Usage window (for period/today totals). Failures fall back to the plan table
+  or show an unavailable state and never block credits.
+- `totalMonthlyCredits` is the monthly plan value spent this period; together
+  with `credits.monthlyCredits` (remaining) it gives the live pool:
+  `cap = totalMonthlyCredits + monthlyCredits`, `used = totalMonthlyCredits`.
 - Do not rely on `daily`; it is empty in the live response.
 
 ### Optional: subscription metadata
@@ -259,9 +263,10 @@ Live response shape:
 
 ### Plan pool table
 
-Used **only** as the fallback monthly denominator when `planId` is known and
-the subscription gave no `monthlyCredits`. Caps and amounts shown for 5-hour
-and weekly windows always come from the credits response.
+Used **only** as the last-resort fallback monthly denominator when the
+subscription gave no `monthlyCredits` and `/v1/usage/summary` is unavailable.
+Caps and amounts shown for 5-hour and weekly windows always come from the
+credits response.
 
 | Normalized plan id | Display name | Monthly pool (USD) |
 | --- | --- | --- |
@@ -276,14 +281,20 @@ and weekly windows always come from the credits response.
 
 Unknown plan ids are displayed as the raw `planId`. For the monthly window:
 
-- If a pool is known (subscription override or table), value = money
-  `used = max(0, pool - monthlyCredits)` of `cap = pool`, with `remaining =
-  monthlyCredits`; `resetAt = currentPeriodEnd`; `isLimited = false`.
+- Monthly pool precedence:
+  1. Subscription `monthlyCredits` override when present.
+  2. Summary-derived pool: `used = summary.totalMonthlyCredits`,
+     `cap = totalMonthlyCredits + credits.monthlyCredits`.
+  3. Plan pool table fallback when summary is unavailable.
+- If a pool is known, value = money with `remaining = monthlyCredits`;
+  `resetAt = currentPeriodEnd`; `isLimited = false`.
 - If the plan is unknown and no pool exists, value = `remainingCredits
   monthlyCredits`; no bar and no `of $X`; `resetAt = currentPeriodEnd` if
   known.
-- Live example on GOAT: remaining `55.8062166663` against pool `100` gives
-  used `44.1937833337`, `$44.19 of $100.00`, `$55.81 left`.
+- Live example on GOAT: summary `totalMonthlyCredits = 27.9370019657` and
+  remaining `monthlyCredits = 42.0629980343` give cap `70`, used `27.94`,
+  `39.9%` (`40%`), matching the web console even when the documented plan
+  pool is `$100`.
 
 Plan name on the card comes from the table display name if normalized, else
 the raw `planId`, else absent. Window order is fixed: 5-hour, weekly, monthly.
