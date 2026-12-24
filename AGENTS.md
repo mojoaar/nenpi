@@ -61,6 +61,10 @@ bash scripts/export-branding.sh   # only when branding SVGs change; needs rsvg-c
 - After a version bump, run `python3 scripts/site-config.py` so the static site
   header version and JSON-LD `softwareVersion` follow `version.txt`.
 - Release artifacts come from GitHub Releases only: no App Store, no Sparkle.
+- GitHub-hosted macOS runners can queue indefinitely. If the `Release` workflow
+  does not attach the zip, build locally with `bash apps/macos/scripts/build-app.sh`,
+  verify it, and upload `dist/Nenpi-X.Y.Z.zip` with
+  `gh release upload vX.Y.Z dist/Nenpi-X.Y.Z.zip --clobber`.
 
 ## Secrets
 
@@ -99,14 +103,20 @@ bash scripts/export-branding.sh   # only when branding SVGs change; needs rsvg-c
   API or console cookies.
 - `NenpiCore/DeepSeekProvider.swift` + `DeepSeekRateSchedule.swift` — prepaid
   balance from `api.deepseek.com/user/balance` and the UTC peak/off-peak
-  schedule; no token price tables or usage history.
+  schedule; no token price tables or usage history. Disabled by default.
 - `NenpiCore/Credentials.swift` — Keychain, environment and auth-file
   resolution.
-- `NenpiCore/UsageStore.swift` — per-provider refresh, stale/error handling,
-  60 s stale rule; `UsageSummary.swift` — footer counts.
-- `Nenpi/PopoverView.swift`, `ProviderCardView.swift`, `UsageRowView.swift` —
-  the popover; `StatusItemController.swift` — status item, timer while open,
-  adaptive popover height.
+- `NenpiCore/UsageStore.swift` - per-provider refresh, stale/error handling,
+  60 s stale rule; `UsageSummary.swift` - footer counts; `UsageHistory.swift` -
+  local daily Command Code history.
+- `Nenpi/PopoverView.swift`, `ProviderCardView.swift`, `UsageRowView.swift`,
+  `ProviderDetailsView.swift`, `UsagePresentation.swift` - popover cards,
+  percentage-only display toggle and details rows; `StatusItemController.swift`
+  - status item, timer while open, adaptive popover height and dashboards menu.
+- `Nenpi/NotificationController.swift` + `NenpiCore/LimitAlertTracker.swift` -
+  opt-in limit notifications and background refresh.
+- `Nenpi/UsageView.swift` + `UsageViewModel.swift` - Usage window with Command
+  Code history and OpenCode usage exports.
 - `Nenpi/SettingsView.swift`, `SettingsWindowController.swift`,
   `LaunchAtLogin.swift` — settings window and `SMAppService` login item.
 

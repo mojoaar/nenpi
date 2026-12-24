@@ -11,7 +11,7 @@ A **provider** produces one snapshot:
 
 | Field | Meaning |
 | --- | --- |
-| provider id | `commandCode` or `openCodeGo`; fixed display order: Command Code, then OpenCode Go |
+| provider id | `commandCode`, `openCodeGo` or `deepSeek`; fixed display order: Command Code, OpenCode Go, then DeepSeek |
 | plan name | optional badge text (for example `GOAT`, `Go`) |
 | account name | optional muted text (username, email or workspace) |
 | windows | ordered list of usage windows, at least one |
@@ -21,15 +21,16 @@ A **usage window** has:
 
 | Field | Meaning |
 | --- | --- |
-| id | `rolling`, `fiveHour`, `weekly` or `monthly` (label key `window.<id>`) |
+| id | `rolling`, `fiveHour`, `weekly`, `monthly`, `balanceUSD` or `balanceCNY` (label key `window.<id>`) |
 | value | money used/cap, percent points, or remaining credits |
 | reset at | optional epoch timestamp |
 | is limited | true when the provider says the cap is reached |
 
-Money is always a decimal amount plus an ISO 4217 currency code (currently
-`USD`). Never store money as a float. The formatter is the single seam where a
-future exchange-rate converter hooks in; providers always return the original
-amount and currency.
+Money is always a decimal amount plus an ISO 4217 currency code (`USD`, or
+`CNY` for DeepSeek balances). Never store money as a float. The formatter is
+the single seam where a future exchange-rate converter hooks in; providers
+always return the original amount and currency. DeepSeek balances are never
+converted.
 
 ### Display and formatting
 
@@ -42,7 +43,9 @@ amount and currency.
   `$14.19`).
 - Money rows show `<used> of <cap>`; when a cap is absent, show remaining
   credits as `<amount> left` with no bar. A money row with a cap also shows
-  its remaining amount in the footer.
+  its remaining amount in the footer. Balance-only rows (DeepSeek) use this
+  no-bar form; `is_available: false` shows a warning and is not counted as a
+  quota limit reached.
 - Percent rows show `<percent>%`; their footer shows the reset time only.
 - Bar fill: money `used / cap`, percent `percent / 100`, clamped to 0...1.
 - Level: `reached` when `isLimited` is true or fill is at least 1; `warning`
@@ -65,7 +68,9 @@ amount and currency.
   or when a stored window's reset time has already passed (at most once every
   5 seconds so a failing API is not hammered on repeated opens).
 - While the popover stays open, refresh every 60 seconds. Closing it stops
-  polling; there is no background polling while closed.
+  polling. With Limit notifications enabled, a background refresh runs about
+  every 15 minutes while Nenpi is running; otherwise there is no background
+  polling while closed.
 - The popover header has a manual refresh button and shows `Updated HH:mm` for
   the newest successful snapshot. The button is disabled and shows a progress
   indicator while a refresh is in flight.
@@ -126,6 +131,16 @@ optional organization id lives in the same service under account
 lets the user save or clear this organization id. Removing the API key also
 deletes `openCodeGo.orgID`. There is no environment or file fallback. Nenpi
 never reads OpenCode's local database, local API or console cookies.
+
+### DeepSeek API
+
+Precedence:
+
+1. Keychain, service `dev.mojoaar.nenpi`, account `deepSeek` (set in Settings).
+2. Environment variable `DEEPSEEK_API_KEY`.
+
+There is no auth-file fallback. The provider defaults disabled for existing
+users, so it only appears once enabled in Settings or given a key.
 
 ## Command Code
 
@@ -414,8 +429,8 @@ Mapping:
   403 to forbidden.
 - No history or usage endpoint exists. The Usage window has no DeepSeek charts.
 
-Credentials: Keychain account `deepSeek`, then `DEEPSEEK_API_KEY` environment
-variable. The provider defaults disabled for existing users.
+Credentials: see DeepSeek API under Credentials above. The provider defaults
+disabled for existing users.
 
 Peak pricing schedule (`DeepSeekRateSchedule`): peak Monday to Friday
 `01:00-04:00` and `06:00-10:00` UTC; all other times are off-peak. Chinese

@@ -55,11 +55,17 @@ Nenpi never writes keys to preferences, logs or disk fixtures.
   It is stored in the Keychain under service `dev.mojoaar.nenpi`. If your
   account belongs to an organization, the optional organization id belongs in
   Keychain account `openCodeGo.orgID` and is sent as `x-opencode-org-id`.
+- **DeepSeek API** - disabled by default. Enable it and paste an API key into
+  Settings, or set `DEEPSEEK_API_KEY`. A Settings key is stored in the Keychain
+  under account `deepSeek`.
 
 Open **Settings…** from the popover footer, or right-click the menu-bar icon,
 to manage keys, enable or disable providers, choose the popover display style
 (Cards by default, plus Focus, Rings and Dense), pick the language, or turn on
-launch at login. The same right-click menu can quit Nenpi.
+launch at login. The same right-click menu opens the Usage window and provider
+dashboards, and can quit Nenpi. Display options include **Show dollar amounts
+(Command Code)** (on by default; off shows Command Code percentages only),
+extra credits, and countdown forecasts.
 
 ### Behaviour
 
@@ -69,6 +75,13 @@ launch at login. The same right-click menu can quit Nenpi.
 - Optional **Limit notifications** refresh about every 15 minutes while Nenpi
   is running, warn at 90%, notify at 100%, and schedule reset notifications.
   Off by default.
+- The **Usage** window shows Command Code daily spend history and current-period
+  totals, plus OpenCode usage exports with model breakdowns when the key has
+  export access.
+- DeepSeek shows prepaid USD and CNY balances with no progress bar, and a live
+  peak/off-peak pricing indicator for weekdays `01:00-04:00` and `06:00-10:00`
+  UTC. It has no Usage history or charts; Chinese public holidays are
+  treated as off-peak in the schedule note but are not tracked by the app.
 - Latest snapshots and 90 days of Command Code daily spend history are cached
   on disk; no credentials are stored there.
 - A failed refresh keeps the last good data and marks the card stale.
