@@ -23,8 +23,7 @@ struct ProviderDetailsView: View {
     if hasContent {
       VStack(alignment: .leading, spacing: 4) {
         if provider == .deepSeek {
-          let tier = DeepSeekRateSchedule.tier(at: now)
-          Text(localization.t(tier == .peak ? "deepSeek.peak" : "deepSeek.offPeak"))
+          Text(deepSeekRateText)
             .font(.caption2)
             .foregroundStyle(.secondary)
             .help(localization.t("deepSeek.schedule"))
@@ -32,6 +31,13 @@ struct ProviderDetailsView: View {
             Text(localization.t("details.balanceUnavailable"))
               .font(.caption2)
               .foregroundStyle(Color(nsColor: .systemRed))
+          }
+          ForEach(Array(balanceBreakdownLines.enumerated()), id: \.offset) { _, line in
+            Text(line)
+              .font(.caption2)
+              .foregroundStyle(.secondary)
+              .monospacedDigit()
+              .fixedSize(horizontal: false, vertical: true)
           }
         }
         if showExtraCredits {
@@ -60,6 +66,32 @@ struct ProviderDetailsView: View {
       }
       .padding(.top, 2)
       .frame(maxWidth: .infinity, alignment: .leading)
+    }
+  }
+
+  private var deepSeekRateText: String {
+    let tier = DeepSeekRateSchedule.tier(at: now)
+    guard let next = DeepSeekRateSchedule.nextTransition(after: now), next > now else {
+      return localization.t(tier == .peak ? "deepSeek.peak" : "deepSeek.offPeak")
+    }
+    let countdown = UsagePresentation.durationText(
+      next.timeIntervalSince(now),
+      localization: localization
+    )
+    let key = tier == .peak ? "deepSeek.peakCountdown" : "deepSeek.offPeakCountdown"
+    return localization.t(key, [countdown])
+  }
+
+  private var balanceBreakdownLines: [String] {
+    details.balanceBreakdowns.compactMap { breakdown in
+      var pieces: [String] = []
+      if breakdown.toppedUp.amount > 0 {
+        pieces.append(localization.t("details.toppedUp", [moneyFormatter.string(from: breakdown.toppedUp)]))
+      }
+      if breakdown.granted.amount > 0 {
+        pieces.append(localization.t("details.granted", [moneyFormatter.string(from: breakdown.granted)]))
+      }
+      return pieces.isEmpty ? nil : pieces.joined(separator: " · ")
     }
   }
 

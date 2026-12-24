@@ -14,6 +14,20 @@ public enum DeepSeekRateSchedule {
     return isWeekday && isPeakHour ? .peak : .offPeak
   }
 
+  public static func nextTransition(after date: Date, calendar: Calendar = utcCalendar) -> Date? {
+    let current = tier(at: date, calendar: calendar)
+    guard let hour = calendar.dateInterval(of: .hour, for: date)?.start,
+      let nextHour = calendar.date(byAdding: .hour, value: 1, to: hour)
+    else { return nil }
+    var candidate = nextHour
+    while candidate.timeIntervalSince(date) < 8 * 24 * 60 * 60 {
+      if tier(at: candidate, calendar: calendar) != current { return candidate }
+      guard let next = calendar.date(byAdding: .hour, value: 1, to: candidate) else { return nil }
+      candidate = next
+    }
+    return nil
+  }
+
   public static var utcCalendar: Calendar {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = TimeZone(secondsFromGMT: 0)!

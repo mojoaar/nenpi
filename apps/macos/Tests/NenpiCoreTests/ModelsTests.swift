@@ -27,6 +27,9 @@ struct ModelsTests {
     #expect(noCap.fraction == nil)
     let credits = window(.remainingCredits(money("55.80")))
     #expect(credits.fraction == nil); #expect(credits.level == .normal)
+    #expect(credits.isBalanceOnly)
+    #expect(!window(.percent(50)).isBalanceOnly)
+    #expect(!window(.money(used: money("10"), cap: money("20"), remaining: nil)).isBalanceOnly)
   }
   @Test func thresholdsAndLimitedFlag() {
     #expect(window(.percent(89.9)).level == .normal)
@@ -40,7 +43,19 @@ struct ModelsTests {
     let data = Data(#"{"belowThreshold":false,"spendLimits":[]}"#.utf8)
     let details = try JSONDecoder().decode(ProviderDetails.self, from: data)
     #expect(details.balanceUnavailable == false)
+    #expect(details.balanceBreakdowns.isEmpty)
     #expect(details.spendLimits.isEmpty)
+  }
+
+  @Test func providerDetailsRoundTripKeepsBalanceBreakdowns() throws {
+    let details = ProviderDetails(balanceBreakdowns: [
+      PrepaidBalanceBreakdown(
+        granted: Money(amount: Decimal(string: "2.50")!, currency: "USD"),
+        toppedUp: Money(amount: Decimal(string: "10.00")!, currency: "USD")
+      )
+    ])
+    let decoded = try JSONDecoder().decode(ProviderDetails.self, from: JSONEncoder().encode(details))
+    #expect(decoded.balanceBreakdowns == details.balanceBreakdowns)
   }
 
   @Test func providerErrorKeys() {

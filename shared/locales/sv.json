@@ -136,5 +136,9 @@
   "deepSeek.peak": "Topppriser nu",
   "deepSeek.offPeak": "Lågpriser nu (50% rabatt)",
   "deepSeek.schedule": "Topptimmar vardagar 01:00-04:00 och 06:00-10:00 UTC. Lågpris på helger och kinesiska helgdagar.",
-  "menu.deepSeekPlatform": "DeepSeek-plattformen"
+  "menu.deepSeekPlatform": "DeepSeek-plattformen",
+  "details.toppedUp": "Påfyllt {0}",
+  "details.granted": "Beviljat {0}",
+  "deepSeek.peakCountdown": "Topppriser nu · lågpris om {0}",
+  "deepSeek.offPeakCountdown": "Lågpriser nu (50% rabatt) · topppriser om {0}"
 }

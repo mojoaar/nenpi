@@ -61,6 +61,11 @@ public struct UsageWindow: Identifiable, Codable, Equatable, Sendable {
 
   public var isExceeded: Bool { level == .reached }
 
+  public var isBalanceOnly: Bool {
+    if case .remainingCredits = value { return true }
+    return false
+  }
+
   private func ratio(_ numerator: Decimal, _ denominator: Decimal) -> Double? {
     let value = NSDecimalNumber(decimal: numerator).doubleValue / NSDecimalNumber(decimal: denominator).doubleValue
     return value.isFinite ? value : nil
@@ -127,6 +132,16 @@ public struct SpendLimit: Codable, Equatable, Sendable, Identifiable {
   }
 }
 
+public struct PrepaidBalanceBreakdown: Codable, Equatable, Sendable {
+  public let granted: Money
+  public let toppedUp: Money
+
+  public init(granted: Money, toppedUp: Money) {
+    self.granted = granted
+    self.toppedUp = toppedUp
+  }
+}
+
 public struct ProviderDetails: Codable, Equatable, Sendable {
   public let purchasedCredits: Money?
   public let freeCredits: Money?
@@ -136,6 +151,7 @@ public struct ProviderDetails: Codable, Equatable, Sendable {
   public let spendLimits: [SpendLimit]
   public let accountOrgID: String?
   public let balanceUnavailable: Bool
+  public let balanceBreakdowns: [PrepaidBalanceBreakdown]
 
   public init(
     purchasedCredits: Money? = nil,
@@ -145,7 +161,8 @@ public struct ProviderDetails: Codable, Equatable, Sendable {
     moat: MoatStatus? = nil,
     spendLimits: [SpendLimit] = [],
     accountOrgID: String? = nil,
-    balanceUnavailable: Bool = false
+    balanceUnavailable: Bool = false,
+    balanceBreakdowns: [PrepaidBalanceBreakdown] = []
   ) {
     self.purchasedCredits = purchasedCredits
     self.freeCredits = freeCredits
@@ -155,11 +172,12 @@ public struct ProviderDetails: Codable, Equatable, Sendable {
     self.spendLimits = spendLimits
     self.accountOrgID = accountOrgID
     self.balanceUnavailable = balanceUnavailable
+    self.balanceBreakdowns = balanceBreakdowns
   }
 
   private enum CodingKeys: String, CodingKey {
     case purchasedCredits, freeCredits, belowThreshold, creditThreshold
-    case moat, spendLimits, accountOrgID, balanceUnavailable
+    case moat, spendLimits, accountOrgID, balanceUnavailable, balanceBreakdowns
   }
 
   public init(from decoder: Decoder) throws {
@@ -172,6 +190,7 @@ public struct ProviderDetails: Codable, Equatable, Sendable {
     spendLimits = (try? container.decodeIfPresent([SpendLimit].self, forKey: .spendLimits)) ?? []
     accountOrgID = (try? container.decodeIfPresent(String.self, forKey: .accountOrgID)) ?? nil
     balanceUnavailable = (try? container.decodeIfPresent(Bool.self, forKey: .balanceUnavailable)) ?? false
+    balanceBreakdowns = (try? container.decodeIfPresent([PrepaidBalanceBreakdown].self, forKey: .balanceBreakdowns)) ?? []
   }
 
   public var extraCredits: Money? {

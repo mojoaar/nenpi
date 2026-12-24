@@ -31,6 +31,7 @@ private struct StyleBar: View {
 @MainActor
 private struct UsageRingView: View {
   let fraction: Double?
+  let isBalance: Bool
   let color: Color
   let valueColor: Color
   let value: String
@@ -43,34 +44,39 @@ private struct UsageRingView: View {
 
   var body: some View {
     ZStack {
-      Circle()
-        .stroke(
-          Color.primary.opacity(colorSchemeContrast == .increased ? 0.20 : 0.10),
-          lineWidth: lineWidth
-        )
-        .padding(lineWidth / 2)
-      if let fraction {
-        let clamped = max(0, min(fraction, 1))
-        if clamped > 0 {
-          Circle()
-            .trim(from: 0, to: clamped)
-            .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-            .rotationEffect(.degrees(-90))
-            .padding(lineWidth / 2)
-            .animation(.easeInOut(duration: 0.25), value: clamped)
+      if isBalance {
+        Circle()
+          .fill(Color(nsColor: .systemBlue))
+      } else {
+        Circle()
+          .stroke(
+            Color.primary.opacity(colorSchemeContrast == .increased ? 0.20 : 0.10),
+            lineWidth: lineWidth
+          )
+          .padding(lineWidth / 2)
+        if let fraction {
+          let clamped = max(0, min(fraction, 1))
+          if clamped > 0 {
+            Circle()
+              .trim(from: 0, to: clamped)
+              .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+              .rotationEffect(.degrees(-90))
+              .padding(lineWidth / 2)
+              .animation(.easeInOut(duration: 0.25), value: clamped)
+          }
         }
       }
       VStack(spacing: 0) {
         Text(value)
           .font(.system(size: valueSize, weight: .semibold))
           .monospacedDigit()
-          .foregroundStyle(valueColor)
+          .foregroundStyle(isBalance ? Color.white : valueColor)
           .lineLimit(1)
           .minimumScaleFactor(0.6)
         if let unit {
           Text(unit)
             .font(.system(size: 7.5))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(isBalance ? Color.white.opacity(0.85) : Color.secondary)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
         }
@@ -133,6 +139,7 @@ struct FocusWindowsView: View {
     HStack(alignment: .center, spacing: 12) {
       UsageRingView(
         fraction: window.barFraction,
+        isBalance: window.isBalanceOnly,
         color: presentation.color(for: window.level),
         valueColor: window.level == .normal
           ? Color.primary
@@ -212,11 +219,15 @@ struct FocusWindowsView: View {
           .lineLimit(1)
           .minimumScaleFactor(0.75)
           .frame(width: 48, alignment: .leading)
-        StyleBar(
-          fraction: window.barFraction,
-          color: presentation.color(for: window.level),
-          height: 4
-        )
+        if window.isBalanceOnly {
+          Spacer(minLength: 0)
+        } else {
+          StyleBar(
+            fraction: window.barFraction,
+            color: presentation.color(for: window.level),
+            height: 4
+          )
+        }
         HStack(spacing: 4) {
           presentation.styledValue(window)
             .font(.system(size: 10))
@@ -282,6 +293,7 @@ struct RingsWindowsView: View {
     let content = VStack(spacing: 0) {
       UsageRingView(
         fraction: window.barFraction,
+        isBalance: window.isBalanceOnly,
         color: presentation.color(for: window.level),
         valueColor: window.level == .normal
           ? Color.primary
@@ -390,11 +402,15 @@ struct DenseWindowsView: View {
           .lineLimit(1)
           .minimumScaleFactor(0.75)
           .frame(width: Self.labelWidth, alignment: .leading)
-        StyleBar(
-          fraction: window.barFraction,
-          color: presentation.color(for: window.level),
-          height: 4
-        )
+        if window.isBalanceOnly {
+          Spacer(minLength: 8)
+        } else {
+          StyleBar(
+            fraction: window.barFraction,
+            color: presentation.color(for: window.level),
+            height: 4
+          )
+        }
         HStack(spacing: 4) {
           presentation.styledValue(window)
             .font(.system(size: 11))

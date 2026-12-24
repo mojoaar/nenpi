@@ -136,5 +136,9 @@
   "deepSeek.peak": "Spidsbelastningspriser nu",
   "deepSeek.offPeak": "Lavpriser nu (50% rabat)",
   "deepSeek.schedule": "Spidsbelastning hverdage 01:00-04:00 og 06:00-10:00 UTC. Lavpris i weekender og på kinesiske helligdage.",
-  "menu.deepSeekPlatform": "DeepSeek-platform"
+  "menu.deepSeekPlatform": "DeepSeek-platform",
+  "details.toppedUp": "Tilføjet {0}",
+  "details.granted": "Tildelt {0}",
+  "deepSeek.peakCountdown": "Spidsbelastningspriser nu · lavpris om {0}",
+  "deepSeek.offPeakCountdown": "Lavpriser nu (50% rabat) · spidsbelastning om {0}"
 }

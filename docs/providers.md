@@ -423,6 +423,14 @@ Mapping:
   `balanceCNY`. Other currencies are ignored. Windows are ordered USD, then CNY.
 - `total_balance` -> `.remainingCredits(Money)` with the API currency; balances
   are never converted. Missing, invalid or non-USD/CNY entries are skipped.
+- `granted_balance` and `topped_up_balance` -> `ProviderDetails.balanceBreakdowns`
+  in the same USD, then CNY order. A breakdown is kept only when both values are
+  valid nonnegative decimals in the same currency; malformed or missing
+  breakdown fields are ignored without failing the total balance. The card shows
+  only nonzero pieces: `Topped up ... · Granted ...`.
+- Balance-only rows (`.remainingCredits`) show no progress bar: a solid blue
+  balance disc in Rings/Focus, and no empty track in Dense/Focus rows. Rings
+  style leaves the redundant `... left` detail off.
 - `is_available == false` -> `ProviderDetails.balanceUnavailable = true`, shown
   as a warning; it is not counted as a quota limit reached.
 - If no usable balances exist, fail with `decode`; 401 maps to unauthorized,
@@ -433,10 +441,13 @@ Credentials: see DeepSeek API under Credentials above. The provider defaults
 disabled for existing users.
 
 Peak pricing schedule (`DeepSeekRateSchedule`): peak Monday to Friday
-`01:00-04:00` and `06:00-10:00` UTC; all other times are off-peak. Chinese
-public holidays are off-peak, but Nenpi does not maintain a holiday calendar;
-the card labels this as scheduled hours. Token price tables are not hardcoded
-or used for calculations.
+`01:00-04:00` and `06:00-10:00` UTC; all other times are off-peak. The card
+shows the current tier with a countdown to the next scheduled transition. The
+first transition after an exact boundary is the following one (for example at
+`01:00` the next transition is `04:00`, and Friday `10:00` jumps to Monday
+`01:00`). Chinese public holidays are off-peak, but Nenpi does not maintain a
+holiday calendar; the card labels this as scheduled hours. Token price tables
+are not hardcoded or used for calculations.
 
 ## Locales
 

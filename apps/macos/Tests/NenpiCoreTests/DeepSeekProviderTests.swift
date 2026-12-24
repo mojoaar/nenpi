@@ -38,6 +38,16 @@ struct DeepSeekProviderTests {
     #expect(snapshot.windows[1].value == .remainingCredits(Money(amount: Decimal(string: "110.00")!, currency: "CNY")))
     #expect(snapshot.windows.allSatisfy { !$0.isLimited && $0.level == .normal })
     #expect(snapshot.details?.balanceUnavailable == true)
+    #expect(snapshot.details?.balanceBreakdowns == [
+      PrepaidBalanceBreakdown(
+        granted: Money(amount: Decimal(string: "2.50")!, currency: "USD"),
+        toppedUp: Money(amount: Decimal(string: "10.00")!, currency: "USD")
+      ),
+      PrepaidBalanceBreakdown(
+        granted: Money(amount: Decimal(string: "10.00")!, currency: "CNY"),
+        toppedUp: Money(amount: Decimal(string: "100.00")!, currency: "CNY")
+      ),
+    ])
 
     let request = try #require(log.requests.first)
     #expect(request.httpMethod == "GET")
@@ -52,6 +62,22 @@ struct DeepSeekProviderTests {
       .fetch(credentials: ProviderCredentials(apiKey: "key", orgID: nil), now: now)
     #expect(snapshot.windows.map(\.id) == [.balanceUSD])
     #expect(snapshot.details?.balanceUnavailable == false)
+    #expect(snapshot.details?.balanceBreakdowns.isEmpty == true)
+  }
+
+  @Test func malformedOrMissingBreakdownKeepsTotalBalance() async throws {
+    for json in [
+      #"{"currency":"USD","total_balance":"3.25","granted_balance":"bad","topped_up_balance":"1.00"}"#,
+      #"{"currency":"USD","total_balance":"3.25","topped_up_balance":"1.00"}"#,
+      #"{"currency":"USD","total_balance":"3.25","granted_balance":"1.00","topped_up_balance":"-2.00"}"#,
+    ] {
+      let body = Data(#"{"is_available":true,"balance_infos":[\#(json)]}"#.utf8)
+      let (client, _) = makeClient(body: body)
+      let snapshot = try await DeepSeekProvider(client: client, endpoint: endpoint)
+        .fetch(credentials: ProviderCredentials(apiKey: "key", orgID: nil), now: now)
+      #expect(snapshot.windows.map(\.id) == [.balanceUSD])
+      #expect(snapshot.details?.balanceBreakdowns.isEmpty == true)
+    }
   }
 
   @Test func invalidOrMissingBalancesFailDecode() async {

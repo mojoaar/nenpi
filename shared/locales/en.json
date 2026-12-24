@@ -136,5 +136,9 @@
   "deepSeek.peak": "Peak rates now",
   "deepSeek.offPeak": "Off-peak rates now (50% off)",
   "deepSeek.schedule": "Peak weekdays 01:00-04:00 and 06:00-10:00 UTC. Off-peak weekends and Chinese public holidays.",
-  "menu.deepSeekPlatform": "DeepSeek Platform"
+  "menu.deepSeekPlatform": "DeepSeek Platform",
+  "details.toppedUp": "Topped up {0}",
+  "details.granted": "Granted {0}",
+  "deepSeek.peakCountdown": "Peak rates now · off-peak in {0}",
+  "deepSeek.offPeakCountdown": "Off-peak rates now (50% off) · peak in {0}"
 }

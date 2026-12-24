@@ -138,6 +138,10 @@ struct UsagePresentation {
   }
 
   func durationText(_ seconds: TimeInterval) -> String {
+    Self.durationText(seconds, localization: localization)
+  }
+
+  static func durationText(_ seconds: TimeInterval, localization: Localization) -> String {
     let totalMinutes = max(1, Int(ceil(seconds / 60)))
     let days = totalMinutes / 1440
     let hours = (totalMinutes % 1440) / 60
@@ -205,8 +209,8 @@ struct UsagePresentation {
     case .money(let used, let cap, _):
       guard let cap else { return nil }
       return "\(moneyFormatter.string(from: used)) / \(moneyFormatter.string(from: cap))"
-    case .remainingCredits(let remaining):
-      return localization.t("window.left", [moneyFormatter.string(from: remaining)])
+    case .remainingCredits:
+      return nil
     case .percent:
       return nil
     }

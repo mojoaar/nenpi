@@ -136,5 +136,9 @@
   "deepSeek.peak": "Jetzt Spitzenpreise",
   "deepSeek.offPeak": "Jetzt Nebenzeiten (50% Rabatt)",
   "deepSeek.schedule": "Spitzenzeiten werktags 01:00-04:00 und 06:00-10:00 UTC. Nebenzeiten an Wochenenden und chinesischen Feiertagen.",
-  "menu.deepSeekPlatform": "DeepSeek-Plattform"
+  "menu.deepSeekPlatform": "DeepSeek-Plattform",
+  "details.toppedUp": "Aufgeladen {0}",
+  "details.granted": "Gewährt {0}",
+  "deepSeek.peakCountdown": "Jetzt Spitzenpreise · Nebenzeiten in {0}",
+  "deepSeek.offPeakCountdown": "Jetzt Nebenzeiten (50% Rabatt) · Spitzenzeiten in {0}"
 }
