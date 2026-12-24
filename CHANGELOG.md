@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/mojoaar/nenpi/compare/v0.7.1...v0.8.0) (2026-12-24)
+
+
+### Features
+
+* **notifications:** add opt-in limit alerts and refresh site ([69bc038](https://github.com/mojoaar/nenpi/commit/69bc0389498d2a2626365a92381064de43809fda))
+
 ## [0.7.1](https://github.com/mojoaar/nenpi/compare/v0.7.0...v0.7.1) (2026-12-24)
 
 
