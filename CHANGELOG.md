@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/mojoaar/nenpi/compare/v0.5.0...v0.6.0) (2026-12-24)
+
+
+### Features
+
+* **providers:** add subscription details, forecast, and dashboard links ([2139b9e](https://github.com/mojoaar/nenpi/commit/2139b9ef452cb0eb7c856c5acc7a60513c5bcdb0))
+
 ## [0.5.0](https://github.com/mojoaar/nenpi/compare/v0.4.1...v0.5.0) (2026-12-24)
 
 
