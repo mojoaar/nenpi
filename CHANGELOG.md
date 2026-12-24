@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/mojoaar/nenpi/compare/v0.6.0...v0.6.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **menu:** point OpenCode console link to workspace ([f7a292a](https://github.com/mojoaar/nenpi/commit/f7a292a4661954fad08c1fb154c2eb7ccffecbea))
+
 ## [0.6.0](https://github.com/mojoaar/nenpi/compare/v0.5.0...v0.6.0) (2026-12-24)
 
 
