@@ -9,6 +9,7 @@ struct UsageRowView: View {
   let moneyFormatter: MoneyFormatter
   let now: Date
   let showCountdownForecast: Bool
+  let showDollarAmounts: Bool
   let forecasts: [WindowID: UsageForecast]
 
   @Environment(\.colorSchemeContrast) private var colorSchemeContrast
@@ -20,6 +21,7 @@ struct UsageRowView: View {
       moneyFormatter: moneyFormatter,
       now: now,
       showCountdownForecast: showCountdownForecast,
+      showDollarAmounts: showDollarAmounts,
       forecasts: forecasts
     )
   }

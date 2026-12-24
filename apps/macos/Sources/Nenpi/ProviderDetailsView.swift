@@ -9,9 +9,10 @@ struct ProviderDetailsView: View {
   let moneyFormatter: MoneyFormatter
   let now: Date
   let showExtraCredits: Bool
+  let showDollarAmounts: Bool
 
   private var hasContent: Bool {
-    (showExtraCredits && (details.extraCredits != nil || details.belowThreshold))
+    (showExtraCredits && ((showDollarAmounts && details.extraCredits != nil) || details.belowThreshold))
       || details.moat != nil
       || !details.spendLimits.isEmpty
   }
@@ -20,7 +21,7 @@ struct ProviderDetailsView: View {
     if hasContent {
       VStack(alignment: .leading, spacing: 4) {
         if showExtraCredits {
-          if let extra = details.extraCredits {
+          if showDollarAmounts, let extra = details.extraCredits {
             Text(localization.t("details.extraCredits", [moneyFormatter.string(from: extra)]))
               .font(.caption2)
               .foregroundStyle(.secondary)
@@ -50,7 +51,7 @@ struct ProviderDetailsView: View {
 
   private func moatText(_ moat: MoatStatus) -> String {
     var pieces = ["MOAT"]
-    if moat.savings.amount > 0 {
+    if showDollarAmounts, moat.savings.amount > 0 {
       pieces.append(localization.t("details.moatSaved", [moneyFormatter.string(from: moat.savings)]))
     }
     if let end = moat.currentPeriodEnd {
@@ -71,10 +72,18 @@ struct ProviderDetailsView: View {
   }
 
   private func spendLimitValue(_ limit: SpendLimit) -> String {
-    var value = localization.t("window.of", [
-      moneyFormatter.string(from: limit.spent),
-      moneyFormatter.string(from: limit.limit)
-    ])
+    var value: String
+    if showDollarAmounts {
+      value = localization.t("window.of", [
+        moneyFormatter.string(from: limit.spent),
+        moneyFormatter.string(from: limit.limit)
+      ])
+    } else if limit.limit.amount > 0 {
+      let fraction = NSDecimalNumber(decimal: limit.spent.amount / limit.limit.amount).doubleValue
+      value = formatters.percent(fraction * 100)
+    } else {
+      value = "-"
+    }
     if let interval = limit.resetInterval {
       switch interval {
       case "daily": value += localization.t("period.daily")

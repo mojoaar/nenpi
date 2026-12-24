@@ -90,6 +90,7 @@ struct FocusWindowsView: View {
   let moneyFormatter: MoneyFormatter
   let now: Date
   let showCountdownForecast: Bool
+  let showDollarAmounts: Bool
   let forecasts: [WindowID: UsageForecast]
 
   private var presentation: UsagePresentation {
@@ -99,6 +100,7 @@ struct FocusWindowsView: View {
       moneyFormatter: moneyFormatter,
       now: now,
       showCountdownForecast: showCountdownForecast,
+      showDollarAmounts: showDollarAmounts,
       forecasts: forecasts
     )
   }
@@ -252,6 +254,7 @@ struct RingsWindowsView: View {
   let moneyFormatter: MoneyFormatter
   let now: Date
   let showCountdownForecast: Bool
+  let showDollarAmounts: Bool
   let forecasts: [WindowID: UsageForecast]
 
   private var presentation: UsagePresentation {
@@ -261,6 +264,7 @@ struct RingsWindowsView: View {
       moneyFormatter: moneyFormatter,
       now: now,
       showCountdownForecast: showCountdownForecast,
+      showDollarAmounts: showDollarAmounts,
       forecasts: forecasts
     )
   }
@@ -350,6 +354,7 @@ struct DenseWindowsView: View {
   let moneyFormatter: MoneyFormatter
   let now: Date
   let showCountdownForecast: Bool
+  let showDollarAmounts: Bool
   let forecasts: [WindowID: UsageForecast]
 
   private static let labelWidth: CGFloat = 52
@@ -361,6 +366,7 @@ struct DenseWindowsView: View {
       moneyFormatter: moneyFormatter,
       now: now,
       showCountdownForecast: showCountdownForecast,
+      showDollarAmounts: showDollarAmounts,
       forecasts: forecasts
     )
   }

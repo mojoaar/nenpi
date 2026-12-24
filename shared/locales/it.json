@@ -126,5 +126,6 @@
   "settings.notificationsDenied": "Consenti le notifiche in Impostazioni di Sistema per attivare questa opzione.",
   "notifications.warning": "Quasi al limite ({0})",
   "notifications.reset": "Limite azzerato",
-  "action.openSystemSettings": "Apri Impostazioni di Sistema"
+  "action.openSystemSettings": "Apri Impostazioni di Sistema",
+  "settings.showCommandCodeDollars": "Mostra importi in dollari (Command Code)"
 }

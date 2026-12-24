@@ -123,6 +123,7 @@ struct PopoverView: View {
             onOpenSettings: onOpenSettings,
             showExtraCredits: model.showExtraCredits,
             showCountdownForecast: model.showCountdownForecast,
+            showDollarAmounts: model.store.cards[index].provider == .commandCode ? model.showCommandCodeDollars : true,
             forecasts: model.store.forecast(for: model.store.cards[index].provider),
             planNameOverride: model.store.cards[index].provider == .openCodeGo ? model.openCodePlan.badgeText : nil
           )
@@ -143,6 +144,7 @@ struct PopoverView: View {
             onOpenSettings: onOpenSettings,
             showExtraCredits: model.showExtraCredits,
             showCountdownForecast: model.showCountdownForecast,
+            showDollarAmounts: card.provider == .commandCode ? model.showCommandCodeDollars : true,
             forecasts: model.store.forecast(for: card.provider),
             planNameOverride: card.provider == .openCodeGo ? model.openCodePlan.badgeText : nil
           )

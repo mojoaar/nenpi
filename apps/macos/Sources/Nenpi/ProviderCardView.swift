@@ -15,6 +15,7 @@ struct ProviderCardView: View {
   let onOpenSettings: () -> Void
   let showExtraCredits: Bool
   let showCountdownForecast: Bool
+  let showDollarAmounts: Bool
   let forecasts: [WindowID: UsageForecast]
   let planNameOverride: String?
 
@@ -144,7 +145,8 @@ struct ProviderCardView: View {
           formatters: formatters,
           moneyFormatter: moneyFormatter,
           now: now,
-          showExtraCredits: showExtraCredits
+          showExtraCredits: showExtraCredits,
+          showDollarAmounts: showDollarAmounts
         )
       }
     }
@@ -163,6 +165,7 @@ struct ProviderCardView: View {
             moneyFormatter: moneyFormatter,
             now: now,
             showCountdownForecast: showCountdownForecast,
+            showDollarAmounts: showDollarAmounts,
             forecasts: forecasts
           )
         }
@@ -175,6 +178,7 @@ struct ProviderCardView: View {
         moneyFormatter: moneyFormatter,
         now: now,
         showCountdownForecast: showCountdownForecast,
+        showDollarAmounts: showDollarAmounts,
         forecasts: forecasts
       )
     case .rings:
@@ -185,6 +189,7 @@ struct ProviderCardView: View {
         moneyFormatter: moneyFormatter,
         now: now,
         showCountdownForecast: showCountdownForecast,
+        showDollarAmounts: showDollarAmounts,
         forecasts: forecasts
       )
     case .dense:
@@ -195,6 +200,7 @@ struct ProviderCardView: View {
         moneyFormatter: moneyFormatter,
         now: now,
         showCountdownForecast: showCountdownForecast,
+        showDollarAmounts: showDollarAmounts,
         forecasts: forecasts
       )
     }

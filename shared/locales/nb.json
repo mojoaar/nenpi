@@ -126,5 +126,6 @@
   "settings.notificationsDenied": "Tillat varsler i Systeminnstillinger for å slå dette på.",
   "notifications.warning": "Nesten ved grensen ({0})",
   "notifications.reset": "Grense nullstilt",
-  "action.openSystemSettings": "Åpne Systeminnstillinger"
+  "action.openSystemSettings": "Åpne Systeminnstillinger",
+  "settings.showCommandCodeDollars": "Vis dollarbeløp (Command Code)"
 }

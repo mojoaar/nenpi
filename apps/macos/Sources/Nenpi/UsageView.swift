@@ -99,6 +99,7 @@ struct UsageView: View {
           moneyFormatter: moneyFormatter,
           now: now,
           showCountdownForecast: model.showCountdownForecast,
+          showDollarAmounts: true,
           forecasts: model.store.forecast(for: .commandCode)
         )
       }
@@ -167,6 +168,7 @@ struct UsageView: View {
               moneyFormatter: moneyFormatter,
               now: now,
               showCountdownForecast: model.showCountdownForecast,
+              showDollarAmounts: true,
               forecasts: model.store.forecast(for: .openCodeGo)
             )
           }

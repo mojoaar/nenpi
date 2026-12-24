@@ -126,5 +126,6 @@
   "settings.notificationsDenied": "Autorisez les notifications dans Réglages Système pour activer cette option.",
   "notifications.warning": "Presque à la limite ({0})",
   "notifications.reset": "Limite réinitialisée",
-  "action.openSystemSettings": "Ouvrir Réglages Système"
+  "action.openSystemSettings": "Ouvrir Réglages Système",
+  "settings.showCommandCodeDollars": "Afficher les montants en dollars (Command Code)"
 }

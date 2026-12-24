@@ -126,5 +126,6 @@
   "settings.notificationsDenied": "Tillåt aviseringar i Systeminställningar för att slå på detta.",
   "notifications.warning": "Nästan vid gränsen ({0})",
   "notifications.reset": "Gräns återställd",
-  "action.openSystemSettings": "Öppna Systeminställningar"
+  "action.openSystemSettings": "Öppna Systeminställningar",
+  "settings.showCommandCodeDollars": "Visa dollarbelopp (Command Code)"
 }

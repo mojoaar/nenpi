@@ -126,5 +126,6 @@
   "settings.notificationsDenied": "Erlaube Benachrichtigungen in den Systemeinstellungen, um dies einzuschalten.",
   "notifications.warning": "Fast am Limit ({0})",
   "notifications.reset": "Limit zurückgesetzt",
-  "action.openSystemSettings": "Systemeinstellungen öffnen"
+  "action.openSystemSettings": "Systemeinstellungen öffnen",
+  "settings.showCommandCodeDollars": "Dollar-Beträge anzeigen (Command Code)"
 }

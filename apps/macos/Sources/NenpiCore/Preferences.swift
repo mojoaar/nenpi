@@ -37,6 +37,10 @@ struct AppPreferences {
     defaults.object(forKey: "limitNotificationsEnabled") as? Bool ?? false
   }
 
+  var showCommandCodeDollars: Bool {
+    defaults.object(forKey: "showCommandCodeDollars") as? Bool ?? true
+  }
+
   func setEnabled(_ provider: ProviderID, _ enabled: Bool) {
     defaults.set(enabled, forKey: enabledKey(provider))
   }
@@ -63,6 +67,10 @@ struct AppPreferences {
 
   func setLimitNotificationsEnabled(_ value: Bool) {
     defaults.set(value, forKey: "limitNotificationsEnabled")
+  }
+
+  func setShowCommandCodeDollars(_ value: Bool) {
+    defaults.set(value, forKey: "showCommandCodeDollars")
   }
 
   private func enabledKey(_ provider: ProviderID) -> String {

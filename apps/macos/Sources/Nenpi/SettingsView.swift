@@ -193,6 +193,18 @@ struct SettingsView: View {
       }
       Divider()
       HStack {
+        Text(loc.t("settings.showCommandCodeDollars"))
+        Spacer()
+        Toggle(loc.t("settings.showCommandCodeDollars"), isOn: Binding(
+          get: { model.showCommandCodeDollars },
+          set: { model.setShowCommandCodeDollars($0) }
+        ))
+        .labelsHidden()
+        .toggleStyle(.switch)
+        .accessibilityLabel(loc.t("settings.showCommandCodeDollars"))
+      }
+      Divider()
+      HStack {
         Text(loc.t("settings.showExtraCredits"))
         Spacer()
         Toggle(loc.t("settings.showExtraCredits"), isOn: Binding(

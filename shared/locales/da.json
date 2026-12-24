@@ -126,5 +126,6 @@
   "settings.notificationsDenied": "Tillad notifikationer i Systemindstillinger for at slå dette til.",
   "notifications.warning": "Næsten ved grænsen ({0})",
   "notifications.reset": "Grænse nulstillet",
-  "action.openSystemSettings": "Åbn Systemindstillinger"
+  "action.openSystemSettings": "Åbn Systemindstillinger",
+  "settings.showCommandCodeDollars": "Vis dollarbeløb (Command Code)"
 }

@@ -330,16 +330,19 @@ struct AppModelTests {
     #expect(model.showCountdownForecast)
     #expect(model.openCodePlan == .auto)
     #expect(!model.limitNotificationsEnabled)
+    #expect(model.showCommandCodeDollars)
     model.setShowExtraCredits(false)
     model.setShowCountdownForecast(false)
     model.setOpenCodePlan(.goTeams)
     model.setLimitNotificationsEnabled(true)
+    model.setShowCommandCodeDollars(false)
 
     let reloaded = make()
     #expect(!reloaded.showExtraCredits)
     #expect(!reloaded.showCountdownForecast)
     #expect(reloaded.openCodePlan == .goTeams)
     #expect(reloaded.limitNotificationsEnabled)
+    #expect(!reloaded.showCommandCodeDollars)
   }
 
   @Test @MainActor func testMissingLocaleDirectoryFallsBackToEmptyEnglishTable() throws {

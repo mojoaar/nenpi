@@ -8,6 +8,7 @@ struct UsagePresentation {
   let moneyFormatter: MoneyFormatter
   let now: Date
   let showCountdownForecast: Bool
+  let showDollarAmounts: Bool
   let forecasts: [WindowID: UsageForecast]
 
   init(
@@ -16,6 +17,7 @@ struct UsagePresentation {
     moneyFormatter: MoneyFormatter,
     now: Date,
     showCountdownForecast: Bool = true,
+    showDollarAmounts: Bool = true,
     forecasts: [WindowID: UsageForecast] = [:]
   ) {
     self.localization = localization
@@ -23,6 +25,7 @@ struct UsagePresentation {
     self.moneyFormatter = moneyFormatter
     self.now = now
     self.showCountdownForecast = showCountdownForecast
+    self.showDollarAmounts = showDollarAmounts
     self.forecasts = forecasts
   }
 
@@ -33,6 +36,10 @@ struct UsagePresentation {
   func plainValue(_ window: UsageWindow) -> String {
     switch window.value {
     case .money(let used, let cap, _):
+      if !showDollarAmounts {
+        guard cap != nil, let fraction = window.fraction, fraction.isFinite else { return "-" }
+        return formatters.percent(fraction * 100)
+      }
       let usedText = moneyFormatter.string(from: used)
       if let cap {
         return localization.t("window.of", [usedText, moneyFormatter.string(from: cap)])
@@ -41,6 +48,7 @@ struct UsagePresentation {
     case .percent(let points):
       return formatters.percent(points)
     case .remainingCredits(let remaining):
+      if !showDollarAmounts { return "-" }
       return localization.t("window.left", [moneyFormatter.string(from: remaining)])
     }
   }
@@ -48,6 +56,12 @@ struct UsagePresentation {
   func styledValue(_ window: UsageWindow) -> Text {
     switch window.value {
     case .money(let used, let cap, _):
+      if !showDollarAmounts {
+        guard cap != nil, let fraction = window.fraction, fraction.isFinite else {
+          return Text("-").fontWeight(.semibold)
+        }
+        return Text(formatters.percent(fraction * 100)).fontWeight(.semibold)
+      }
       let usedText = Text(moneyFormatter.string(from: used)).fontWeight(.semibold)
       if let cap {
         let suffix = localization.t("window.of", ["", moneyFormatter.string(from: cap)])
@@ -57,6 +71,9 @@ struct UsagePresentation {
     case .percent(let points):
       return Text(formatters.percent(points)).fontWeight(.semibold)
     case .remainingCredits(let remaining):
+      if !showDollarAmounts {
+        return Text("-").fontWeight(.semibold)
+      }
       return Text(localization.t("window.left", [moneyFormatter.string(from: remaining)]))
         .fontWeight(.semibold)
     }
@@ -78,7 +95,7 @@ struct UsagePresentation {
         break
       }
     }
-    if case .money(_, let cap, let remaining) = window.value {
+    if showDollarAmounts, case .money(_, let cap, let remaining) = window.value {
       if includePercent, cap != nil, let fraction = window.fraction, fraction.isFinite {
         pieces.append(formatters.percent(fraction * 100))
       }
@@ -138,7 +155,7 @@ struct UsagePresentation {
     guard window.barFraction != nil else { return nil }
     switch window.value {
     case .money:
-      return localization.t("ring.ofCap")
+      return localization.t(showDollarAmounts ? "ring.ofCap" : "ring.used")
     case .percent, .remainingCredits:
       return localization.t("ring.used")
     }
@@ -161,7 +178,8 @@ struct UsagePresentation {
   }
 
   func percentText(_ window: UsageWindow) -> String? {
-    guard case .money(_, let cap, _) = window.value, cap != nil,
+    guard showDollarAmounts,
+      case .money(_, let cap, _) = window.value, cap != nil,
       let fraction = window.fraction, fraction.isFinite
     else { return nil }
     return formatters.percent(fraction * 100)
@@ -173,15 +191,16 @@ struct UsagePresentation {
     }
     switch window.value {
     case .money(let used, _, _):
-      return moneyFormatter.string(from: used)
+      return showDollarAmounts ? moneyFormatter.string(from: used) : "-"
     case .remainingCredits(let remaining):
-      return moneyFormatter.string(from: remaining)
+      return showDollarAmounts ? moneyFormatter.string(from: remaining) : "-"
     case .percent(let points):
       return formatters.percent(points)
     }
   }
 
   func ringDetail(_ window: UsageWindow) -> String? {
+    guard showDollarAmounts else { return nil }
     switch window.value {
     case .money(let used, let cap, _):
       guard let cap else { return nil }

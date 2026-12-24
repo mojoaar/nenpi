@@ -126,5 +126,6 @@
   "settings.notificationsDenied": "Allow notifications in System Settings to turn this on.",
   "notifications.warning": "Almost at limit ({0})",
   "notifications.reset": "Limit reset",
-  "action.openSystemSettings": "Open System Settings"
+  "action.openSystemSettings": "Open System Settings",
+  "settings.showCommandCodeDollars": "Show dollar amounts (Command Code)"
 }
