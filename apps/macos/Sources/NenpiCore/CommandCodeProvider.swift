@@ -15,7 +15,7 @@ struct CommandCodeProvider: UsageProvider {
     let orgID = metadata.orgID ?? credentials.orgID
 
     let creditsRequest = request(
-      path: "/alpha/billing/credits",
+      path: "/v1/billing/credits",
       query: orgQuery(orgID),
       apiKey: credentials.apiKey
     )
@@ -29,13 +29,14 @@ struct CommandCodeProvider: UsageProvider {
       billingResetAt: subscription.periodEnd,
       accountName: metadata.accountName,
       now: now,
-      orgLimits: metadata.orgLimits
+      orgLimits: metadata.orgLimits,
+      orgID: orgID
     )
   }
 
   private func fetchWhoami(apiKey: String) async -> (accountName: String?, orgID: String?, orgLimits: [SpendLimit]) {
     let request = request(
-      path: "/alpha/whoami",
+      path: "/v1/whoami",
       query: [URLQueryItem(name: "limits", value: "1")],
       apiKey: apiKey
     )
@@ -74,7 +75,7 @@ struct CommandCodeProvider: UsageProvider {
     orgID: String?
   ) async -> (planID: String?, monthlyLimit: Money?, periodEnd: Date?) {
     let request = request(
-      path: "/alpha/billing/subscriptions",
+      path: "/v1/billing/subscriptions",
       query: orgQuery(orgID),
       apiKey: apiKey
     )

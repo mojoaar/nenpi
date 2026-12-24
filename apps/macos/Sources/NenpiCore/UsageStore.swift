@@ -6,6 +6,7 @@ import Observation
   private let credentials: any CredentialResolver
   private let now: () -> Date
   private let cache: UsageCache?
+  private let history: UsageHistoryStore?
 
   public private(set) var cards: [ProviderCardState]
   public private(set) var lastUpdated: Date?
@@ -22,12 +23,14 @@ import Observation
     credentials: any CredentialResolver,
     enabled: Set<ProviderID>,
     cache: UsageCache? = nil,
+    history: UsageHistoryStore? = nil,
     now: @escaping () -> Date = Date.init
   ) {
     self.providersByID = Dictionary(uniqueKeysWithValues: providers.map { ($0.id, $0) })
     self.credentials = credentials
     self.now = now
     self.cache = cache
+    self.history = history
     self.enabled = enabled
     let contents = cache?.loadContents() ?? UsageCache.Contents(snapshots: [:], previous: [:])
     let cached = contents.snapshots
@@ -54,6 +57,18 @@ import Observation
   public func forecast(for provider: ProviderID) -> [WindowID: UsageForecast] {
     guard let current = cards.first(where: { $0.provider == provider })?.snapshot else { return [:] }
     return UsageForecastCalculator.forecasts(current: current, previous: previousSnapshots[provider])
+  }
+
+  public func dailySpend(
+    for provider: ProviderID,
+    since: Date,
+    calendar: Calendar = .current
+  ) -> [DailyUsageSpend] {
+    history?.dailySpend(for: provider, since: since, calendar: calendar) ?? []
+  }
+
+  public func clearHistory(for provider: ProviderID) {
+    history?.clear(provider: provider)
   }
 
   public func refreshAll() async {
@@ -114,6 +129,7 @@ import Observation
       }
       cards[currentIndex].snapshot = result
       cards[currentIndex].state = .ok
+      history?.record(snapshot: result)
     } catch {
       guard requestGeneration[id] == generation,
         let currentIndex = cards.firstIndex(where: { $0.provider == id })

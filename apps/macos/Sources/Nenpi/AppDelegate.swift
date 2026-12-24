@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private var statusItemController: StatusItemController?
   private var model: AppModel?
   private var settingsWindowController: SettingsWindowController?
+  private var usageWindowController: UsageWindowController?
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     let icon = Bundle.main.url(forResource: "MenuBarIcon", withExtension: "pdf")
@@ -17,8 +18,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       .appendingPathComponent("locales", isDirectory: true)
     let model = AppModel(localeDirectory: localeDirectory)
     let settings = SettingsWindowController(model: model)
+    let usage = UsageWindowController(model: model)
     self.model = model
     settingsWindowController = settings
+    usageWindowController = usage
 
     statusItemController = StatusItemController(
       icon: icon,
@@ -26,6 +29,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       onOpenSettings: { [weak self] in
         self?.statusItemController?.closePopover()
         self?.settingsWindowController?.show()
+      },
+      onOpenUsage: { [weak self] in
+        self?.statusItemController?.closePopover()
+        self?.usageWindowController?.show()
       }
     )
 

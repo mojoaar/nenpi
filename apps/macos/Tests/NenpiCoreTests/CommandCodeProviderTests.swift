@@ -59,9 +59,9 @@ struct CommandCodeProviderTests {
       log.append(request)
       let path = request.url?.path ?? ""
       let (status, data): (Int, Data)
-      if path.hasSuffix("/alpha/whoami") {
+      if path.hasSuffix("/v1/whoami") {
         data = whoamiBody.1; status = whoamiBody.0
-      } else if path.hasSuffix("/alpha/billing/credits") {
+      } else if path.hasSuffix("/v1/billing/credits") {
         data = creditsBody.1; status = creditsBody.0
       } else {
         data = subscriptionsBody.1; status = subscriptionsBody.0
@@ -102,7 +102,7 @@ struct CommandCodeProviderTests {
       let path = request.url?.path ?? ""
       let status = 200
       let data: Data
-      if path.hasSuffix("/alpha/whoami") {
+      if path.hasSuffix("/v1/whoami") {
         data = whoamiData
       } else {
         let key = path.hasSuffix("/billing/credits") ? "credits" : "subscriptions"
@@ -130,9 +130,9 @@ struct CommandCodeProviderTests {
     let provider = CommandCodeProvider(client: client)
     _ = try await provider.fetch(credentials: ProviderCredentials(apiKey: "tok", orgID: nil), now: now)
     let requests = log.requests
-    let whoamiRequest = requests.first { $0.url?.path.hasSuffix("/alpha/whoami") == true }!
-    let creditsRequest = requests.first { $0.url?.path.hasSuffix("/alpha/billing/credits") == true }!
-    let subsRequest = requests.first { $0.url?.path.hasSuffix("/alpha/billing/subscriptions") == true }!
+    let whoamiRequest = requests.first { $0.url?.path.hasSuffix("/v1/whoami") == true }!
+    let creditsRequest = requests.first { $0.url?.path.hasSuffix("/v1/billing/credits") == true }!
+    let subsRequest = requests.first { $0.url?.path.hasSuffix("/v1/billing/subscriptions") == true }!
     #expect(whoamiRequest.url?.query?.contains("orgId") != true)
     #expect(URLComponents(url: creditsRequest.url!, resolvingAgainstBaseURL: false)?.queryItems?.contains(URLQueryItem(name: "orgId", value: "org_123")) == true)
     #expect(URLComponents(url: subsRequest.url!, resolvingAgainstBaseURL: false)?.queryItems?.contains(URLQueryItem(name: "orgId", value: "org_123")) == true)

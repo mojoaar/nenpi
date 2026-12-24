@@ -8,13 +8,15 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
   private let popover: NSPopover
   private let model: AppModel
   private let onOpenSettings: () -> Void
+  private let onOpenUsage: () -> Void
   private var timerTask: Task<Void, Never>?
 
-  init(icon: NSImage?, model: AppModel, onOpenSettings: @escaping () -> Void) {
+  init(icon: NSImage?, model: AppModel, onOpenSettings: @escaping () -> Void, onOpenUsage: @escaping () -> Void) {
     statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     popover = NSPopover()
     self.model = model
     self.onOpenSettings = onOpenSettings
+    self.onOpenUsage = onOpenUsage
     super.init()
 
     let button = statusItem.button
@@ -71,6 +73,13 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     guard let button = statusItem.button else { return }
     let localization = model.localization
     let menu = NSMenu()
+    let usageItem = NSMenuItem(
+      title: localization.t("menu.usage"),
+      action: #selector(openUsageFromMenu),
+      keyEquivalent: ""
+    )
+    usageItem.target = self
+    menu.addItem(usageItem)
     let settingsItem = NSMenuItem(
       title: localization.t("action.settings"),
       action: #selector(openSettingsFromMenu),
@@ -112,6 +121,11 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
   @objc private func openSettingsFromMenu() {
     closePopover()
     onOpenSettings()
+  }
+
+  @objc private func openUsageFromMenu() {
+    closePopover()
+    onOpenUsage()
   }
 
   @objc private func openLinkFromMenu(_ sender: NSMenuItem) {

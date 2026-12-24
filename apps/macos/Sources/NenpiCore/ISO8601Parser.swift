@@ -7,4 +7,8 @@ enum ISO8601Parser {
     }
     return try? Date.ISO8601FormatStyle().parse(string)
   }
+
+  static func string(from date: Date) -> String {
+    Date.ISO8601FormatStyle(includingFractionalSeconds: true).format(date)
+  }
 }

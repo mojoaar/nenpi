@@ -89,7 +89,7 @@ bash scripts/export-branding.sh   # only when branding SVGs change; needs rsvg-c
 - `NenpiCore/HTTPClient.swift` — 15 s timeout, no retries, status mapping
   (200..<300 ok, 401/403 unauthorized, other server code, decode failures).
 - `NenpiCore/CommandCodeProvider.swift` + `CommandCodeMapper.swift` +
-  `CommandCodePlans.swift` — `/alpha/...` routes are internal CLI endpoints and
+  `CommandCodePlans.swift` — `/v1/...` routes are internal CLI endpoints and
   may change; keep them isolated here.
 - `NenpiCore/OpenCodeProvider.swift` — direct remote call to
   `opencode.ai/inference/go/v1/usage`; never read OpenCode's local database, local

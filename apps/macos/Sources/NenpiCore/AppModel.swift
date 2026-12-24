@@ -28,6 +28,7 @@ import Observation
   ) {
     let resolver = SystemCredentialResolver(keychain: keychain)
     let cache = UsageCache.defaultFileURL().map(UsageCache.init(fileURL:))
+    let history = UsageHistoryStore.defaultFileURL().map(UsageHistoryStore.init(fileURL:))
     self.init(
       defaults: defaults,
       keychain: keychain,
@@ -39,7 +40,8 @@ import Observation
       localeDirectory: localeDirectory,
       now: now,
       preferredLanguages: Locale.preferredLanguages,
-      cache: cache
+      cache: cache,
+      history: history
     )
   }
 
@@ -51,7 +53,8 @@ import Observation
     localeDirectory: URL,
     now: @escaping () -> Date,
     preferredLanguages: [String],
-    cache: UsageCache? = nil
+    cache: UsageCache? = nil,
+    history: UsageHistoryStore? = nil
   ) {
     let preferences = AppPreferences(defaults: defaults)
     let language = preferences.language
@@ -77,6 +80,7 @@ import Observation
       credentials: resolver,
       enabled: enabled,
       cache: cache,
+      history: history,
       now: now
     )
     reloadCredentialSources()
@@ -141,6 +145,7 @@ import Observation
     if provider == .openCodeGo {
       keychain.delete(service: SystemCredentialResolver.service, account: KeychainAccount.openCodeOrgID)
     }
+    store.clearHistory(for: provider)
     credentialRevision += 1
     reloadCredentialSources()
     refreshIfEnabled(provider)
@@ -166,6 +171,28 @@ import Observation
 
   public func credentialSource(for provider: ProviderID) -> CredentialSource? {
     credentialSources[provider]
+  }
+
+  public func fetchCommandCodeSummary(since: Date?) async -> CommandCodeUsageSummary? {
+    let resolved = resolver.resolve(.commandCode)
+    guard let apiKey = resolved.providerCredentials?.apiKey else { return nil }
+    let orgID = store.cards.first(where: { $0.provider == .commandCode })?.snapshot?.details?.accountOrgID ?? resolved.orgID
+    return try? await CommandCodeUsageSummaryClient(client: URLSessionHTTPClient())
+      .fetch(apiKey: apiKey, orgID: orgID, since: since)
+  }
+
+  public func fetchOpenCodeUsageHistory(range: OpenCodeUsageRange) async -> Result<OpenCodeUsageExport, OpenCodeUsageHistoryError> {
+    guard let apiKey = resolver.resolve(.openCodeGo).providerCredentials?.apiKey else {
+      return .failure(.missingCredentials)
+    }
+    do {
+      let export = try await OpenCodeUsageHistoryClient(client: URLSessionHTTPClient()).fetch(apiKey: apiKey, range: range)
+      return .success(export)
+    } catch let error as OpenCodeUsageHistoryError {
+      return .failure(error)
+    } catch {
+      return .failure(.unavailable)
+    }
   }
 
   public func organizationID(for provider: ProviderID) -> String? {

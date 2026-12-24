@@ -134,6 +134,7 @@ public struct ProviderDetails: Codable, Equatable, Sendable {
   public let creditThreshold: Money?
   public let moat: MoatStatus?
   public let spendLimits: [SpendLimit]
+  public let accountOrgID: String?
 
   public init(
     purchasedCredits: Money? = nil,
@@ -141,7 +142,8 @@ public struct ProviderDetails: Codable, Equatable, Sendable {
     belowThreshold: Bool = false,
     creditThreshold: Money? = nil,
     moat: MoatStatus? = nil,
-    spendLimits: [SpendLimit] = []
+    spendLimits: [SpendLimit] = [],
+    accountOrgID: String? = nil
   ) {
     self.purchasedCredits = purchasedCredits
     self.freeCredits = freeCredits
@@ -149,6 +151,7 @@ public struct ProviderDetails: Codable, Equatable, Sendable {
     self.creditThreshold = creditThreshold
     self.moat = moat
     self.spendLimits = spendLimits
+    self.accountOrgID = accountOrgID
   }
 
   public var extraCredits: Money? {

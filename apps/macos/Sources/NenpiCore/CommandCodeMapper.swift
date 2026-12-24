@@ -8,7 +8,8 @@ enum CommandCodeMapper {
     billingResetAt: Date?,
     accountName: String?,
     now: Date,
-    orgLimits: [SpendLimit] = []
+    orgLimits: [SpendLimit] = [],
+    orgID: String? = nil
   ) throws -> ProviderSnapshot {
     let decoded: CreditsResponse
     do {
@@ -46,14 +47,15 @@ enum CommandCodeMapper {
     let moat = moatStatus(from: creditsData?.moat)
     let belowThreshold = creditsData?.belowThreshold ?? false
     let details: ProviderDetails? =
-      purchased != nil || free != nil || belowThreshold || moat != nil || !orgLimits.isEmpty
+      purchased != nil || free != nil || belowThreshold || moat != nil || !orgLimits.isEmpty || nonEmpty(orgID) != nil
       ? ProviderDetails(
         purchasedCredits: purchased,
         freeCredits: free,
         belowThreshold: belowThreshold,
         creditThreshold: threshold,
         moat: moat,
-        spendLimits: orgLimits
+        spendLimits: orgLimits,
+        accountOrgID: nonEmpty(orgID)
       )
       : nil
     return ProviderSnapshot(

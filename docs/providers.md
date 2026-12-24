@@ -131,14 +131,14 @@ never reads OpenCode's local database, local API or console cookies.
 
 Base URL: `https://api.commandcode.ai`. Every request is `GET` with
 `Authorization: Bearer <apiKey>`. When the account belongs to an organization,
-append the query parameter `orgId=<id>` to `/alpha/billing/credits` and
-`/alpha/billing/subscriptions`. These `/alpha/...` paths are the CLI's
+append the query parameter `orgId=<id>` to `/v1/billing/credits` and
+`/v1/billing/subscriptions`. These `/v1/...` paths are the CLI's
 internal billing routes and may change; keep them isolated in one provider
 module.
 
 ### Required: credits
 
-`GET /alpha/billing/credits`
+`GET /v1/billing/credits`
 
 Live response shape captured 2026-12-23:
 
@@ -200,7 +200,7 @@ Field mapping:
 
 ### Optional: account metadata
 
-`GET /alpha/whoami?limits=1`
+`GET /v1/whoami?limits=1`
 
 Live response: `{"success":true,"user":{"id":"...","name":"...",
 "email":"...","userName":"mojoaar"},"org":null}`; `org` has an `id` when the
@@ -215,9 +215,25 @@ account belongs to an organization.
 - Any failure or malformed body is ignored (account name, org id and limits
   stay empty); it must not block the credits request.
 
+### Optional: usage summary
+
+`GET /v1/usage/summary` (add `orgId` when known; optional `since` as full ISO 8601 timestamp).
+
+Live response is top-level (not wrapped in `summary`): `totalCost`, `totalCount`,
+`completedCount`, `failedCount`, `totalTokens`, `totalTokensIn`,
+`totalTokensOut`, `averageCost`, `successRate`, `periodBasis`, `periodStart`,
+`daily` (currently an empty array), and credit totals.
+
+- Without `since`, returns the current billing period.
+- With `since`, returns totals from that timestamp; date-only values return
+  HTTP 400.
+- Fetch only from the Usage window, not on every popover refresh. Failures are
+  shown as an unavailable state and never block credits.
+- Do not rely on `daily`; it is empty in the live response.
+
 ### Optional: subscription metadata
 
-`GET /alpha/billing/subscriptions` (add `orgId` when known)
+`GET /v1/billing/subscriptions` (add `orgId` when known)
 
 Live response shape:
 
@@ -337,6 +353,21 @@ Nenpi calls the remote endpoint directly and never depends on OpenCode or its
 local service running. Older stored API keys return HTTP 401
 `api_key_expired`; keys without an active Go subscription return HTTP 403
 `EntitlementError` and map to `error.forbidden`.
+
+### Optional: usage export
+
+`GET https://opencode.ai/console/api/v2/usage/export?range=7d|30d|90d`
+(optional `user_id` from `/api/v2/me`).
+
+- Requires `usage:read` from `/console/api/v2/me`; members without export
+  access get a permission state, not an error dialog.
+- Returns CSV with one row per UTC day, provider, and model. Aggregated in
+  Nenpi into daily cost and per-model cost/requests/tokens using exact USD
+  decimal values. Results are cached in memory only for the open Usage window.
+- Local daily Command Code history is stored at
+  `~/Library/Application Support/Nenpi/history.json` for the Usage window;
+  numbers only, 90-day retention, cleared when the provider key is removed.
+  No credentials or OpenCode cookies are stored.
 
 ## Locales
 

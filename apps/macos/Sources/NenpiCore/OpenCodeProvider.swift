@@ -51,19 +51,17 @@ struct OpenCodeProvider: UsageProvider {
     var request = URLRequest(url: consoleMeEndpoint)
     request.httpMethod = "GET"
     request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-    guard let me = try? await client.fetch(ConsoleMeResponse.self, request: request) else {
+    guard let me = try? await client.fetch(OpenCodeConsoleMe.self, request: request) else {
       return (nil, [])
     }
-    let workspaceName = nonEmpty(me.workspace?.name)
-    guard me.scopes?.contains("budgets:read") == true,
-      let memberID = nonEmpty(me.credential?.user?.id) ?? nonEmpty(me.credential?.serviceAccount?.id)
-    else {
+    let workspaceName = me.workspaceName
+    guard me.hasScope("budgets:read"), let memberID = me.memberID else {
       return (workspaceName, [])
     }
     var budgetsRequest = URLRequest(url: budgetsEndpoint)
     budgetsRequest.httpMethod = "GET"
     budgetsRequest.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-    guard let rows = try? await client.fetch([BudgetMemberResponse].self, request: budgetsRequest) else {
+    guard let rows = try? await client.fetch([OpenCodeBudgetMember].self, request: budgetsRequest) else {
       return (workspaceName, [])
     }
     let limits = rows.compactMap { row -> SpendLimit? in
@@ -94,49 +92,6 @@ struct OpenCodeProvider: UsageProvider {
     guard let value else { return nil }
     let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
     return trimmed.isEmpty ? nil : trimmed
-  }
-
-  private struct ConsoleMeResponse: Decodable {
-    let workspace: Workspace?
-    let credential: Credential?
-    let scopes: [String]?
-
-    struct Workspace: Decodable {
-      let name: String?
-    }
-
-    struct Credential: Decodable {
-      let user: User?
-      let serviceAccount: ServiceAccount?
-
-      private enum CodingKeys: String, CodingKey {
-        case user, serviceAccount = "service_account"
-      }
-
-      struct User: Decodable {
-        let id: String?
-      }
-
-      struct ServiceAccount: Decodable {
-        let id: String?
-      }
-    }
-  }
-
-  private struct BudgetMemberResponse: Decodable {
-    let userId: String?
-    let limitMicroCents: String?
-    let spentMicroCents: String?
-    let exceeded: Bool?
-    let resetsAt: String?
-
-    private enum CodingKeys: String, CodingKey {
-      case userId = "user_id"
-      case limitMicroCents = "limit_micro_cents"
-      case spentMicroCents = "spent_micro_cents"
-      case exceeded
-      case resetsAt = "resets_at"
-    }
   }
 
   private struct UsageResponse: Decodable {
