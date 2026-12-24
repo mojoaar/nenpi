@@ -58,6 +58,8 @@ bash scripts/export-branding.sh   # only when branding SVGs change; needs rsvg-c
   PR, updates `version.txt` and `CHANGELOG.md`, tags `vX.Y.Z`, and dispatches
   the Release workflow, which builds the macOS zip and attaches it.
 - Never hand-edit `CHANGELOG.md`. Tags are `vX.Y.Z`.
+- After a version bump, run `python3 scripts/site-config.py` so the static site
+  header version and JSON-LD `softwareVersion` follow `version.txt`.
 - Release artifacts come from GitHub Releases only: no App Store, no Sparkle.
 
 ## Secrets

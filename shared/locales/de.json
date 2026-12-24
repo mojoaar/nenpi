@@ -121,5 +121,10 @@
   "usage.exportUnavailable": "Nutzungsverlauf konnte nicht geladen werden.",
   "usage.openCommandCode": "Command Code-Nutzung öffnen",
   "usage.openOpenCode": "OpenCode-Konsole öffnen",
-  "usage.loading": "Nutzung wird geladen…"
+  "usage.loading": "Nutzung wird geladen…",
+  "settings.limitNotifications": "Limit-Benachrichtigungen",
+  "settings.notificationsDenied": "Erlaube Benachrichtigungen in den Systemeinstellungen, um dies einzuschalten.",
+  "notifications.warning": "Fast am Limit ({0})",
+  "notifications.reset": "Limit zurückgesetzt",
+  "action.openSystemSettings": "Systemeinstellungen öffnen"
 }

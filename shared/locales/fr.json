@@ -121,5 +121,10 @@
   "usage.exportUnavailable": "Impossible de charger l'historique d'utilisation.",
   "usage.openCommandCode": "Ouvrir l'utilisation de Command Code",
   "usage.openOpenCode": "Ouvrir la console OpenCode",
-  "usage.loading": "Chargement de l'utilisation…"
+  "usage.loading": "Chargement de l'utilisation…",
+  "settings.limitNotifications": "Notifications de limite",
+  "settings.notificationsDenied": "Autorisez les notifications dans Réglages Système pour activer cette option.",
+  "notifications.warning": "Presque à la limite ({0})",
+  "notifications.reset": "Limite réinitialisée",
+  "action.openSystemSettings": "Ouvrir Réglages Système"
 }

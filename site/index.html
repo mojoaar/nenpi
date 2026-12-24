@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nenpi - AI plan burn rate in your macOS menu bar</title>
-  <meta name="description" content="Nenpi is a tiny macOS menu-bar app showing Command Code and OpenCode Go usage at a glance. Native SwiftUI, Keychain-stored keys, MIT open source.">
+  <meta name="description" content="Nenpi is a tiny macOS menu-bar app showing Command Code and OpenCode Go usage at a glance. Usage history, forecasts, 8 languages, Keychain-stored keys, MIT open source.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#081e28">
   <link rel="canonical" href="https://nenpi.johansen.foo/">
@@ -18,7 +18,7 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://nenpi.johansen.foo/">
   <meta property="og:title" content="Nenpi - AI plan burn rate in your macOS menu bar">
-  <meta property="og:description" content="A tiny macOS menu-bar app for your Command Code and OpenCode Go limits. Four display styles. Native SwiftUI. MIT open source.">
+  <meta property="og:description" content="A tiny macOS menu-bar app for your Command Code and OpenCode Go limits. Usage history, forecasts, 8 languages, native SwiftUI, MIT open source.">
   <meta property="og:image" content="https://nenpi.johansen.foo/assets/social-preview.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1280">
@@ -36,10 +36,10 @@
     "@type": "SoftwareApplication",
     "name": "Nenpi",
     "url": "https://nenpi.johansen.foo/",
-    "description": "A tiny macOS menu-bar app showing Command Code and OpenCode Go usage at a glance. Native SwiftUI, Keychain-stored keys, four display styles, MIT open source.",
+    "description": "A tiny macOS menu-bar app showing Command Code and OpenCode Go usage at a glance. Usage history, forecasts, 8 languages, Keychain-stored keys, four display styles, MIT open source.",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "macOS 14.0 or later",
-    "softwareVersion": "0.4.0",
+    "softwareVersion": "0.7.1",
     "inLanguage": "en",
     "downloadUrl": "https://github.com/mojoaar/nenpi/releases/latest",
     "codeRepository": "https://github.com/mojoaar/nenpi",
@@ -69,7 +69,7 @@
       <a class="brand" href="#" aria-label="Nenpi home">
         <img src="assets/nenpi-mark.svg" width="32" height="32" alt="" class="brand-mark">
         <span class="brand-name">Nenpi</span>
-        <span class="version-pill" title="Current release">v0.4.0</span>
+        <span class="version-pill" title="Current release">v0.7.1</span>
       </a>
       <nav class="header-nav" aria-label="Primary">
         <a href="#styles">Styles</a>
@@ -92,7 +92,7 @@
           <p class="lede">
             A tiny macOS menu-bar app that keeps your Command Code and OpenCode Go limits
             one left-click away. Direct remote APIs. Keychain-stored keys.
-            No polling while closed.
+            Usage history and opt-in limit alerts.
           </p>
           <div class="cta-row">
             <a class="btn btn-primary" href="https://github.com/mojoaar/nenpi/releases/latest" rel="noopener">
@@ -101,7 +101,7 @@
             </a>
             <a class="btn btn-secondary" href="https://github.com/mojoaar/nenpi" rel="noopener">View on GitHub</a>
           </div>
-          <p class="hero-note">Latest release on GitHub · macOS 14 Sonoma+ · Universal · ~1.1 MB</p>
+          <p class="hero-note">Latest release on GitHub · macOS 14 Sonoma+ · Universal · under 2 MB</p>
         </div>
 
         <div class="hero-visual" aria-label="Nenpi menu-bar preview">
@@ -494,28 +494,28 @@
               <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3v4m0 10v4M3 12h4m10 0h4M5.6 5.6l2.8 2.8m7.2 7.2 2.8 2.8m0-12.8-2.8 2.8m-7.2 7.2-2.8 2.8"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
             </span>
             <h3>Direct remote APIs</h3>
-            <p>Reads Command Code and OpenCode Go usage straight from their endpoints. Works whether or not your coding tool is running.</p>
+            <p>Reads Command Code and OpenCode Go straight from their endpoints, including usage summaries, extra credits, MOAT status, and org spend limits. Works whether or not your coding tool is running.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8v-6"/></svg>
+            </span>
+            <h3>Usage history &amp; alerts</h3>
+            <p>Right-click Usage for daily spend charts, OpenCode model breakdowns, current-period totals, and local 90-day history. Reset countdowns, burn forecasts, and opt-in limit notifications are built in.</p>
           </article>
           <article class="feature-card">
             <span class="feature-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3 5 6v5c0 4.5 3 8.1 7 10 4-1.9 7-5.5 7-10V6l-7-3Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="m9 12 2 2 4-4"/></svg>
             </span>
             <h3>Keychain first</h3>
-            <p>API keys stay in the macOS Keychain or the Command Code CLI's own auth file. The on-disk usage cache stores numbers only - never credentials.</p>
+            <p>API keys stay in the macOS Keychain or the Command Code CLI's own auth file. Cached usage and history store numbers only - never credentials.</p>
           </article>
           <article class="feature-card">
             <span class="feature-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
             </span>
             <h3>Tiny native app</h3>
-            <p>Native Swift + SwiftUI with zero third-party packages. A ~1.1 MB universal binary for Apple silicon and Intel, English and Danish, ISO dates and a 24-hour clock.</p>
-          </article>
-          <article class="feature-card">
-            <span class="feature-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"/></svg>
-            </span>
-            <h3>Open source</h3>
-            <p>MIT licensed and built in the open. Read every line, open an issue, or build it yourself from the repository.</p>
+            <p>Native Swift + SwiftUI with zero third-party packages. A universal app under 2 MB for Apple silicon and Intel, in 8 languages, with ISO dates and a 24-hour clock. MIT open source.</p>
           </article>
         </div>
       </div>
@@ -550,7 +550,7 @@
             <span class="step-num">3</span>
             <div>
               <h3>Click the flame</h3>
-              <p>Left-click for usage, right-click for Settings… and Quit. Add your keys in Settings - or let Nenpi pick up the Command Code CLI login automatically.</p>
+              <p>Left-click for usage, right-click for Usage…, Settings…, and Quit. Add your keys in Settings - or let Nenpi pick up the Command Code CLI login automatically.</p>
             </div>
           </li>
         </ol>

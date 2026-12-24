@@ -5,6 +5,7 @@ import SwiftUI
 @MainActor
 final class SettingsWindowController {
   private let model: AppModel
+  private let notifications: NotificationController
   private let formState = SettingsFormState()
   private let launchAtLogin = LaunchAtLoginController(
     service: SystemLaunchAtLoginService(),
@@ -12,8 +13,9 @@ final class SettingsWindowController {
   )
   private var window: NSWindow?
 
-  init(model: AppModel) {
+  init(model: AppModel, notifications: NotificationController) {
     self.model = model
+    self.notifications = notifications
   }
 
   func show() {
@@ -39,7 +41,8 @@ final class SettingsWindowController {
         self.window?.title = self.model.localization.t("settings.title")
       },
       form: formState,
-      launchAtLogin: launchAtLogin
+      launchAtLogin: launchAtLogin,
+      notifications: notifications
     )
     let hosting = NSHostingController(rootView: rootView)
     hosting.sizingOptions = [.preferredContentSize]

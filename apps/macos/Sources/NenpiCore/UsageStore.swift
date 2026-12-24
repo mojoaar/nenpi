@@ -15,6 +15,7 @@ import Observation
   private var requestGeneration: [ProviderID: Int] = [:]
   private var previousSnapshots: [ProviderID: ProviderSnapshot]
   private var activeRefreshes = 0
+  public var onSnapshotUpdated: ((ProviderID, ProviderSnapshot) -> Void)?
 
   public var isRefreshing: Bool { activeRefreshes > 0 }
 
@@ -130,6 +131,7 @@ import Observation
       cards[currentIndex].snapshot = result
       cards[currentIndex].state = .ok
       history?.record(snapshot: result)
+      onSnapshotUpdated?(id, result)
     } catch {
       guard requestGeneration[id] == generation,
         let currentIndex = cards.firstIndex(where: { $0.provider == id })

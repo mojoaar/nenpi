@@ -121,5 +121,10 @@
   "usage.exportUnavailable": "Kunne ikke indlæse historikken.",
   "usage.openCommandCode": "Åbn Command Code-forbrug",
   "usage.openOpenCode": "Åbn OpenCode-konsol",
-  "usage.loading": "Indlæser forbrug…"
+  "usage.loading": "Indlæser forbrug…",
+  "settings.limitNotifications": "Grænsenotifikationer",
+  "settings.notificationsDenied": "Tillad notifikationer i Systemindstillinger for at slå dette til.",
+  "notifications.warning": "Næsten ved grænsen ({0})",
+  "notifications.reset": "Grænse nulstillet",
+  "action.openSystemSettings": "Åbn Systemindstillinger"
 }

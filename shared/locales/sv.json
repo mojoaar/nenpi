@@ -121,5 +121,10 @@
   "usage.exportUnavailable": "Kunde inte läsa in användningshistoriken.",
   "usage.openCommandCode": "Öppna Command Code-användning",
   "usage.openOpenCode": "Öppna OpenCode-konsol",
-  "usage.loading": "Läser in användning…"
+  "usage.loading": "Läser in användning…",
+  "settings.limitNotifications": "Gränsaviseringar",
+  "settings.notificationsDenied": "Tillåt aviseringar i Systeminställningar för att slå på detta.",
+  "notifications.warning": "Nästan vid gränsen ({0})",
+  "notifications.reset": "Gräns återställd",
+  "action.openSystemSettings": "Öppna Systeminställningar"
 }

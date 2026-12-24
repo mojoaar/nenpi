@@ -33,6 +33,10 @@ struct AppPreferences {
     defaults.string(forKey: "openCodePlan").flatMap(OpenCodePlan.init(rawValue:)) ?? .auto
   }
 
+  var limitNotificationsEnabled: Bool {
+    defaults.object(forKey: "limitNotificationsEnabled") as? Bool ?? false
+  }
+
   func setEnabled(_ provider: ProviderID, _ enabled: Bool) {
     defaults.set(enabled, forKey: enabledKey(provider))
   }
@@ -55,6 +59,10 @@ struct AppPreferences {
 
   func setOpenCodePlan(_ plan: OpenCodePlan) {
     defaults.set(plan.rawValue, forKey: "openCodePlan")
+  }
+
+  func setLimitNotificationsEnabled(_ value: Bool) {
+    defaults.set(value, forKey: "limitNotificationsEnabled")
   }
 
   private func enabledKey(_ provider: ProviderID) -> String {

@@ -381,12 +381,14 @@ struct PreferencesTests {
     #expect(preferences.showExtraCredits)
     #expect(preferences.showCountdownForecast)
     #expect(preferences.openCodePlan == .auto)
+    #expect(!preferences.limitNotificationsEnabled)
 
     preferences.setEnabled(.openCodeGo, false)
     preferences.setLanguage(.da)
     preferences.setShowExtraCredits(false)
     preferences.setShowCountdownForecast(false)
     preferences.setOpenCodePlan(.goPlus)
+    preferences.setLimitNotificationsEnabled(true)
 
     let reloaded = AppPreferences(defaults: defaults)
     #expect(reloaded.enabledProviders == Set([.commandCode]))
@@ -394,5 +396,6 @@ struct PreferencesTests {
     #expect(!reloaded.showExtraCredits)
     #expect(!reloaded.showCountdownForecast)
     #expect(reloaded.openCodePlan == .goPlus)
+    #expect(reloaded.limitNotificationsEnabled)
   }
 }

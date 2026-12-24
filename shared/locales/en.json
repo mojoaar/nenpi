@@ -121,5 +121,10 @@
   "usage.exportUnavailable": "Couldn't load usage history.",
   "usage.openCommandCode": "Open Command Code Usage",
   "usage.openOpenCode": "Open OpenCode Console",
-  "usage.loading": "Loading usage…"
+  "usage.loading": "Loading usage…",
+  "settings.limitNotifications": "Limit notifications",
+  "settings.notificationsDenied": "Allow notifications in System Settings to turn this on.",
+  "notifications.warning": "Almost at limit ({0})",
+  "notifications.reset": "Limit reset",
+  "action.openSystemSettings": "Open System Settings"
 }

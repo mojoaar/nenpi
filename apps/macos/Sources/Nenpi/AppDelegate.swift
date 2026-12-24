@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private var model: AppModel?
   private var settingsWindowController: SettingsWindowController?
   private var usageWindowController: UsageWindowController?
+  private var notificationController: NotificationController?
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     let icon = Bundle.main.url(forResource: "MenuBarIcon", withExtension: "pdf")
@@ -17,11 +18,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let localeDirectory = (Bundle.main.resourceURL ?? Bundle.main.bundleURL)
       .appendingPathComponent("locales", isDirectory: true)
     let model = AppModel(localeDirectory: localeDirectory)
-    let settings = SettingsWindowController(model: model)
+    let notifications = NotificationController(model: model)
+    let settings = SettingsWindowController(model: model, notifications: notifications)
     let usage = UsageWindowController(model: model)
     self.model = model
+    notificationController = notifications
     settingsWindowController = settings
     usageWindowController = usage
+    model.store.onSnapshotUpdated = { [weak self] _, _ in
+      self?.notificationController?.snapshotDidUpdate()
+    }
+    notifications.start()
 
     statusItemController = StatusItemController(
       icon: icon,

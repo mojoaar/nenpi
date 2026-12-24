@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync the static site URL and Umami tracker from site/config.json."""
+"""Sync the static site URL, version and Umami tracker from site/config.json and version.txt."""
 
 from __future__ import annotations
 
@@ -12,12 +12,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 CONFIG = SITE / "config.json"
+VERSION = ROOT / "version.txt"
 INDEX = SITE / "index.html"
 SITEMAP = SITE / "sitemap.xml"
 ROBOTS = SITE / "robots.txt"
 
 CANONICAL_RE = re.compile(r'<link rel="canonical" href="(https?://[^/"]+)/?">')
 UMAMI_RE = re.compile(r"\n?[ \t]*<!-- umami:start -->.*?<!-- umami:end -->", re.S)
+SOFTWARE_VERSION_RE = re.compile(r'("softwareVersion":\s*")[^"]*(")')
+VERSION_PILL_RE = re.compile(r'(<span class="version-pill"[^>]*>)v?[^<]*(</span>)')
 
 
 def load_config() -> dict:
@@ -26,6 +29,13 @@ def load_config() -> dict:
     if not re.match(r"^https?://[^/\s]+$", url):
         raise SystemExit(f"Invalid site url in {CONFIG.relative_to(ROOT)}: {url!r}")
     return config | {"url": url}
+
+
+def load_version() -> str:
+    version = VERSION.read_text().strip()
+    if not re.fullmatch(r"\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?", version):
+        raise SystemExit(f"Invalid version in {VERSION.relative_to(ROOT)}: {version!r}")
+    return version
 
 
 def sync_origin(path: Path, old: str, new: str) -> bool:
@@ -65,13 +75,17 @@ def render_umami(umami: dict) -> str:
     )
 
 
-def sync_html(config: dict) -> bool:
+def sync_html(config: dict, version: str) -> bool:
     original = INDEX.read_text()
     match = CANONICAL_RE.search(original)
     if not match:
         raise SystemExit("Missing canonical link in site/index.html")
+    if not SOFTWARE_VERSION_RE.search(original) or not VERSION_PILL_RE.search(original):
+        raise SystemExit("Missing site version markers in site/index.html")
     old = match.group(1)
     text = original.replace(old, config["url"]) if old != config["url"] else original
+    text = SOFTWARE_VERSION_RE.sub(rf"\g<1>{version}\g<2>", text)
+    text = VERSION_PILL_RE.sub(rf"\g<1>v{version}\g<2>", text)
     text = UMAMI_RE.sub("", text)
     tracker = render_umami(config.get("umami", {}))
     if tracker:
@@ -86,12 +100,13 @@ def sync_html(config: dict) -> bool:
 
 def main() -> None:
     config = load_config()
+    version = load_version()
     old_url = CANONICAL_RE.search(INDEX.read_text())
     if not old_url:
         raise SystemExit("Missing canonical link in site/index.html")
     old = old_url.group(1)
     changed = []
-    if sync_html(config):
+    if sync_html(config, version):
         changed.append(INDEX)
     for path in (SITEMAP, ROBOTS):
         if sync_origin(path, old, config["url"]):

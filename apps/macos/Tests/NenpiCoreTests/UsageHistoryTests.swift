@@ -119,13 +119,17 @@ struct UsageHistoryTests {
       history: history,
       now: { clock.now }
     )
+    var snapshotUpdates = 0
+    store.onSnapshotUpdated = { _, _ in snapshotUpdates += 1 }
     await store.refreshAll()
     #expect(history.load().count == 1)
+    #expect(snapshotUpdates == 1)
 
     clock.now = t0.addingTimeInterval(600)
     provider.result = .success(snapshot(used: 6, at: clock.now))
     await store.refreshAll()
     #expect(history.load().count == 2)
+    #expect(snapshotUpdates == 2)
     let spends = store.dailySpend(for: .commandCode, since: t0, calendar: calendar())
     #expect(spends.count == 1)
     #expect(spends[0].amount.amount == 2)
@@ -134,5 +138,6 @@ struct UsageHistoryTests {
     provider.result = .failure(.network)
     await store.refreshAll()
     #expect(history.load().count == 2)
+    #expect(snapshotUpdates == 2)
   }
 }

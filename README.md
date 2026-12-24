@@ -64,10 +64,14 @@ launch at login. The same right-click menu can quit Nenpi.
 
 - Refreshes at launch, on opening the popover if data is older than 60
   seconds, every 60 seconds while the popover stays open, and on the refresh
-  button. No polling while closed.
+  button.
+- Optional **Limit notifications** refresh about every 15 minutes while Nenpi
+  is running, warn at 90%, notify at 100%, and schedule reset notifications.
+  Off by default.
+- Latest snapshots and 90 days of Command Code daily spend history are cached
+  on disk; no credentials are stored there.
 - A failed refresh keeps the last good data and marks the card stale.
 - Missing keys and errors keep the card layout and say what happened.
-- No disk cache: state lives for the current run.
 
 ## Language and dates
 
@@ -96,8 +100,9 @@ the public URL and Umami analytics in `site/config.json`, then run:
 python3 scripts/site-config.py
 ```
 
-The script updates the canonical and social URLs plus `sitemap.xml` and
-`robots.txt`. Leave `umami.websiteId` empty to disable analytics.
+The script updates the canonical and social URLs, `sitemap.xml`, and
+`robots.txt`, and syncs the header version pill and JSON-LD `softwareVersion`
+from `version.txt`. Leave `umami.websiteId` empty to disable analytics.
 
 ## Repository layout
 

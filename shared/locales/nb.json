@@ -121,5 +121,10 @@
   "usage.exportUnavailable": "Kunne ikke laste inn brukshistorikken.",
   "usage.openCommandCode": "Åpne Command Code-bruk",
   "usage.openOpenCode": "Åpne OpenCode-konsoll",
-  "usage.loading": "Laster inn bruk…"
+  "usage.loading": "Laster inn bruk…",
+  "settings.limitNotifications": "Grensevarsler",
+  "settings.notificationsDenied": "Tillat varsler i Systeminnstillinger for å slå dette på.",
+  "notifications.warning": "Nesten ved grensen ({0})",
+  "notifications.reset": "Grense nullstilt",
+  "action.openSystemSettings": "Åpne Systeminnstillinger"
 }

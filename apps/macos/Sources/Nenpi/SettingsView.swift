@@ -7,6 +7,7 @@ struct SettingsView: View {
   var onLanguageChange: (() -> Void)?
   private let form: SettingsFormState
   @ObservedObject private var launchAtLogin: LaunchAtLoginController
+  @ObservedObject private var notifications: NotificationController
 
   init(model: AppModel, onLanguageChange: (() -> Void)? = nil) {
     self.init(
@@ -16,7 +17,8 @@ struct SettingsView: View {
       launchAtLogin: LaunchAtLoginController(
         service: SystemLaunchAtLoginService(),
         isInstalledInApplications: LaunchAtLoginController.isBundleInApplications()
-      )
+      ),
+      notifications: NotificationController(model: model)
     )
   }
 
@@ -24,12 +26,14 @@ struct SettingsView: View {
     model: AppModel,
     onLanguageChange: (() -> Void)?,
     form: SettingsFormState,
-    launchAtLogin: LaunchAtLoginController
+    launchAtLogin: LaunchAtLoginController,
+    notifications: NotificationController
   ) {
     self.model = model
     self.onLanguageChange = onLanguageChange
     self.form = form
     self._launchAtLogin = ObservedObject(wrappedValue: launchAtLogin)
+    self._notifications = ObservedObject(wrappedValue: notifications)
   }
 
   var body: some View {
@@ -210,6 +214,29 @@ struct SettingsView: View {
         .labelsHidden()
         .toggleStyle(.switch)
         .accessibilityLabel(loc.t("settings.showCountdownForecast"))
+      }
+      Divider()
+      HStack {
+        Text(loc.t("settings.limitNotifications"))
+        Spacer()
+        Toggle(loc.t("settings.limitNotifications"), isOn: Binding(
+          get: { notifications.isEnabled },
+          set: { notifications.setEnabled($0) }
+        ))
+        .labelsHidden()
+        .toggleStyle(.switch)
+        .accessibilityLabel(loc.t("settings.limitNotifications"))
+      }
+      if let noticeKey = notifications.noticeKey {
+        Label(loc.t(noticeKey), systemImage: "info.circle")
+          .font(.caption)
+          .foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+        Button(loc.t("action.openSystemSettings")) {
+          notifications.openSystemSettings()
+        }
+        .buttonStyle(.link)
+        .font(.caption)
       }
       Divider()
       HStack {
