@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/mojoaar/nenpi/compare/v0.4.0...v0.4.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **providers:** update plan pools and OpenCode error handling ([4eeca95](https://github.com/mojoaar/nenpi/commit/4eeca9517eb21cd31ee8cd2aa938cf599d118833))
+
 ## [0.4.0](https://github.com/mojoaar/nenpi/compare/v0.3.2...v0.4.0) (2026-12-23)
 
 
