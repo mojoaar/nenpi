@@ -38,6 +38,7 @@ struct ModelsTests {
   }
   @Test func providerErrorKeys() {
     #expect(ProviderError.unauthorized.messageKey == "error.unauthorized")
+    #expect(ProviderError.forbidden.messageKey == "error.forbidden")
     #expect(ProviderError.network.messageKey == "error.network")
     #expect(ProviderError.server(503).messageKey == "error.server")
     #expect(ProviderError.decode.messageKey == "error.decode")

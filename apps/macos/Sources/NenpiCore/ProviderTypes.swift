@@ -12,6 +12,7 @@ protocol UsageProvider: Sendable {
 
 enum ProviderError: Error, Equatable, Sendable {
   case unauthorized
+  case forbidden
   case network
   case server(Int)
   case decode
@@ -22,6 +23,7 @@ enum ProviderError: Error, Equatable, Sendable {
   var messageKey: String {
     switch self {
     case .unauthorized: return "error.unauthorized"
+    case .forbidden: return "error.forbidden"
     case .network: return "error.network"
     case .server: return "error.server"
     case .decode: return "error.decode"

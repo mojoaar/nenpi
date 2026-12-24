@@ -47,8 +47,10 @@ extension HTTPClient {
     switch response.statusCode {
     case 200..<300:
       return data
-    case 401, 403:
+    case 401:
       throw ProviderError.unauthorized
+    case 403:
+      throw ProviderError.forbidden
     default:
       throw ProviderError.server(response.statusCode)
     }

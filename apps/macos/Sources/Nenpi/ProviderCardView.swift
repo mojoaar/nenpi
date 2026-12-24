@@ -4,6 +4,7 @@ import SwiftUI
 @MainActor
 struct ProviderCardView: View {
   private static let unauthorizedKey = "error.unauthorized"
+  private static let forbiddenKey = "error.forbidden"
 
   let card: ProviderCardState
   let style: DisplayStyle
@@ -106,7 +107,7 @@ struct ProviderCardView: View {
       } else {
         message(
           localization.t(errorKey),
-          showSettings: errorKey == Self.unauthorizedKey
+          showSettings: errorKey == Self.unauthorizedKey || errorKey == Self.forbiddenKey
         )
       }
     case .missingCredentials:
@@ -114,7 +115,7 @@ struct ProviderCardView: View {
     case .failed(let errorKey):
       message(
         localization.t(errorKey),
-        showSettings: errorKey == Self.unauthorizedKey || errorKey == "error.keychainDenied"
+        showSettings: errorKey == Self.unauthorizedKey || errorKey == Self.forbiddenKey || errorKey == "error.keychainDenied"
       )
     }
   }

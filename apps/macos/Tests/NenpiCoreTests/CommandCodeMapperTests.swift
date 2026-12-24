@@ -9,9 +9,9 @@ struct CommandCodeMapperTests {
   private func cents(_ d: Date) -> Double { d.timeIntervalSince1970 }
 
   @Test func planCatalog() {
-    #expect(CommandCodePlans.monthlyPool(for: "individual-goat") == money("70"))
+    #expect(CommandCodePlans.monthlyPool(for: "individual-goat") == money("100"))
     #expect(CommandCodePlans.monthlyPool(for: "go") == money("10"))
-    #expect(CommandCodePlans.monthlyPool(for: "individual-pro") == money("30"))
+    #expect(CommandCodePlans.monthlyPool(for: "individual-pro") == money("110"))
     #expect(CommandCodePlans.monthlyPool(for: "provider") == money("15"))
     #expect(CommandCodePlans.monthlyPool(for: "max") == money("150"))
     #expect(CommandCodePlans.monthlyPool(for: "ultra") == money("300"))
@@ -34,7 +34,7 @@ struct CommandCodeMapperTests {
     #expect(weekly.value == .money(used: money("14.1937833337"), cap: money("35"), remaining: nil))
     #expect(!weekly.isLimited); #expect(abs(cents(weekly.resetAt!) - 1_798_627_858.097) < 0.001)
     let monthly = snap.windows[2]
-    #expect(monthly.value == .money(used: money("14.1937833337"), cap: money("70"), remaining: money("55.8062166663")))
+    #expect(monthly.value == .money(used: money("44.1937833337"), cap: money("100"), remaining: money("55.8062166663")))
     #expect(monthly.resetAt == reset); #expect(!monthly.isLimited)
   }
 

@@ -5,7 +5,7 @@ struct OpenCodeProvider: UsageProvider {
   private let client: any HTTPClient
   private let endpoint: URL
 
-  init(client: any HTTPClient, endpoint: URL = URL(string: "https://opencode.ai/zen/go/v1/usage")!) {
+  init(client: any HTTPClient, endpoint: URL = URL(string: "https://opencode.ai/inference/go/v1/usage")!) {
     self.client = client
     self.endpoint = endpoint
   }
@@ -24,7 +24,7 @@ struct OpenCodeProvider: UsageProvider {
 
     return ProviderSnapshot(
       provider: id,
-      planName: "Go",
+      planName: nil,
       accountName: nil,
       windows: windows,
       updatedAt: now

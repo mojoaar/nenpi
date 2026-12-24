@@ -24,6 +24,7 @@
   "state.stale": "kunne ikke opdatere kl. {0}",
   "state.missingKey": "Ingen API-nøgle. Tilføj en i Indstillinger.",
   "error.unauthorized": "API-nøgle afvist. Kontrollér den i Indstillinger.",
+  "error.forbidden": "Adgang nægtet. Kontrollér dit abonnement eller din organisation.",
   "error.network": "Kunne ikke få kontakt til serveren.",
   "error.server": "Serveren returnerede en fejl.",
   "error.decode": "Uventet svar fra API'et.",

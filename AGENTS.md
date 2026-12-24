@@ -92,7 +92,7 @@ bash scripts/export-branding.sh   # only when branding SVGs change; needs rsvg-c
   `CommandCodePlans.swift` — `/alpha/...` routes are internal CLI endpoints and
   may change; keep them isolated here.
 - `NenpiCore/OpenCodeProvider.swift` — direct remote call to
-  `opencode.ai/zen/go/v1/usage`; never read OpenCode's local database, local
+  `opencode.ai/inference/go/v1/usage`; never read OpenCode's local database, local
   API or console cookies.
 - `NenpiCore/Credentials.swift` — Keychain, environment and auth-file
   resolution.

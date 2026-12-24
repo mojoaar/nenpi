@@ -25,11 +25,13 @@ struct HTTPClientTests {
   }
 
   @Test func statusMapping() async {
-    for code in [401, 403] {
-      let client = StubHTTPClient { _ in (Data(), self.response(code)) }
-      await assertThrows(.unauthorized) {
-        try await client.fetch(Payload.self, request: URLRequest(url: URL(string: "https://example.test/x")!))
-      }
+    let unauthorized = StubHTTPClient { _ in (Data(), self.response(401)) }
+    await assertThrows(.unauthorized) {
+      try await unauthorized.fetch(Payload.self, request: URLRequest(url: URL(string: "https://example.test/x")!))
+    }
+    let forbidden = StubHTTPClient { _ in (Data(), self.response(403)) }
+    await assertThrows(.forbidden) {
+      try await forbidden.fetch(Payload.self, request: URLRequest(url: URL(string: "https://example.test/x")!))
     }
     let server = StubHTTPClient { _ in (Data(), self.response(503)) }
     await assertThrows(.server(503)) {

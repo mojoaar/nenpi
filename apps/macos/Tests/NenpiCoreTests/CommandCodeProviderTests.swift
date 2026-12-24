@@ -82,7 +82,7 @@ struct CommandCodeProviderTests {
     #expect(snapshot.windows.map(\.id) == [.fiveHour, .weekly, .monthly])
     #expect(snapshot.windows[2].resetAt == ISO8601DateFormatter().date(from: "2027-01-23T10:30:45Z"))
     if case .money(_, let cap, _) = snapshot.windows[2].value {
-      #expect(cap == Money(amount: 70, currency: "USD"))
+      #expect(cap == Money(amount: 100, currency: "USD"))
     } else {
       Issue.record("expected monthly money window")
     }
@@ -160,6 +160,7 @@ struct CommandCodeProviderTests {
   @Test func creditsErrorsThrow() async {
     let cases: [(Int, Data, ProviderError)] = [
       (401, Data(), .unauthorized),
+      (403, Data(), .forbidden),
       (500, Data(), .server(500)),
       (200, Data("not json".utf8), .decode)
     ]
@@ -182,7 +183,7 @@ struct CommandCodeProviderTests {
     let snapshot = try await CommandCodeProvider(client: client)
       .fetch(credentials: ProviderCredentials(apiKey: "tok", orgID: nil), now: now)
     if case .money(_, let cap, _) = snapshot.windows[2].value {
-      #expect(cap == Money(amount: 30, currency: "USD"))
+      #expect(cap == Money(amount: 110, currency: "USD"))
     } else {
       Issue.record("expected monthly money window")
     }

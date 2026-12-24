@@ -84,7 +84,8 @@ amount and currency.
 
 | Category | Trigger | Locale key |
 | --- | --- | --- |
-| unauthorized | HTTP 401 or 403 | `error.unauthorized` |
+| unauthorized | HTTP 401 | `error.unauthorized` |
+| forbidden | HTTP 403 | `error.forbidden` |
 | network | transport or timeout failure | `error.network` |
 | server | any other non-2xx status | `error.server` |
 | decode | malformed/empty response, or no usable windows | `error.decode` |
@@ -93,9 +94,9 @@ amount and currency.
 | unknown | anything else | `error.unknown` |
 
 Cards in the `missingCredentials` state show `state.missingKey` and an
-`Open Settings…` button. Unauthorized and Keychain-denied cards also offer
-`Open Settings…`. A Keychain denial keeps any existing snapshot as stale rather
-than clearing it.
+`Open Settings…` button. Unauthorized, forbidden and Keychain-denied cards also
+offer `Open Settings…`. A Keychain denial keeps any existing snapshot as stale
+rather than clearing it.
 Optional Command Code metadata failures never fail the provider; only the
 credits request is required.
 
@@ -236,8 +237,8 @@ and weekly windows always come from the credits response.
 | Normalized plan id | Display name | Monthly pool (USD) |
 | --- | --- | --- |
 | `go` | Go | 10 |
-| `goat` | GOAT | 70 |
-| `pro` | Pro | 30 |
+| `goat` | GOAT | 100 |
+| `pro` | Pro | 110 |
 | `provider` | Provider | 15 |
 | `max` | Max | 150 |
 | `ultra` | Ultra | 300 |
@@ -251,15 +252,15 @@ Unknown plan ids are displayed as the raw `planId`. For the monthly window:
 - If the plan is unknown and no pool exists, value = `remainingCredits
   monthlyCredits`; no bar and no `of $X`; `resetAt = currentPeriodEnd` if
   known.
-- Live example on GOAT: remaining `55.8062166663` against pool `70` gives
-  used `14.1937833337`, `$14.19 of $70.00`, `$55.81 left`.
+- Live example on GOAT: remaining `55.8062166663` against pool `100` gives
+  used `44.1937833337`, `$44.19 of $100.00`, `$55.81 left`.
 
 Plan name on the card comes from the table display name if normalized, else
 the raw `planId`, else absent. Window order is fixed: 5-hour, weekly, monthly.
 
 ## OpenCode Go
 
-`GET https://opencode.ai/zen/go/v1/usage`
+`GET https://opencode.ai/inference/go/v1/usage`
 
 Headers: `Authorization: Bearer <apiKey>`; when an organization id is known,
 also `x-opencode-org-id: <orgID>`.
@@ -305,11 +306,13 @@ Mapping:
   as already reset: `percent = 0`, `isLimited = false`, `resetAt = nil`.
 - If no windows are present, or a present entry lacks `percent`, fail with
   `decode`.
-- Plan badge is always `Go`; account name is absent.
+- Plan badge is absent: the usage endpoint does not distinguish Go, Go Plus
+  and Go Teams. Account name is absent.
 
 Nenpi calls the remote endpoint directly and never depends on OpenCode or its
 local service running. Older stored API keys return HTTP 401
-`api_key_expired`.
+`api_key_expired`; keys without an active Go subscription return HTTP 403
+`EntitlementError` and map to `error.forbidden`.
 
 ## Locales
 

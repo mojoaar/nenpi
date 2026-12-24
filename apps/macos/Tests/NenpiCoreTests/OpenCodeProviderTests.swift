@@ -4,7 +4,7 @@ import Testing
 
 struct OpenCodeProviderTests {
   private let now = Date(timeIntervalSince1970: 1_798_027_200)
-  private let endpoint = URL(string: "https://opencode.ai/zen/go/v1/usage")!
+  private let endpoint = URL(string: "https://opencode.ai/inference/go/v1/usage")!
 
   private func fixture() -> Data {
     try! Data(contentsOf: TestPaths.fixturesDirectory.appendingPathComponent("opencode_usage.json"))
@@ -27,7 +27,7 @@ struct OpenCodeProviderTests {
     let snapshot = try await provider.fetch(credentials: ProviderCredentials(apiKey: "key", orgID: nil), now: now)
 
     #expect(snapshot.provider == .openCodeGo)
-    #expect(snapshot.planName == "Go")
+    #expect(snapshot.planName == nil)
     #expect(snapshot.accountName == nil)
     #expect(snapshot.windows.map(\.id) == [.rolling, .weekly, .monthly])
     #expect(snapshot.windows.map(\.value) == [.percent(0), .percent(99), .percent(0)])
@@ -101,7 +101,7 @@ struct OpenCodeProviderTests {
     }
 
     let (forbidden, _) = makeClient(status: 403)
-    await #expect(throws: ProviderError.unauthorized) {
+    await #expect(throws: ProviderError.forbidden) {
       _ = try await OpenCodeProvider(client: forbidden, endpoint: endpoint)
         .fetch(credentials: ProviderCredentials(apiKey: "key", orgID: nil), now: now)
     }

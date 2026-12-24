@@ -24,6 +24,7 @@
   "state.stale": "couldn't refresh at {0}",
   "state.missingKey": "No API key. Add one in Settings.",
   "error.unauthorized": "API key rejected. Check it in Settings.",
+  "error.forbidden": "Access denied. Check your subscription or organization.",
   "error.network": "Couldn't reach the server.",
   "error.server": "The server returned an error.",
   "error.decode": "Unexpected response from the API.",

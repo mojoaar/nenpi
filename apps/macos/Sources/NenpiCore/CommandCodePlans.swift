@@ -3,8 +3,8 @@ import Foundation
 enum CommandCodePlans {
   private static let pools: [String: (amount: Decimal, name: String)] = [
     "go": (10, "Go"),
-    "goat": (70, "GOAT"),
-    "pro": (30, "Pro"),
+    "goat": (100, "GOAT"),
+    "pro": (110, "Pro"),
     "provider": (15, "Provider"),
     "max": (150, "Max"),
     "ultra": (300, "Ultra"),
