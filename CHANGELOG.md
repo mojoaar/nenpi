@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/mojoaar/nenpi/compare/v0.10.0...v0.11.0) (2026-12-24)
+
+
+### Features
+
+* **deepseek:** improve balance card with breakdown and rate countdown ([223746c](https://github.com/mojoaar/nenpi/commit/223746ca200d2d12b02133cac9d2fb792b81f466))
+
 ## [0.10.0](https://github.com/mojoaar/nenpi/compare/v0.9.0...v0.10.0) (2026-12-24)
 
 
