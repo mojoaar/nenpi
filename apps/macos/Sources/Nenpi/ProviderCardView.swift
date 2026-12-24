@@ -140,6 +140,7 @@ struct ProviderCardView: View {
         .frame(maxWidth: .infinity, minHeight: loadedMinHeight, alignment: .topLeading)
       if let details = snapshot.details {
         ProviderDetailsView(
+          provider: card.provider,
           details: details,
           localization: localization,
           formatters: formatters,

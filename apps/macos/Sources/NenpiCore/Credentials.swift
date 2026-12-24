@@ -46,6 +46,7 @@ enum KeychainAccount {
   static let commandCode = "commandCode"
   static let openCodeGo = "openCodeGo"
   static let openCodeOrgID = "openCodeGo.orgID"
+  static let deepSeek = "deepSeek"
 }
 
 public struct SystemKeychain: KeychainClient {
@@ -148,6 +149,18 @@ struct SystemCredentialResolver: CredentialResolver {
       case .denied:
         return denied()
       }
+    case .deepSeek:
+      let keychainResult = keychain.read(service: Self.service, account: KeychainAccount.deepSeek)
+      if case .found(let raw) = keychainResult, let key = trimmed(raw) {
+        return ResolvedCredentials(apiKey: key, source: .keychain, orgID: nil)
+      }
+      if let key = trimmed(environment["DEEPSEEK_API_KEY"]) {
+        return ResolvedCredentials(apiKey: key, source: .environment, orgID: nil)
+      }
+      if case .denied = keychainResult {
+        return denied()
+      }
+      return missing()
     }
   }
 

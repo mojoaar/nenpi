@@ -127,5 +127,14 @@
   "notifications.warning": "Næsten ved grænsen ({0})",
   "notifications.reset": "Grænse nulstillet",
   "action.openSystemSettings": "Åbn Systemindstillinger",
-  "settings.showCommandCodeDollars": "Vis dollarbeløb (Command Code)"
+  "settings.showCommandCodeDollars": "Vis dollarbeløb (Command Code)",
+  "provider.deepSeek": "DeepSeek API",
+  "window.balanceUSD": "USD-saldo",
+  "window.balanceCNY": "CNY-saldo",
+  "settings.deepSeekKey": "DeepSeek API-nøgle",
+  "details.balanceUnavailable": "Saldoen er for lav til API-kald",
+  "deepSeek.peak": "Spidsbelastningspriser nu",
+  "deepSeek.offPeak": "Lavpriser nu (50% rabat)",
+  "deepSeek.schedule": "Spidsbelastning hverdage 01:00-04:00 og 06:00-10:00 UTC. Lavpris i weekender og på kinesiske helligdage.",
+  "menu.deepSeekPlatform": "DeepSeek-platform"
 }

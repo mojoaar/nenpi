@@ -66,8 +66,9 @@ bash scripts/export-branding.sh   # only when branding SVGs change; needs rsvg-c
 
 - Never put API keys in the repo, fixtures, logs, preferences, commits or chat.
 - In the app: Keychain service `dev.mojoaar.nenpi`, accounts `commandCode`,
-  `openCodeGo`, and optional `openCodeGo.orgID`. Command Code also accepts
-  `COMMAND_CODE_API_KEY` and `~/.commandcode/auth.json`.
+  `openCodeGo`, optional `openCodeGo.orgID`, and `deepSeek`. Command Code also
+  accepts `COMMAND_CODE_API_KEY` and `~/.commandcode/auth.json`; DeepSeek also
+  accepts `DEEPSEEK_API_KEY`.
 - Tests use fixtures and stub HTTP/keychain clients. Never call live APIs from
   tests.
 
@@ -96,6 +97,9 @@ bash scripts/export-branding.sh   # only when branding SVGs change; needs rsvg-c
 - `NenpiCore/OpenCodeProvider.swift` — direct remote call to
   `opencode.ai/inference/go/v1/usage`; never read OpenCode's local database, local
   API or console cookies.
+- `NenpiCore/DeepSeekProvider.swift` + `DeepSeekRateSchedule.swift` — prepaid
+  balance from `api.deepseek.com/user/balance` and the UTC peak/off-peak
+  schedule; no token price tables or usage history.
 - `NenpiCore/Credentials.swift` — Keychain, environment and auth-file
   resolution.
 - `NenpiCore/UsageStore.swift` — per-provider refresh, stale/error handling,

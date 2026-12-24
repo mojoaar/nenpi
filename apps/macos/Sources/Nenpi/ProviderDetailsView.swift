@@ -3,6 +3,7 @@ import SwiftUI
 
 @MainActor
 struct ProviderDetailsView: View {
+  let provider: ProviderID
   let details: ProviderDetails
   let localization: Localization
   let formatters: Formatters
@@ -12,7 +13,8 @@ struct ProviderDetailsView: View {
   let showDollarAmounts: Bool
 
   private var hasContent: Bool {
-    (showExtraCredits && ((showDollarAmounts && details.extraCredits != nil) || details.belowThreshold))
+    provider == .deepSeek
+      || (showExtraCredits && ((showDollarAmounts && details.extraCredits != nil) || details.belowThreshold))
       || details.moat != nil
       || !details.spendLimits.isEmpty
   }
@@ -20,6 +22,18 @@ struct ProviderDetailsView: View {
   var body: some View {
     if hasContent {
       VStack(alignment: .leading, spacing: 4) {
+        if provider == .deepSeek {
+          let tier = DeepSeekRateSchedule.tier(at: now)
+          Text(localization.t(tier == .peak ? "deepSeek.peak" : "deepSeek.offPeak"))
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+            .help(localization.t("deepSeek.schedule"))
+          if details.balanceUnavailable {
+            Text(localization.t("details.balanceUnavailable"))
+              .font(.caption2)
+              .foregroundStyle(Color(nsColor: .systemRed))
+          }
+        }
         if showExtraCredits {
           if showDollarAmounts, let extra = details.extraCredits {
             Text(localization.t("details.extraCredits", [moneyFormatter.string(from: extra)]))

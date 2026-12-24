@@ -127,5 +127,14 @@
   "notifications.warning": "Casi en el límite ({0})",
   "notifications.reset": "Límite restablecido",
   "action.openSystemSettings": "Abrir Ajustes del Sistema",
-  "settings.showCommandCodeDollars": "Mostrar importes en dólares (Command Code)"
+  "settings.showCommandCodeDollars": "Mostrar importes en dólares (Command Code)",
+  "provider.deepSeek": "DeepSeek API",
+  "window.balanceUSD": "Saldo en USD",
+  "window.balanceCNY": "Saldo en CNY",
+  "settings.deepSeekKey": "Clave de API de DeepSeek",
+  "details.balanceUnavailable": "Saldo demasiado bajo para llamadas a la API",
+  "deepSeek.peak": "Tarifas pico ahora",
+  "deepSeek.offPeak": "Tarifas valle ahora (50% de descuento)",
+  "deepSeek.schedule": "Horario pico de lunes a viernes de 01:00 a 04:00 y de 06:00 a 10:00 UTC. Tarifa valle fines de semana y festivos chinos.",
+  "menu.deepSeekPlatform": "Plataforma DeepSeek"
 }

@@ -36,6 +36,13 @@ struct ModelsTests {
     #expect(window(.percent(10), limited: true).level == .reached)
     #expect(window(.percent(10), limited: true).isExceeded)
   }
+  @Test func legacyProviderDetailsDecodeWithoutBalanceFlag() throws {
+    let data = Data(#"{"belowThreshold":false,"spendLimits":[]}"#.utf8)
+    let details = try JSONDecoder().decode(ProviderDetails.self, from: data)
+    #expect(details.balanceUnavailable == false)
+    #expect(details.spendLimits.isEmpty)
+  }
+
   @Test func providerErrorKeys() {
     #expect(ProviderError.unauthorized.messageKey == "error.unauthorized")
     #expect(ProviderError.forbidden.messageKey == "error.forbidden")

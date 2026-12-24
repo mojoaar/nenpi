@@ -339,6 +339,7 @@ struct SettingsView: View {
     switch provider {
     case .commandCode: return "settings.commandCodeOverride"
     case .openCodeGo: return "settings.openCodeKey"
+    case .deepSeek: return "settings.deepSeekKey"
     }
   }
 }

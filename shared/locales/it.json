@@ -127,5 +127,14 @@
   "notifications.warning": "Quasi al limite ({0})",
   "notifications.reset": "Limite azzerato",
   "action.openSystemSettings": "Apri Impostazioni di Sistema",
-  "settings.showCommandCodeDollars": "Mostra importi in dollari (Command Code)"
+  "settings.showCommandCodeDollars": "Mostra importi in dollari (Command Code)",
+  "provider.deepSeek": "DeepSeek API",
+  "window.balanceUSD": "Saldo USD",
+  "window.balanceCNY": "Saldo CNY",
+  "settings.deepSeekKey": "Chiave API DeepSeek",
+  "details.balanceUnavailable": "Saldo troppo basso per le chiamate API",
+  "deepSeek.peak": "Tariffe di punta ora",
+  "deepSeek.offPeak": "Tariffe fuori punta ora (sconto 50%)",
+  "deepSeek.schedule": "Orari di punta nei giorni feriali 01:00-04:00 e 06:00-10:00 UTC. Fuori punta nei fine settimana e nei festivi cinesi.",
+  "menu.deepSeekPlatform": "Piattaforma DeepSeek"
 }

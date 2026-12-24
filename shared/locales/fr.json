@@ -127,5 +127,14 @@
   "notifications.warning": "Presque à la limite ({0})",
   "notifications.reset": "Limite réinitialisée",
   "action.openSystemSettings": "Ouvrir Réglages Système",
-  "settings.showCommandCodeDollars": "Afficher les montants en dollars (Command Code)"
+  "settings.showCommandCodeDollars": "Afficher les montants en dollars (Command Code)",
+  "provider.deepSeek": "DeepSeek API",
+  "window.balanceUSD": "Solde USD",
+  "window.balanceCNY": "Solde CNY",
+  "settings.deepSeekKey": "Clé API DeepSeek",
+  "details.balanceUnavailable": "Solde trop faible pour les appels API",
+  "deepSeek.peak": "Tarifs de pointe en cours",
+  "deepSeek.offPeak": "Tarifs creux en cours (50 % de réduction)",
+  "deepSeek.schedule": "Heures de pointe en semaine de 01:00 à 04:00 et de 06:00 à 10:00 UTC. Tarifs creux le week-end et les jours fériés chinois.",
+  "menu.deepSeekPlatform": "Plateforme DeepSeek"
 }

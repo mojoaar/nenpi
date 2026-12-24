@@ -380,6 +380,49 @@ local service running. Older stored API keys return HTTP 401
   numbers only, 90-day retention, cleared when the provider key is removed.
   No credentials or OpenCode cookies are stored.
 
+## DeepSeek API
+
+`GET https://api.deepseek.com/user/balance`
+
+Headers: `Authorization: Bearer <apiKey>`.
+
+Live response shape:
+
+```json
+{
+  "is_available": true,
+  "balance_infos": [
+    {
+      "currency": "USD",
+      "total_balance": "12.50",
+      "granted_balance": "2.50",
+      "topped_up_balance": "10.00"
+    }
+  ]
+}
+```
+
+Mapping:
+
+- `balance_infos[].currency` `USD` -> window `balanceUSD`, `CNY` -> window
+  `balanceCNY`. Other currencies are ignored. Windows are ordered USD, then CNY.
+- `total_balance` -> `.remainingCredits(Money)` with the API currency; balances
+  are never converted. Missing, invalid or non-USD/CNY entries are skipped.
+- `is_available == false` -> `ProviderDetails.balanceUnavailable = true`, shown
+  as a warning; it is not counted as a quota limit reached.
+- If no usable balances exist, fail with `decode`; 401 maps to unauthorized,
+  403 to forbidden.
+- No history or usage endpoint exists. The Usage window has no DeepSeek charts.
+
+Credentials: Keychain account `deepSeek`, then `DEEPSEEK_API_KEY` environment
+variable. The provider defaults disabled for existing users.
+
+Peak pricing schedule (`DeepSeekRateSchedule`): peak Monday to Friday
+`01:00-04:00` and `06:00-10:00` UTC; all other times are off-peak. Chinese
+public holidays are off-peak, but Nenpi does not maintain a holiday calendar;
+the card labels this as scheduled hours. Token price tables are not hardcoded
+or used for calculations.
+
 ## Locales
 
 All user-facing text comes from `shared/locales/*.json` (identical key sets and

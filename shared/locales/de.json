@@ -127,5 +127,14 @@
   "notifications.warning": "Fast am Limit ({0})",
   "notifications.reset": "Limit zurückgesetzt",
   "action.openSystemSettings": "Systemeinstellungen öffnen",
-  "settings.showCommandCodeDollars": "Dollar-Beträge anzeigen (Command Code)"
+  "settings.showCommandCodeDollars": "Dollar-Beträge anzeigen (Command Code)",
+  "provider.deepSeek": "DeepSeek API",
+  "window.balanceUSD": "USD-Guthaben",
+  "window.balanceCNY": "CNY-Guthaben",
+  "settings.deepSeekKey": "DeepSeek API-Schlüssel",
+  "details.balanceUnavailable": "Guthaben zu niedrig für API-Aufrufe",
+  "deepSeek.peak": "Jetzt Spitzenpreise",
+  "deepSeek.offPeak": "Jetzt Nebenzeiten (50% Rabatt)",
+  "deepSeek.schedule": "Spitzenzeiten werktags 01:00-04:00 und 06:00-10:00 UTC. Nebenzeiten an Wochenenden und chinesischen Feiertagen.",
+  "menu.deepSeekPlatform": "DeepSeek-Plattform"
 }

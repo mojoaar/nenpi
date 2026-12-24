@@ -77,6 +77,24 @@ struct CredentialsTests {
     #expect(missing.resolve(.openCodeGo).isMissing)
   }
 
+  @Test func deepSeekUsesKeychainThenEnvironment() throws {
+    let home = try makeHome()
+    defer { try? FileManager.default.removeItem(at: home) }
+    let keychain = FakeKeychain(["deepSeek": " kc-ds "])
+    let resolver = SystemCredentialResolver(
+      keychain: keychain,
+      environment: ["DEEPSEEK_API_KEY": "env-ds"],
+      homeDirectory: home
+    )
+    #expect(resolver.resolve(.deepSeek) == ResolvedCredentials(apiKey: "kc-ds", source: .keychain, orgID: nil))
+
+    keychain.values = [:]
+    #expect(resolver.resolve(.deepSeek) == ResolvedCredentials(apiKey: "env-ds", source: .environment, orgID: nil))
+
+    let missing = SystemCredentialResolver(keychain: FakeKeychain(), environment: [:], homeDirectory: home)
+    #expect(missing.resolve(.deepSeek).isMissing)
+  }
+
   @Test func keychainDenialIsDistinctFromMissing() throws {
     let home = try makeHome()
     defer { try? FileManager.default.removeItem(at: home) }

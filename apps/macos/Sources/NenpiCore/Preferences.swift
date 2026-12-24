@@ -9,7 +9,7 @@ struct AppPreferences {
 
   var enabledProviders: Set<ProviderID> {
     Set(ProviderID.allCases.filter { provider in
-      defaults.object(forKey: enabledKey(provider)) as? Bool ?? true
+      defaults.object(forKey: enabledKey(provider)) as? Bool ?? (provider != .deepSeek)
     })
   }
 

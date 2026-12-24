@@ -37,7 +37,8 @@ import Observation
       resolver: resolver,
       providers: [
         CommandCodeProvider(client: URLSessionHTTPClient()),
-        OpenCodeProvider(client: URLSessionHTTPClient())
+        OpenCodeProvider(client: URLSessionHTTPClient()),
+        DeepSeekProvider(client: URLSessionHTTPClient())
       ],
       localeDirectory: localeDirectory,
       now: now,
@@ -237,6 +238,7 @@ import Observation
     switch provider {
     case .commandCode: return KeychainAccount.commandCode
     case .openCodeGo: return KeychainAccount.openCodeGo
+    case .deepSeek: return KeychainAccount.deepSeek
     }
   }
 

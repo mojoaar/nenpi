@@ -14,8 +14,9 @@ popover with your providers' usage; right-click it for Settings… and Quit
 Nenpi. It reads the remote APIs directly from stored credentials, so it works
 whether or not OpenCode is running.
 
-First providers: **Command Code** (Go, GOAT, Pro, Max, and other plans) and
-**OpenCode Go**.
+Providers: **Command Code** (Go, GOAT, Pro, Max, and other plans),
+**OpenCode Go**, and **DeepSeek API** (prepaid balance, optional and disabled
+by default).
 
 ## Display styles
 

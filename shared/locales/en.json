@@ -127,5 +127,14 @@
   "notifications.warning": "Almost at limit ({0})",
   "notifications.reset": "Limit reset",
   "action.openSystemSettings": "Open System Settings",
-  "settings.showCommandCodeDollars": "Show dollar amounts (Command Code)"
+  "settings.showCommandCodeDollars": "Show dollar amounts (Command Code)",
+  "provider.deepSeek": "DeepSeek API",
+  "window.balanceUSD": "USD balance",
+  "window.balanceCNY": "CNY balance",
+  "settings.deepSeekKey": "DeepSeek API key",
+  "details.balanceUnavailable": "Balance too low for API calls",
+  "deepSeek.peak": "Peak rates now",
+  "deepSeek.offPeak": "Off-peak rates now (50% off)",
+  "deepSeek.schedule": "Peak weekdays 01:00-04:00 and 06:00-10:00 UTC. Off-peak weekends and Chinese public holidays.",
+  "menu.deepSeekPlatform": "DeepSeek Platform"
 }

@@ -1,7 +1,7 @@
 import Foundation
 
 public enum ProviderID: String, CaseIterable, Codable, Sendable {
-  case commandCode, openCodeGo
+  case commandCode, openCodeGo, deepSeek
   public var nameKey: String { "provider.\(rawValue)" }
 }
 
@@ -11,7 +11,7 @@ public struct Money: Codable, Equatable, Sendable {
 }
 
 public enum WindowID: String, CaseIterable, Codable, Sendable {
-  case rolling, fiveHour, weekly, monthly
+  case rolling, fiveHour, weekly, monthly, balanceUSD, balanceCNY
   public var labelKey: String { "window.\(rawValue)" }
 }
 
@@ -135,6 +135,7 @@ public struct ProviderDetails: Codable, Equatable, Sendable {
   public let moat: MoatStatus?
   public let spendLimits: [SpendLimit]
   public let accountOrgID: String?
+  public let balanceUnavailable: Bool
 
   public init(
     purchasedCredits: Money? = nil,
@@ -143,7 +144,8 @@ public struct ProviderDetails: Codable, Equatable, Sendable {
     creditThreshold: Money? = nil,
     moat: MoatStatus? = nil,
     spendLimits: [SpendLimit] = [],
-    accountOrgID: String? = nil
+    accountOrgID: String? = nil,
+    balanceUnavailable: Bool = false
   ) {
     self.purchasedCredits = purchasedCredits
     self.freeCredits = freeCredits
@@ -152,6 +154,24 @@ public struct ProviderDetails: Codable, Equatable, Sendable {
     self.moat = moat
     self.spendLimits = spendLimits
     self.accountOrgID = accountOrgID
+    self.balanceUnavailable = balanceUnavailable
+  }
+
+  private enum CodingKeys: String, CodingKey {
+    case purchasedCredits, freeCredits, belowThreshold, creditThreshold
+    case moat, spendLimits, accountOrgID, balanceUnavailable
+  }
+
+  public init(from decoder: Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    purchasedCredits = (try? container.decodeIfPresent(Money.self, forKey: .purchasedCredits)) ?? nil
+    freeCredits = (try? container.decodeIfPresent(Money.self, forKey: .freeCredits)) ?? nil
+    belowThreshold = (try? container.decodeIfPresent(Bool.self, forKey: .belowThreshold)) ?? false
+    creditThreshold = (try? container.decodeIfPresent(Money.self, forKey: .creditThreshold)) ?? nil
+    moat = (try? container.decodeIfPresent(MoatStatus.self, forKey: .moat)) ?? nil
+    spendLimits = (try? container.decodeIfPresent([SpendLimit].self, forKey: .spendLimits)) ?? []
+    accountOrgID = (try? container.decodeIfPresent(String.self, forKey: .accountOrgID)) ?? nil
+    balanceUnavailable = (try? container.decodeIfPresent(Bool.self, forKey: .balanceUnavailable)) ?? false
   }
 
   public var extraCredits: Money? {
