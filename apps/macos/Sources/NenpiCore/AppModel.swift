@@ -7,6 +7,9 @@ import Observation
   public private(set) var localization: Localization
   public private(set) var enabledProviders: Set<ProviderID>
   public private(set) var displayStyle: DisplayStyle
+  public private(set) var showExtraCredits: Bool
+  public private(set) var showCountdownForecast: Bool
+  public private(set) var openCodePlan: OpenCodePlan
   public private(set) var credentialRevision = 0
   public private(set) var credentialSources: [ProviderID: CredentialSource] = [:]
   public private(set) var organizationIDs: [ProviderID: String] = [:]
@@ -61,6 +64,9 @@ import Observation
     self.language = language
     self.enabledProviders = enabled
     self.displayStyle = preferences.displayStyle
+    self.showExtraCredits = preferences.showExtraCredits
+    self.showCountdownForecast = preferences.showCountdownForecast
+    self.openCodePlan = preferences.openCodePlan
     self.localization = Self.loadLocalization(
       language: language,
       preferred: preferredLanguages,
@@ -89,6 +95,21 @@ import Observation
   public func setDisplayStyle(_ style: DisplayStyle) {
     preferences.setDisplayStyle(style)
     displayStyle = style
+  }
+
+  public func setShowExtraCredits(_ value: Bool) {
+    preferences.setShowExtraCredits(value)
+    showExtraCredits = value
+  }
+
+  public func setShowCountdownForecast(_ value: Bool) {
+    preferences.setShowCountdownForecast(value)
+    showCountdownForecast = value
+  }
+
+  public func setOpenCodePlan(_ plan: OpenCodePlan) {
+    preferences.setOpenCodePlan(plan)
+    openCodePlan = plan
   }
 
   public func setEnabled(_ provider: ProviderID, _ enabled: Bool) {

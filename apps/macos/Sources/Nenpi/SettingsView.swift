@@ -121,6 +121,21 @@ struct SettingsView: View {
               .disabled(!hasOrganizationChanges)
           }
         }
+        HStack {
+          Text(loc.t("settings.openCodePlan"))
+          Spacer()
+          Picker(loc.t("settings.openCodePlan"), selection: Binding(
+            get: { model.openCodePlan },
+            set: { model.setOpenCodePlan($0) }
+          )) {
+            ForEach(OpenCodePlan.allCases, id: \.self) { plan in
+              Text(loc.t(plan.labelKey)).tag(plan)
+            }
+          }
+          .labelsHidden()
+          .frame(width: 140)
+          .accessibilityLabel(loc.t("settings.openCodePlan"))
+        }
       }
       if form.saveFailures.contains(provider) || form.organizationSaveFailures.contains(provider) {
         Label(loc.t("settings.keychainError"), systemImage: "exclamationmark.triangle.fill")
@@ -171,6 +186,30 @@ struct SettingsView: View {
         .labelsHidden()
         .frame(width: 160)
         .accessibilityLabel(loc.t("settings.language"))
+      }
+      Divider()
+      HStack {
+        Text(loc.t("settings.showExtraCredits"))
+        Spacer()
+        Toggle(loc.t("settings.showExtraCredits"), isOn: Binding(
+          get: { model.showExtraCredits },
+          set: { model.setShowExtraCredits($0) }
+        ))
+        .labelsHidden()
+        .toggleStyle(.switch)
+        .accessibilityLabel(loc.t("settings.showExtraCredits"))
+      }
+      Divider()
+      HStack {
+        Text(loc.t("settings.showCountdownForecast"))
+        Spacer()
+        Toggle(loc.t("settings.showCountdownForecast"), isOn: Binding(
+          get: { model.showCountdownForecast },
+          set: { model.setShowCountdownForecast($0) }
+        ))
+        .labelsHidden()
+        .toggleStyle(.switch)
+        .accessibilityLabel(loc.t("settings.showCountdownForecast"))
       }
       Divider()
       HStack {

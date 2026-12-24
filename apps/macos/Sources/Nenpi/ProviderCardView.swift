@@ -13,6 +13,10 @@ struct ProviderCardView: View {
   let moneyFormatter: MoneyFormatter
   let now: Date
   let onOpenSettings: () -> Void
+  let showExtraCredits: Bool
+  let showCountdownForecast: Bool
+  let forecasts: [WindowID: UsageForecast]
+  let planNameOverride: String?
 
   @Environment(\.colorSchemeContrast) private var colorSchemeContrast
 
@@ -58,7 +62,7 @@ struct ProviderCardView: View {
         .font(.system(size: 13, weight: .semibold))
         .lineLimit(1)
         .layoutPriority(1)
-      if let plan = card.snapshot?.planName, !plan.isEmpty {
+      if let plan = planNameOverride ?? card.snapshot?.planName, !plan.isEmpty {
         Text(plan.uppercased())
           .font(.caption2.weight(.semibold))
           .foregroundStyle(Color.primary.opacity(0.75))
@@ -66,6 +70,15 @@ struct ProviderCardView: View {
           .padding(.horizontal, 6)
           .padding(.vertical, 2)
           .background(Capsule().fill(Color.primary.opacity(0.08)))
+      }
+      if card.snapshot?.details?.moat != nil {
+        Text("MOAT")
+          .font(.caption2.weight(.semibold))
+          .foregroundStyle(Color(nsColor: .systemOrange))
+          .lineLimit(1)
+          .padding(.horizontal, 6)
+          .padding(.vertical, 2)
+          .background(Capsule().fill(Color(nsColor: .systemOrange).opacity(0.14)))
       }
       Spacer(minLength: 6)
       if let account = card.snapshot?.accountName, !account.isEmpty {
@@ -121,8 +134,20 @@ struct ProviderCardView: View {
   }
 
   private func windows(_ snapshot: ProviderSnapshot) -> some View {
-    windowsContent(snapshot)
-      .frame(maxWidth: .infinity, minHeight: loadedMinHeight, alignment: .topLeading)
+    VStack(alignment: .leading, spacing: 6) {
+      windowsContent(snapshot)
+        .frame(maxWidth: .infinity, minHeight: loadedMinHeight, alignment: .topLeading)
+      if let details = snapshot.details {
+        ProviderDetailsView(
+          details: details,
+          localization: localization,
+          formatters: formatters,
+          moneyFormatter: moneyFormatter,
+          now: now,
+          showExtraCredits: showExtraCredits
+        )
+      }
+    }
   }
 
   @ViewBuilder
@@ -136,7 +161,9 @@ struct ProviderCardView: View {
             localization: localization,
             formatters: formatters,
             moneyFormatter: moneyFormatter,
-            now: now
+            now: now,
+            showCountdownForecast: showCountdownForecast,
+            forecasts: forecasts
           )
         }
       }
@@ -146,7 +173,9 @@ struct ProviderCardView: View {
         localization: localization,
         formatters: formatters,
         moneyFormatter: moneyFormatter,
-        now: now
+        now: now,
+        showCountdownForecast: showCountdownForecast,
+        forecasts: forecasts
       )
     case .rings:
       RingsWindowsView(
@@ -154,7 +183,9 @@ struct ProviderCardView: View {
         localization: localization,
         formatters: formatters,
         moneyFormatter: moneyFormatter,
-        now: now
+        now: now,
+        showCountdownForecast: showCountdownForecast,
+        forecasts: forecasts
       )
     case .dense:
       DenseWindowsView(
@@ -162,7 +193,9 @@ struct ProviderCardView: View {
         localization: localization,
         formatters: formatters,
         moneyFormatter: moneyFormatter,
-        now: now
+        now: now,
+        showCountdownForecast: showCountdownForecast,
+        forecasts: forecasts
       )
     }
   }

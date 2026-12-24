@@ -3,12 +3,16 @@ import Foundation
 enum CommandCodePlans {
   private static let pools: [String: (amount: Decimal, name: String)] = [
     "go": (10, "Go"),
+    "gov1": (10, "Go"),
     "goat": (100, "GOAT"),
     "pro": (110, "Pro"),
+    "prov1": (80, "Pro"),
     "provider": (15, "Provider"),
-    "max": (150, "Max"),
-    "ultra": (300, "Ultra"),
-    "teamspro": (40, "Teams Pro")
+    "max": (150, "Max 10x"),
+    "max10x": (150, "Max 10x"),
+    "ultra": (300, "Max 20x"),
+    "max20x": (300, "Max 20x"),
+    "teamspro": (40, "Team Pro")
   ]
 
   static func monthlyPool(for planID: String) -> Money? {

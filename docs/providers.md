@@ -185,8 +185,17 @@ Field mapping:
   `isLimited = false`, `resetAt = nil`, cap unchanged.
 - `credits.monthlyCredits` -> monthly remaining credits in USD. It is the
   **remaining** amount, not the amount used.
-- Ignore unrelated fields (`limited`, `belowThreshold`, `purchasedCredits`,
-  `freeCredits`, the string `exceeded` reason, future additions).
+- `credits.planId` -> fallback plan identifier when the subscription response
+  has no `planId`.
+- `credits.purchasedCredits` and `credits.freeCredits` -> extra credits in USD,
+  shown separately when the extra-credits setting is on. They do not change the
+  monthly plan gauge.
+- `credits.belowThreshold` and `credits.creditThreshold` -> low-credit warning
+  and threshold in USD.
+- `credits.moat` -> MOAT membership: `interval`, `currentPeriodEnd` (epoch ms),
+  `cancelAtPeriodEnd`, `savingsTotalUsd`. Presence shows the MOAT badge and
+  savings/renewal line.
+- Ignore unrelated fields (the string `exceeded` reason, future additions).
 - If no usable windows can be built, fail with `decode`.
 
 ### Optional: account metadata
@@ -199,8 +208,12 @@ account belongs to an organization.
 
 - Account name: trimmed `user.userName`, falling back to `user.email`.
 - Organization id: trimmed `org.id`.
-- Any failure or malformed body is ignored (account name and org id stay
-  empty); it must not block the credits request.
+- `orgLimits` (optional array): organization spend limits with `scope`, `model`,
+  `modelLabel`, `limit`, `spent`, `exceeded`, `resetAt` (ISO 8601) and
+  `resetInterval` (`daily`, `weekly`, `monthly` or `total`). Mapped to spend
+  limit rows; malformed entries are skipped.
+- Any failure or malformed body is ignored (account name, org id and limits
+  stay empty); it must not block the credits request.
 
 ### Optional: subscription metadata
 
@@ -236,13 +249,14 @@ and weekly windows always come from the credits response.
 
 | Normalized plan id | Display name | Monthly pool (USD) |
 | --- | --- | --- |
-| `go` | Go | 10 |
+| `go`, `gov1` | Go | 10 |
 | `goat` | GOAT | 100 |
 | `pro` | Pro | 110 |
+| `prov1` | Pro | 80 |
 | `provider` | Provider | 15 |
-| `max` | Max | 150 |
-| `ultra` | Ultra | 300 |
-| `teamspro` | Teams Pro | 40 |
+| `max`, `max10x` | Max 10x | 150 |
+| `ultra`, `max20x` | Max 20x | 300 |
+| `teamspro` | Team Pro | 40 |
 
 Unknown plan ids are displayed as the raw `planId`. For the monthly window:
 
@@ -306,8 +320,18 @@ Mapping:
   as already reset: `percent = 0`, `isLimited = false`, `resetAt = nil`.
 - If no windows are present, or a present entry lacks `percent`, fail with
   `decode`.
-- Plan badge is absent: the usage endpoint does not distinguish Go, Go Plus
-  and Go Teams. Account name is absent.
+- Plan badge comes from the Settings OpenCode plan picker (`Auto`, `Go`,
+  `Go Plus`, `Go Teams`), because the usage endpoint does not identify the
+  plan.
+- Workspace name comes from `GET https://opencode.ai/console/api/v2/me`
+  (`workspace.name`) and is shown as the account name. Failure is ignored.
+- If `/api/v2/me` reports the `budgets:read` scope, Nenpi also calls
+  `GET https://opencode.ai/console/api/v2/budgets/members`, keeps the current
+  credential's user or service account row, converts micro-cents to USD
+  (100,000,000 micro-cents per USD), and shows it as a budget row. Failure is
+  ignored.
+- `x-opencode-org-id` is kept for compatibility when an organization id is
+  configured, though current Go docs do not mention it.
 
 Nenpi calls the remote endpoint directly and never depends on OpenCode or its
 local service running. Older stored API keys return HTTP 401

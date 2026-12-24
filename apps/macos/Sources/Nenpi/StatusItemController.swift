@@ -78,7 +78,25 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     )
     settingsItem.target = self
     menu.addItem(settingsItem)
+
+    let dashboardsItem = NSMenuItem(title: localization.t("menu.dashboards"), action: nil, keyEquivalent: "")
+    let dashboardsMenu = NSMenu()
+    let links: [(String, String)] = [
+      ("menu.commandCodeUsage", "https://commandcode.ai/usage"),
+      ("menu.commandCodeBilling", "https://commandcode.ai/billing"),
+      ("menu.openCodeConsole", "https://opencode.ai/console/go")
+    ]
+    for (key, address) in links {
+      guard let url = URL(string: address) else { continue }
+      let item = NSMenuItem(title: localization.t(key), action: #selector(openLinkFromMenu(_:)), keyEquivalent: "")
+      item.target = self
+      item.representedObject = url
+      dashboardsMenu.addItem(item)
+    }
+    dashboardsItem.submenu = dashboardsMenu
+    menu.addItem(dashboardsItem)
     menu.addItem(.separator())
+
     let quitItem = NSMenuItem(
       title: localization.t("menu.quit"),
       action: #selector(quitFromMenu),
@@ -94,6 +112,12 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
   @objc private func openSettingsFromMenu() {
     closePopover()
     onOpenSettings()
+  }
+
+  @objc private func openLinkFromMenu(_ sender: NSMenuItem) {
+    closePopover()
+    guard let url = sender.representedObject as? URL else { return }
+    NSWorkspace.shared.open(url)
   }
 
   @objc private func quitFromMenu() {

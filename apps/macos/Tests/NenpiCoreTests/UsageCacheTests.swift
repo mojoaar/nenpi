@@ -53,6 +53,75 @@ struct UsageCacheTests {
     #expect(cache.load() == [.commandCode: snapshot])
   }
 
+  @Test func roundTripPreviousSnapshotsAndLegacyCache() throws {
+    let url = tempURL()
+    defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+    let cache = UsageCache(fileURL: url)
+    let old = sampleSnapshot(.commandCode, now: t0, windows: [
+      UsageWindow(id: .fiveHour, value: .percent(10), resetAt: nil, isLimited: false)
+    ])
+    let new = sampleSnapshot(.commandCode, now: t0.addingTimeInterval(60), windows: [
+      UsageWindow(id: .fiveHour, value: .percent(20), resetAt: nil, isLimited: false)
+    ])
+    cache.save([.commandCode: new], previous: [.commandCode: old])
+    let contents = cache.loadContents()
+    #expect(contents.snapshots == [.commandCode: new])
+    #expect(contents.previous == [.commandCode: old])
+
+    struct LegacyCache: Encodable { let snapshots: [ProviderSnapshot] }
+    let legacy = try JSONEncoder().encode(LegacyCache(snapshots: [old]))
+    try legacy.write(to: url)
+    let loaded = cache.loadContents()
+    #expect(loaded.snapshots == [.commandCode: old])
+    #expect(loaded.previous.isEmpty)
+  }
+
+  @Test @MainActor func storeRecordsPreviousSnapshotForForecast() async {
+    let clock = MutableClock(t0)
+    let url = tempURL()
+    defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+    let cache = UsageCache(fileURL: url)
+    let resetAt = t0.addingTimeInterval(3600)
+    let provider = FakeUsageProvider(id: .commandCode, result: .success(snapshot(.commandCode, now: t0, windows: [
+      UsageWindow(
+        id: .fiveHour,
+        value: .money(
+          used: Money(amount: 2, currency: "USD"),
+          cap: Money(amount: 10, currency: "USD"),
+          remaining: nil
+        ),
+        resetAt: resetAt,
+        isLimited: false
+      )
+    ])))
+    let store = UsageStore(
+      providers: [provider],
+      credentials: FakeCredentialResolver(),
+      enabled: [.commandCode],
+      cache: cache,
+      now: { clock.now }
+    )
+    await store.refreshAll()
+    #expect(store.forecast(for: .commandCode).isEmpty)
+
+    clock.now = t0.addingTimeInterval(600)
+    provider.result = .success(snapshot(.commandCode, now: clock.now, windows: [
+      UsageWindow(
+        id: .fiveHour,
+        value: .money(
+          used: Money(amount: 4, currency: "USD"),
+          cap: Money(amount: 10, currency: "USD"),
+          remaining: nil
+        ),
+        resetAt: resetAt,
+        isLimited: false
+      )
+    ]))
+    await store.refreshAll()
+    #expect(store.forecast(for: .commandCode)[.fiveHour]?.secondsToLimit == 1800)
+    #expect(cache.loadContents().previous[.commandCode] != nil)
+  }
+
   @Test func corruptOrMissingFileLoadsEmpty() throws {
     let url = tempURL()
     defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }

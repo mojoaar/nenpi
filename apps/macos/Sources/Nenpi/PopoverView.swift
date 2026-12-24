@@ -120,7 +120,11 @@ struct PopoverView: View {
             formatters: formatters,
             moneyFormatter: moneyFormatter,
             now: now,
-            onOpenSettings: onOpenSettings
+            onOpenSettings: onOpenSettings,
+            showExtraCredits: model.showExtraCredits,
+            showCountdownForecast: model.showCountdownForecast,
+            forecasts: model.store.forecast(for: model.store.cards[index].provider),
+            planNameOverride: model.store.cards[index].provider == .openCodeGo ? model.openCodePlan.badgeText : nil
           )
         }
       }
@@ -136,7 +140,11 @@ struct PopoverView: View {
             formatters: formatters,
             moneyFormatter: moneyFormatter,
             now: now,
-            onOpenSettings: onOpenSettings
+            onOpenSettings: onOpenSettings,
+            showExtraCredits: model.showExtraCredits,
+            showCountdownForecast: model.showCountdownForecast,
+            forecasts: model.store.forecast(for: card.provider),
+            planNameOverride: card.provider == .openCodeGo ? model.openCodePlan.badgeText : nil
           )
         }
       }

@@ -28,11 +28,12 @@ struct CommandCodeProvider: UsageProvider {
       subscriptionLimit: subscription.monthlyLimit,
       billingResetAt: subscription.periodEnd,
       accountName: metadata.accountName,
-      now: now
+      now: now,
+      orgLimits: metadata.orgLimits
     )
   }
 
-  private func fetchWhoami(apiKey: String) async -> (accountName: String?, orgID: String?) {
+  private func fetchWhoami(apiKey: String) async -> (accountName: String?, orgID: String?, orgLimits: [SpendLimit]) {
     let request = request(
       path: "/alpha/whoami",
       query: [URLQueryItem(name: "limits", value: "1")],
@@ -42,9 +43,29 @@ struct CommandCodeProvider: UsageProvider {
       let data = try await client.fetchData(request)
       let response = try JSONDecoder().decode(WhoamiResponse.self, from: data)
       let accountName = nonEmpty(response.user?.userName) ?? nonEmpty(response.user?.email)
-      return (accountName, nonEmpty(response.org?.id))
+      return (accountName, nonEmpty(response.org?.id), spendLimits(from: response.orgLimits ?? []))
     } catch {
-      return (nil, nil)
+      return (nil, nil, [])
+    }
+  }
+
+  private func spendLimits(from limits: [WhoamiResponse.OrgLimit]) -> [SpendLimit] {
+    limits.enumerated().compactMap { index, raw in
+      guard let limit = raw.limit, let spent = raw.spent else { return nil }
+      let scope = nonEmpty(raw.scope) ?? "org"
+      let modelLabel = nonEmpty(raw.modelLabel) ?? nonEmpty(raw.model)
+      let resetAt = raw.resetAt.flatMap { ISO8601Parser.date(from: $0) }
+      let limitMoney = Money(amount: limit, currency: "USD")
+      return SpendLimit(
+        id: "\(scope):\(raw.model ?? modelLabel ?? "\(index)")",
+        scope: scope,
+        modelLabel: modelLabel,
+        limit: limitMoney,
+        spent: Money(amount: spent, currency: "USD"),
+        isLimited: (raw.exceeded ?? false) || limit <= 0,
+        resetAt: resetAt,
+        resetInterval: nonEmpty(raw.resetInterval)
+      )
     }
   }
 
@@ -94,6 +115,7 @@ struct CommandCodeProvider: UsageProvider {
   private struct WhoamiResponse: Decodable {
     let user: User?
     let org: Org?
+    let orgLimits: [OrgLimit]?
 
     struct User: Decodable {
       let userName: String?
@@ -102,6 +124,33 @@ struct CommandCodeProvider: UsageProvider {
 
     struct Org: Decodable {
       let id: String?
+    }
+
+    struct OrgLimit: Decodable {
+      let scope: String?
+      let model: String?
+      let modelLabel: String?
+      let limit: Decimal?
+      let spent: Decimal?
+      let exceeded: Bool?
+      let resetAt: String?
+      let resetInterval: String?
+
+      private enum CodingKeys: String, CodingKey {
+        case scope, model, modelLabel, limit, spent, exceeded, resetAt, resetInterval
+      }
+
+      init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        scope = (try? container.decodeIfPresent(String.self, forKey: .scope)) ?? nil
+        model = (try? container.decodeIfPresent(String.self, forKey: .model)) ?? nil
+        modelLabel = (try? container.decodeIfPresent(String.self, forKey: .modelLabel)) ?? nil
+        limit = (try? container.decodeIfPresent(Decimal.self, forKey: .limit)) ?? nil
+        spent = (try? container.decodeIfPresent(Decimal.self, forKey: .spent)) ?? nil
+        exceeded = (try? container.decodeIfPresent(Bool.self, forKey: .exceeded)) ?? nil
+        resetAt = (try? container.decodeIfPresent(String.self, forKey: .resetAt)) ?? nil
+        resetInterval = (try? container.decodeIfPresent(String.self, forKey: .resetInterval)) ?? nil
+      }
     }
   }
 

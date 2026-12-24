@@ -7,6 +7,24 @@ struct UsagePresentation {
   let formatters: Formatters
   let moneyFormatter: MoneyFormatter
   let now: Date
+  let showCountdownForecast: Bool
+  let forecasts: [WindowID: UsageForecast]
+
+  init(
+    localization: Localization,
+    formatters: Formatters,
+    moneyFormatter: MoneyFormatter,
+    now: Date,
+    showCountdownForecast: Bool = true,
+    forecasts: [WindowID: UsageForecast] = [:]
+  ) {
+    self.localization = localization
+    self.formatters = formatters
+    self.moneyFormatter = moneyFormatter
+    self.now = now
+    self.showCountdownForecast = showCountdownForecast
+    self.forecasts = forecasts
+  }
 
   func label(_ window: UsageWindow) -> String {
     localization.t(window.id.labelKey)
@@ -68,12 +86,20 @@ struct UsagePresentation {
         pieces.append(localization.t("window.left", [moneyFormatter.string(from: remaining)]))
       }
     }
-    if let resetAt = window.resetAt {
-      pieces.append(localization.t("window.reset", [
-        formatters.resetDate(resetAt, now: now)
-      ]))
+    if let reset = resetText(window) {
+      pieces.append(reset)
+    }
+    if let forecast = forecastText(window) {
+      pieces.append(forecast)
     }
     return pieces
+  }
+
+  func forecastText(_ window: UsageWindow) -> String? {
+    guard showCountdownForecast, let forecast = forecasts[window.id] else { return nil }
+    let seconds = forecast.projectedLimitAt.timeIntervalSince(now)
+    guard seconds > 0 else { return nil }
+    return localization.t("window.forecast", [durationText(seconds)])
   }
 
   func footerText(
@@ -87,9 +113,25 @@ struct UsagePresentation {
 
   func resetText(_ window: UsageWindow) -> String? {
     guard let resetAt = window.resetAt else { return nil }
-    return localization.t("window.reset", [
+    let base = localization.t("window.reset", [
       formatters.resetDate(resetAt, now: now)
     ])
+    guard showCountdownForecast, resetAt > now else { return base }
+    return "\(base) (\(localization.t("window.resetIn", [durationText(resetAt.timeIntervalSince(now))])))"
+  }
+
+  func durationText(_ seconds: TimeInterval) -> String {
+    let totalMinutes = max(1, Int(ceil(seconds / 60)))
+    let days = totalMinutes / 1440
+    let hours = (totalMinutes % 1440) / 60
+    let minutes = totalMinutes % 60
+    if days > 0 {
+      return localization.t("duration.daysHours", [String(days), String(hours)])
+    }
+    if hours > 0 {
+      return localization.t("duration.hoursMinutes", [String(hours), String(minutes)])
+    }
+    return localization.t("duration.minutes", [String(minutes)])
   }
 
   func ringUnit(_ window: UsageWindow) -> String? {

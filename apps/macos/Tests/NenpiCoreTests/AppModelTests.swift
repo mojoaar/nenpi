@@ -309,6 +309,36 @@ struct AppModelTests {
     #expect(keychain.readCount == afterSave)
   }
 
+  @Test @MainActor func testDetailPreferencesLoadAndPersist() throws {
+    let (suite, defaults) = makeDefaults()
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let home = try makeHome()
+    defer { try? FileManager.default.removeItem(at: home) }
+    let make: () -> AppModel = {
+      AppModel(
+        defaults: defaults,
+        keychain: FakeKeychain(),
+        resolver: SystemCredentialResolver(keychain: FakeKeychain(), environment: [:], homeDirectory: home),
+        providers: [],
+        localeDirectory: TestPaths.localesDirectory,
+        now: Date.init,
+        preferredLanguages: ["en-US"]
+      )
+    }
+    let model = make()
+    #expect(model.showExtraCredits)
+    #expect(model.showCountdownForecast)
+    #expect(model.openCodePlan == .auto)
+    model.setShowExtraCredits(false)
+    model.setShowCountdownForecast(false)
+    model.setOpenCodePlan(.goTeams)
+
+    let reloaded = make()
+    #expect(!reloaded.showExtraCredits)
+    #expect(!reloaded.showCountdownForecast)
+    #expect(reloaded.openCodePlan == .goTeams)
+  }
+
   @Test @MainActor func testMissingLocaleDirectoryFallsBackToEmptyEnglishTable() throws {
     let (suite, defaults) = makeDefaults()
     defer { defaults.removePersistentDomain(forName: suite) }

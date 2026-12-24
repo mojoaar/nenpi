@@ -157,6 +157,49 @@ struct CommandCodeProviderTests {
     #expect(snapshot.windows[2].resetAt == ISO8601DateFormatter().date(from: "2027-01-23T10:30:45Z"))
   }
 
+  @Test func whoamiOrgLimitsMapToSpendLimits() async throws {
+    let whoami = Data(#"""
+    {
+      "success": true,
+      "user": { "userName": "mojoaar" },
+      "org": null,
+      "orgLimits": [
+        {
+          "scope": "org",
+          "limit": 1,
+          "spent": 0.01,
+          "exceeded": false,
+          "resetAt": "2027-01-23T10:30:45Z",
+          "resetInterval": "monthly"
+        },
+        {
+          "scope": "model",
+          "model": "claude-sonnet-5-6",
+          "modelLabel": "Claude Sonnet 5.6",
+          "limit": 20,
+          "spent": 4,
+          "exceeded": false,
+          "resetAt": "2027-01-23T10:30:45Z",
+          "resetInterval": "daily"
+        }
+      ]
+    }
+    """#.utf8)
+    let (client, _) = makeClient(whoami: (200, whoami))
+    let snap = try await CommandCodeProvider(client: client)
+      .fetch(credentials: ProviderCredentials(apiKey: "tok", orgID: nil), now: now)
+    let limits = try #require(snap.details?.spendLimits)
+    #expect(limits.count == 2)
+    #expect(limits[0].scope == "org")
+    #expect(limits[0].limit == Money(amount: 1, currency: "USD"))
+    #expect(limits[0].spent == Money(amount: Decimal(string: "0.01")!, currency: "USD"))
+    #expect(limits[0].resetInterval == "monthly")
+    #expect(limits[0].resetAt == ISO8601DateFormatter().date(from: "2027-01-23T10:30:45Z"))
+    #expect(limits[1].scope == "model")
+    #expect(limits[1].modelLabel == "Claude Sonnet 5.6")
+    #expect(limits[1].limit == Money(amount: 20, currency: "USD"))
+  }
+
   @Test func creditsErrorsThrow() async {
     let cases: [(Int, Data, ProviderError)] = [
       (401, Data(), .unauthorized),

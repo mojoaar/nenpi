@@ -12,6 +12,7 @@ import Observation
   public private(set) var lastAttemptAt: Date?
   public private(set) var enabled: Set<ProviderID>
   private var requestGeneration: [ProviderID: Int] = [:]
+  private var previousSnapshots: [ProviderID: ProviderSnapshot]
   private var activeRefreshes = 0
 
   public var isRefreshing: Bool { activeRefreshes > 0 }
@@ -28,7 +29,9 @@ import Observation
     self.now = now
     self.cache = cache
     self.enabled = enabled
-    let cached = cache?.load() ?? [:]
+    let contents = cache?.loadContents() ?? UsageCache.Contents(snapshots: [:], previous: [:])
+    let cached = contents.snapshots
+    self.previousSnapshots = contents.previous
     let current = now()
     let loaded = ProviderID.allCases
       .filter { enabled.contains($0) }
@@ -46,6 +49,11 @@ import Observation
 
   public var summary: UsageSummary {
     UsageSummary.make(cards: cards)
+  }
+
+  public func forecast(for provider: ProviderID) -> [WindowID: UsageForecast] {
+    guard let current = cards.first(where: { $0.provider == provider })?.snapshot else { return [:] }
+    return UsageForecastCalculator.forecasts(current: current, previous: previousSnapshots[provider])
   }
 
   public func refreshAll() async {
@@ -81,6 +89,7 @@ import Observation
       } else {
         cards[index].snapshot = nil
         cards[index].state = .missingCredentials
+        previousSnapshots[id] = nil
       }
       recomputeLastUpdated()
       persistCache()
@@ -100,6 +109,9 @@ import Observation
       guard requestGeneration[id] == generation,
         let currentIndex = cards.firstIndex(where: { $0.provider == id })
       else { return }
+      if let old = cards[currentIndex].snapshot, result.updatedAt > old.updatedAt {
+        previousSnapshots[id] = old
+      }
       cards[currentIndex].snapshot = result
       cards[currentIndex].state = .ok
     } catch {
@@ -148,6 +160,9 @@ import Observation
   public func setEnabled(_ enabled: Set<ProviderID>) async {
     self.enabled = enabled
     cards.removeAll { !enabled.contains($0.provider) }
+    for id in ProviderID.allCases where !enabled.contains(id) {
+      previousSnapshots[id] = nil
+    }
     for id in ProviderID.allCases where enabled.contains(id) {
       if !cards.contains(where: { $0.provider == id }) {
         cards.append(ProviderCardState(provider: id, snapshot: nil, state: .loading))
@@ -173,6 +188,10 @@ import Observation
     for card in cards {
       if let snapshot = card.snapshot { snapshots[card.provider] = snapshot }
     }
-    cache.save(snapshots)
+    var previous: [ProviderID: ProviderSnapshot] = [:]
+    for id in snapshots.keys {
+      if let snapshot = previousSnapshots[id] { previous[id] = snapshot }
+    }
+    cache.save(snapshots, previous: previous)
   }
 }

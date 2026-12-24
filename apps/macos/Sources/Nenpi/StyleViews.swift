@@ -89,13 +89,17 @@ struct FocusWindowsView: View {
   let formatters: Formatters
   let moneyFormatter: MoneyFormatter
   let now: Date
+  let showCountdownForecast: Bool
+  let forecasts: [WindowID: UsageForecast]
 
   private var presentation: UsagePresentation {
     UsagePresentation(
       localization: localization,
       formatters: formatters,
       moneyFormatter: moneyFormatter,
-      now: now
+      now: now,
+      showCountdownForecast: showCountdownForecast,
+      forecasts: forecasts
     )
   }
 
@@ -247,13 +251,17 @@ struct RingsWindowsView: View {
   let formatters: Formatters
   let moneyFormatter: MoneyFormatter
   let now: Date
+  let showCountdownForecast: Bool
+  let forecasts: [WindowID: UsageForecast]
 
   private var presentation: UsagePresentation {
     UsagePresentation(
       localization: localization,
       formatters: formatters,
       moneyFormatter: moneyFormatter,
-      now: now
+      now: now,
+      showCountdownForecast: showCountdownForecast,
+      forecasts: forecasts
     )
   }
 
@@ -305,6 +313,16 @@ struct RingsWindowsView: View {
           .fixedSize(horizontal: false, vertical: true)
           .padding(.top, 2)
       }
+      if let forecast = presentation.forecastText(window) {
+        Text(forecast)
+          .font(.system(size: 8))
+          .foregroundStyle(.secondary)
+          .monospacedDigit()
+          .multilineTextAlignment(.center)
+          .lineLimit(2)
+          .fixedSize(horizontal: false, vertical: true)
+          .padding(.top, 1)
+      }
     }
     .frame(maxWidth: .infinity, alignment: .top)
 
@@ -331,6 +349,8 @@ struct DenseWindowsView: View {
   let formatters: Formatters
   let moneyFormatter: MoneyFormatter
   let now: Date
+  let showCountdownForecast: Bool
+  let forecasts: [WindowID: UsageForecast]
 
   private static let labelWidth: CGFloat = 52
 
@@ -339,7 +359,9 @@ struct DenseWindowsView: View {
       localization: localization,
       formatters: formatters,
       moneyFormatter: moneyFormatter,
-      now: now
+      now: now,
+      showCountdownForecast: showCountdownForecast,
+      forecasts: forecasts
     )
   }
 

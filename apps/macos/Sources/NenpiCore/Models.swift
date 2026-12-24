@@ -67,25 +67,121 @@ public struct UsageWindow: Identifiable, Codable, Equatable, Sendable {
   }
 }
 
+public enum OpenCodePlan: String, CaseIterable, Codable, Sendable {
+  case auto, go, goPlus, goTeams
+
+  public var labelKey: String { "opencode.plan.\(rawValue)" }
+
+  public var badgeText: String? {
+    switch self {
+    case .auto: return nil
+    case .go: return "Go"
+    case .goPlus: return "Go Plus"
+    case .goTeams: return "Go Teams"
+    }
+  }
+}
+
+public struct MoatStatus: Codable, Equatable, Sendable {
+  public let interval: String?
+  public let currentPeriodEnd: Date?
+  public let cancelAtPeriodEnd: Bool
+  public let savings: Money
+
+  public init(interval: String?, currentPeriodEnd: Date?, cancelAtPeriodEnd: Bool, savings: Money) {
+    self.interval = interval
+    self.currentPeriodEnd = currentPeriodEnd
+    self.cancelAtPeriodEnd = cancelAtPeriodEnd
+    self.savings = savings
+  }
+}
+
+public struct SpendLimit: Codable, Equatable, Sendable, Identifiable {
+  public let id: String
+  public let scope: String
+  public let modelLabel: String?
+  public let limit: Money
+  public let spent: Money
+  public let isLimited: Bool
+  public let resetAt: Date?
+  public let resetInterval: String?
+
+  public init(
+    id: String,
+    scope: String,
+    modelLabel: String?,
+    limit: Money,
+    spent: Money,
+    isLimited: Bool,
+    resetAt: Date?,
+    resetInterval: String?
+  ) {
+    self.id = id
+    self.scope = scope
+    self.modelLabel = modelLabel
+    self.limit = limit
+    self.spent = spent
+    self.isLimited = isLimited
+    self.resetAt = resetAt
+    self.resetInterval = resetInterval
+  }
+}
+
+public struct ProviderDetails: Codable, Equatable, Sendable {
+  public let purchasedCredits: Money?
+  public let freeCredits: Money?
+  public let belowThreshold: Bool
+  public let creditThreshold: Money?
+  public let moat: MoatStatus?
+  public let spendLimits: [SpendLimit]
+
+  public init(
+    purchasedCredits: Money? = nil,
+    freeCredits: Money? = nil,
+    belowThreshold: Bool = false,
+    creditThreshold: Money? = nil,
+    moat: MoatStatus? = nil,
+    spendLimits: [SpendLimit] = []
+  ) {
+    self.purchasedCredits = purchasedCredits
+    self.freeCredits = freeCredits
+    self.belowThreshold = belowThreshold
+    self.creditThreshold = creditThreshold
+    self.moat = moat
+    self.spendLimits = spendLimits
+  }
+
+  public var extraCredits: Money? {
+    let purchased = purchasedCredits?.amount ?? 0
+    let free = freeCredits?.amount ?? 0
+    let total = purchased + free
+    guard total > 0 else { return nil }
+    return Money(amount: total, currency: purchasedCredits?.currency ?? freeCredits?.currency ?? "USD")
+  }
+}
+
 public struct ProviderSnapshot: Codable, Equatable, Sendable {
   public let provider: ProviderID
   public let planName: String?
   public let accountName: String?
   public let windows: [UsageWindow]
   public let updatedAt: Date
+  public let details: ProviderDetails?
 
   public init(
     provider: ProviderID,
     planName: String?,
     accountName: String?,
     windows: [UsageWindow],
-    updatedAt: Date
+    updatedAt: Date,
+    details: ProviderDetails? = nil
   ) {
     self.provider = provider
     self.planName = planName
     self.accountName = accountName
     self.windows = windows
     self.updatedAt = updatedAt
+    self.details = details
   }
 }
 

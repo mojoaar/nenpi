@@ -378,12 +378,21 @@ struct PreferencesTests {
     let preferences = AppPreferences(defaults: defaults)
     #expect(preferences.enabledProviders == Set([.commandCode, .openCodeGo]))
     #expect(preferences.language == .system)
+    #expect(preferences.showExtraCredits)
+    #expect(preferences.showCountdownForecast)
+    #expect(preferences.openCodePlan == .auto)
 
     preferences.setEnabled(.openCodeGo, false)
     preferences.setLanguage(.da)
+    preferences.setShowExtraCredits(false)
+    preferences.setShowCountdownForecast(false)
+    preferences.setOpenCodePlan(.goPlus)
 
     let reloaded = AppPreferences(defaults: defaults)
     #expect(reloaded.enabledProviders == Set([.commandCode]))
     #expect(reloaded.language == .da)
+    #expect(!reloaded.showExtraCredits)
+    #expect(!reloaded.showCountdownForecast)
+    #expect(reloaded.openCodePlan == .goPlus)
   }
 }

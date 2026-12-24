@@ -21,6 +21,18 @@ struct AppPreferences {
     defaults.string(forKey: "displayStyle").flatMap(DisplayStyle.init(rawValue:)) ?? .cards
   }
 
+  var showExtraCredits: Bool {
+    defaults.object(forKey: "showExtraCredits") as? Bool ?? true
+  }
+
+  var showCountdownForecast: Bool {
+    defaults.object(forKey: "showCountdownForecast") as? Bool ?? true
+  }
+
+  var openCodePlan: OpenCodePlan {
+    defaults.string(forKey: "openCodePlan").flatMap(OpenCodePlan.init(rawValue:)) ?? .auto
+  }
+
   func setEnabled(_ provider: ProviderID, _ enabled: Bool) {
     defaults.set(enabled, forKey: enabledKey(provider))
   }
@@ -31,6 +43,18 @@ struct AppPreferences {
 
   func setDisplayStyle(_ style: DisplayStyle) {
     defaults.set(style.rawValue, forKey: "displayStyle")
+  }
+
+  func setShowExtraCredits(_ value: Bool) {
+    defaults.set(value, forKey: "showExtraCredits")
+  }
+
+  func setShowCountdownForecast(_ value: Bool) {
+    defaults.set(value, forKey: "showCountdownForecast")
+  }
+
+  func setOpenCodePlan(_ plan: OpenCodePlan) {
+    defaults.set(plan.rawValue, forKey: "openCodePlan")
   }
 
   private func enabledKey(_ provider: ProviderID) -> String {

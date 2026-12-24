@@ -11,15 +11,77 @@ struct CommandCodeMapperTests {
   @Test func planCatalog() {
     #expect(CommandCodePlans.monthlyPool(for: "individual-goat") == money("100"))
     #expect(CommandCodePlans.monthlyPool(for: "go") == money("10"))
+    #expect(CommandCodePlans.monthlyPool(for: "individual-go-v1") == money("10"))
     #expect(CommandCodePlans.monthlyPool(for: "individual-pro") == money("110"))
+    #expect(CommandCodePlans.monthlyPool(for: "individual-pro-v1") == money("80"))
     #expect(CommandCodePlans.monthlyPool(for: "provider") == money("15"))
     #expect(CommandCodePlans.monthlyPool(for: "max") == money("150"))
+    #expect(CommandCodePlans.monthlyPool(for: "individual-max-10x") == money("150"))
     #expect(CommandCodePlans.monthlyPool(for: "ultra") == money("300"))
+    #expect(CommandCodePlans.monthlyPool(for: "individual-max-20x") == money("300"))
     #expect(CommandCodePlans.monthlyPool(for: "teams-pro") == money("40"))
     #expect(CommandCodePlans.monthlyPool(for: "mystery") == nil)
     #expect(CommandCodePlans.displayName(for: "individual-goat") == "GOAT")
     #expect(CommandCodePlans.displayName(for: "go") == "Go")
+    #expect(CommandCodePlans.displayName(for: "individual-max") == "Max 10x")
+    #expect(CommandCodePlans.displayName(for: "individual-ultra") == "Max 20x")
+    #expect(CommandCodePlans.displayName(for: "teams-pro") == "Team Pro")
     #expect(CommandCodePlans.displayName(for: "mystery") == "mystery")
+  }
+
+  @Test func mapsExtrasMoatPlanFallbackAndOrgLimits() throws {
+    let body = Data(#"""
+    {
+      "credits": {
+        "planId": "individual-goat",
+        "monthlyCredits": 55.8062166663,
+        "purchasedCredits": 10.5,
+        "freeCredits": 2.25,
+        "belowThreshold": true,
+        "creditThreshold": 5,
+        "moat": {
+          "interval": "month",
+          "currentPeriodEnd": 1798627858097,
+          "cancelAtPeriodEnd": true,
+          "savingsTotalUsd": 12.34
+        }
+      },
+      "windowLimits": {
+        "fiveHour": { "used": 1, "cap": 14, "exceeded": false, "resetAt": 0 }
+      }
+    }
+    """#.utf8)
+    let orgLimit = SpendLimit(
+      id: "org:1",
+      scope: "org",
+      modelLabel: nil,
+      limit: Money(amount: 1, currency: "USD"),
+      spent: Money(amount: Decimal(string: "0.01")!, currency: "USD"),
+      isLimited: false,
+      resetAt: nil,
+      resetInterval: "monthly"
+    )
+    let snap = try CommandCodeMapper.snapshot(
+      credits: body,
+      planID: nil,
+      subscriptionLimit: nil,
+      billingResetAt: nil,
+      accountName: nil,
+      now: now,
+      orgLimits: [orgLimit]
+    )
+    #expect(snap.planName == "GOAT")
+    let details = try #require(snap.details)
+    #expect(details.extraCredits == money("12.75"))
+    #expect(details.belowThreshold)
+    #expect(details.creditThreshold == money("5"))
+    #expect(details.moat?.interval == "month")
+    #expect(details.moat?.cancelAtPeriodEnd == true)
+    #expect(details.moat?.savings == money("12.34"))
+    #expect(details.moat?.currentPeriodEnd == Date(timeIntervalSince1970: 1_798_627_858.097))
+    #expect(details.spendLimits == [orgLimit])
+    let monthly = try #require(snap.windows.first(where: { $0.id == .monthly }))
+    #expect(monthly.value == .money(used: money("44.1937833337"), cap: money("100"), remaining: money("55.8062166663")))
   }
 
   @Test func liveFixtureMapsAllWindowsForGoat() throws {
