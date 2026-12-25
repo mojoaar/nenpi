@@ -79,7 +79,7 @@ temp build root at `app/outputs/apk/debug/app-debug.apk`.
 
 Requires macOS 14 Sonoma or later. The download is a universal app (Apple
 silicon and Intel), ad-hoc signed, about
-<!-- app-size:start -->3.2 MB<!-- app-size:end -->.
+<!-- app-size:start -->3.3 MB<!-- app-size:end -->.
 
 1. Download `Nenpi-<version>.zip` from [GitHub Releases](https://github.com/mojoaar/nenpi/releases).
 2. Unzip it and move `Nenpi.app` to `/Applications`.
