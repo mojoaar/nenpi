@@ -256,7 +256,7 @@ struct NenpiCardsWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "NenpiCards", provider: StaticWidgetProvider()) { entry in
       WidgetStyleEntryView(entry: entry, style: .cards, selection: nil)
-        .containerBackground(.fill.tertiary, for: .widget)
+        .containerBackground(for: .widget) { WidgetBrandBackground() }
     }
     .configurationDisplayName("Nenpi Cards")
     .description("All enabled providers in the Cards style.")
@@ -268,7 +268,7 @@ struct NenpiDenseWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "NenpiDense", provider: StaticWidgetProvider()) { entry in
       WidgetStyleEntryView(entry: entry, style: .dense, selection: nil)
-        .containerBackground(.fill.tertiary, for: .widget)
+        .containerBackground(for: .widget) { WidgetBrandBackground() }
     }
     .configurationDisplayName("Nenpi Dense")
     .description("All enabled providers in the Dense style.")
@@ -284,7 +284,7 @@ struct NenpiFocusWidget: Widget {
       provider: IntentWidgetProvider()
     ) { entry in
       WidgetStyleEntryView(entry: entry, style: .focus, selection: entry.selection)
-        .containerBackground(.fill.tertiary, for: .widget)
+        .containerBackground(for: .widget) { WidgetBrandBackground() }
     }
     .configurationDisplayName("Nenpi Focus")
     .description("One provider in Focus, or all enabled providers at larger sizes.")
@@ -300,7 +300,7 @@ struct NenpiRingsWidget: Widget {
       provider: IntentWidgetProvider()
     ) { entry in
       WidgetStyleEntryView(entry: entry, style: .rings, selection: entry.selection)
-        .containerBackground(.fill.tertiary, for: .widget)
+        .containerBackground(for: .widget) { WidgetBrandBackground() }
     }
     .configurationDisplayName("Nenpi Rings")
     .description("One provider in Rings, or all enabled providers at larger sizes.")

@@ -151,5 +151,6 @@
   "settings.keysNote": "Lagret kryptert på denne enheten",
   "action.cancel": "Avbryt",
   "action.show": "Vis",
-  "action.hide": "Skjul"
+  "action.hide": "Skjul",
+  "details.extraCreditsAvailable": "Ekstra kreditter tilgjengelig"
 }

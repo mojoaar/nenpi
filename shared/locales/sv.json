@@ -151,5 +151,6 @@
   "settings.keysNote": "Lagras krypterat på den här enheten",
   "action.cancel": "Avbryt",
   "action.show": "Visa",
-  "action.hide": "Dölj"
+  "action.hide": "Dölj",
+  "details.extraCreditsAvailable": "Extra krediter tillgängliga"
 }

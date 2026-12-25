@@ -151,5 +151,6 @@
   "settings.keysNote": "Gemt krypteret på denne enhed",
   "action.cancel": "Annuller",
   "action.show": "Vis",
-  "action.hide": "Skjul"
+  "action.hide": "Skjul",
+  "details.extraCreditsAvailable": "Ekstra kreditter tilgængelige"
 }

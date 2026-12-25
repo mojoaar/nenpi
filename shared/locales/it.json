@@ -151,5 +151,6 @@
   "settings.keysNote": "Salvato crittografato su questo dispositivo",
   "action.cancel": "Annulla",
   "action.show": "Mostra",
-  "action.hide": "Nascondi"
+  "action.hide": "Nascondi",
+  "details.extraCreditsAvailable": "Crediti extra disponibili"
 }

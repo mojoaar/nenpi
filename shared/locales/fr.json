@@ -151,5 +151,6 @@
   "settings.keysNote": "Stocké chiffré sur cet appareil",
   "action.cancel": "Annuler",
   "action.show": "Afficher",
-  "action.hide": "Masquer"
+  "action.hide": "Masquer",
+  "details.extraCreditsAvailable": "Crédits supplémentaires disponibles"
 }

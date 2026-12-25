@@ -151,5 +151,6 @@
   "settings.keysNote": "Verschlüsselt auf diesem Gerät gespeichert",
   "action.cancel": "Abbrechen",
   "action.show": "Anzeigen",
-  "action.hide": "Ausblenden"
+  "action.hide": "Ausblenden",
+  "details.extraCreditsAvailable": "Zusätzliche Credits verfügbar"
 }

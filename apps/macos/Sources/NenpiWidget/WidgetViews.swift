@@ -72,6 +72,7 @@ struct WidgetStyleEntryView: View {
       }
     }
     .widgetURL(URL(string: "nenpi://show"))
+    .environment(\.colorScheme, .dark)
   }
 
   @ViewBuilder
@@ -293,8 +294,12 @@ struct WidgetProviderDetailsView: View {
     }
 
     if entry.settings.showExtraCredits {
-      if showDollars, let extra = details.extraCredits {
-        append(localization.t("details.extraCredits", [money.string(from: extra)]))
+      if let extra = details.extraCredits {
+        if showDollars {
+          append(localization.t("details.extraCredits", [money.string(from: extra)]))
+        } else {
+          append(localization.t("details.extraCreditsAvailable"))
+        }
       }
       if details.belowThreshold {
         append(localization.t("details.lowCredits"), orange: true)
@@ -1016,5 +1021,20 @@ struct WidgetRingItem: View {
       }
     }
     .frame(width: diameter + 10)
+  }
+}
+
+
+struct WidgetBrandBackground: View {
+  var body: some View {
+    LinearGradient(
+      colors: [
+        Color(red: 29.0 / 255.0, green: 95.0 / 255.0, blue: 115.0 / 255.0),
+        Color(red: 15.0 / 255.0, green: 54.0 / 255.0, blue: 69.0 / 255.0),
+        Color(red: 8.0 / 255.0, green: 30.0 / 255.0, blue: 40.0 / 255.0),
+      ],
+      startPoint: .topLeading,
+      endPoint: .bottomTrailing
+    )
   }
 }

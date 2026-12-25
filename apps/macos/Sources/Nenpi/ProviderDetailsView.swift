@@ -14,7 +14,7 @@ struct ProviderDetailsView: View {
 
   private var hasContent: Bool {
     provider == .deepSeek
-      || (showExtraCredits && ((showDollarAmounts && details.extraCredits != nil) || details.belowThreshold))
+      || (showExtraCredits && (details.extraCredits != nil || details.belowThreshold))
       || details.moat != nil
       || !details.spendLimits.isEmpty
   }
@@ -41,11 +41,17 @@ struct ProviderDetailsView: View {
           }
         }
         if showExtraCredits {
-          if showDollarAmounts, let extra = details.extraCredits {
-            Text(localization.t("details.extraCredits", [moneyFormatter.string(from: extra)]))
-              .font(.caption2)
-              .foregroundStyle(.secondary)
-              .monospacedDigit()
+          if let extra = details.extraCredits {
+            if showDollarAmounts {
+              Text(localization.t("details.extraCredits", [moneyFormatter.string(from: extra)]))
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+            } else {
+              Text(localization.t("details.extraCreditsAvailable"))
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+            }
           }
           if details.belowThreshold {
             Text(localization.t("details.lowCredits"))

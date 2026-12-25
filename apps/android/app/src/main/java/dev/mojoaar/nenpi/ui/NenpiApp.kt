@@ -689,8 +689,12 @@ private fun ProviderDetailsContent(
     }
     if (settings.showExtraCredits) {
         val extra = details.extraCredits
-        if (extra != null && (provider != ProviderId.COMMAND_CODE || showDollars)) {
-            lines += loc.t("details.extraCredits", formatMoney(extra))
+        if (extra != null) {
+          if (provider != ProviderId.COMMAND_CODE || showDollars) {
+              lines += loc.t("details.extraCredits", formatMoney(extra))
+          } else {
+            lines += loc.t("details.extraCreditsAvailable")
+          }
         }
         if (details.belowThreshold) lines += loc.t("details.lowCredits")
     }
