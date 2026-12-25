@@ -19,20 +19,20 @@ the top of the future web page, on the README, and in marketing material.
 
 ## Mark
 
-The marketing mark is a deep petrol-blue squircle with a golden-orange flame
-cut-out, so the petrol background shows through the flame's inner shape.
+The marketing mark is a deep petrol-blue squircle with a solid golden-orange
+flame silhouette matching the menu-bar icon. There is no inner cut-out.
 
 | Element | Value |
 | --- | --- |
 | Background | Radial gradient `#1d5f73` at 30% 12% → `#0f3645` at 55% → `#081e28` |
-| Flame | Gradient `#ffe9a8` → `#ffb02e` at 50% → `#ff6a00` |
+| Flame | Solid golden-orange silhouette matching the menu-bar flame; gradient `#ffe9a8` → `#ffb02e` at 50% → `#ff6a00` |
 | App icon canvas | 1024×1024, rounded square inset ~824×824, corner radius 185, transparent outside |
-| Flame size | Flame viewport ~66% of the squircle |
+| Flame size | Flame height ~68% of the squircle |
 
 ### Variants
 
 - **Marketing mark:** `shared/branding/nenpi-mark.svg` plus generated PNGs and
-  favicon. Always on the petrol-blue squircle.
+  favicon. Always on the petrol-blue squircle with the solid flame silhouette.
 - **Menu-bar icon:** solid monochrome flame silhouette only, no cut-out
   (`shared/branding/nenpi-menubar.svg`, exported as a 20×20 pt vector PDF).
   Use as a macOS template image so it adapts to light and dark menu bars.
@@ -70,4 +70,6 @@ cut-out, so the petrol background shows through the flame's inner shape.
 
 Run `scripts/export-branding.sh` locally after changing an SVG master. It needs
 `rsvg-convert`, `iconutil`, and `python3` (standard library only, to pack the
-favicon). Generated outputs are committed so CI never runs the exporter.
+favicon). Generated outputs are committed so CI never runs the exporter. The
+exporter also copies the generated marketing mark, favicon, and social preview
+into `site/assets/` so the website stays in sync with the brand masters.

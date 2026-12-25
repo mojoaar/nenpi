@@ -66,6 +66,9 @@ bash scripts/export-branding.sh   # only when branding SVGs change; needs rsvg-c
 - Never hand-edit `CHANGELOG.md`. Tags are `vX.Y.Z`.
 - After a version bump, run `python3 scripts/site-config.py` so the static site
   header version and JSON-LD `softwareVersion` follow `version.txt`.
+- After building the release zip, run `python3 scripts/app-size.py` to sync the
+  download-size claim in `site/index.html` and `README.md`, then verify with
+  `python3 scripts/app-size.py --check`.
 - Release artifacts come from GitHub Releases only: no App Store, no Sparkle.
 - GitHub-hosted macOS runners can queue indefinitely. If the `Release` workflow
   does not attach the zip, build locally with `bash apps/macos/scripts/build-app.sh`,

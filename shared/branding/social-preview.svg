@@ -10,16 +10,12 @@
       <stop offset="0.5" stop-color="#ffb02e"/>
       <stop offset="1" stop-color="#ff6a00"/>
     </linearGradient>
-    <mask id="flame-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
-      <rect width="24" height="24" fill="#fff"/>
-      <path d="M11.9 13.9c1 .5 1.7 1.4 1.7 2.6 0 1.3-1 2.3-2.2 2.3s-2.2-1-2.2-2.3c0-1.1.8-1.9 2.7-2.6z" fill="#000"/>
-    </mask>
   </defs>
   <rect width="1280" height="640" fill="url(#bg)"/>
   <g transform="translate(116 180) scale(0.2734375)">
     <rect x="100" y="100" width="824" height="824" rx="185" fill="#0b2935"/>
-    <g transform="translate(240.08 240.08) scale(22.66)">
-      <path mask="url(#flame-cutout)" fill="url(#flame)" d="M12.3 2.4c.3 2.9 2.7 4.3 4 6.6.7 1.3 1.1 2.8 1 4.3a5.4 5.4 0 0 1-5.5 5.2 5.5 5.5 0 0 1-5.6-5.4c0-1.8.9-3.3 2.3-4.4.2.9.7 1.6 1.4 1.9.2-3 .8-5.8 2.4-8.2z"/>
+    <g transform="translate(100.750 144.500) scale(35.000)">
+      <path  fill="url(#flame)" d="M12.3 2.4c.3 2.9 2.7 4.3 4 6.6.7 1.3 1.1 2.8 1 4.3a5.4 5.4 0 0 1-5.5 5.2 5.5 5.5 0 0 1-5.6-5.4c0-1.8.9-3.3 2.3-4.4.2.9.7 1.6 1.4 1.9.2-3 .8-5.8 2.4-8.2z"/>
     </g>
   </g>
   <text x="438" y="316" font-family="'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="148" font-weight="700" letter-spacing="-4" fill="#f5fbfc">Nenpi</text>

@@ -62,4 +62,11 @@ for size in 16 32 128 256 512; do
 done
 iconutil -c icns -o "$RESOURCES/AppIcon.icns" "$iconset"
 
+mkdir -p site/assets
+cp "$BRAND/nenpi-mark.svg" site/assets/nenpi-mark.svg
+cp "$BRAND/nenpi-mark-32.png" site/assets/nenpi-mark-32.png
+cp "$BRAND/nenpi-mark-512.png" site/assets/nenpi-mark-512.png
+cp "$BRAND/favicon.ico" site/assets/favicon.ico
+cp "$BRAND/social-preview.png" site/assets/social-preview.png
+
 echo "Branding assets exported."
