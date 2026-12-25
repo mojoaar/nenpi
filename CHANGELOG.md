@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/mojoaar/nenpi/compare/v0.11.0...v0.12.0) (2026-12-25)
+
+
+### Features
+
+* **widgets:** add desktop and Notification Center widgets ([bf9adce](https://github.com/mojoaar/nenpi/commit/bf9adce6a88d1a03a99adcd4ed58ce8f50e92483))
+
 ## [0.11.0](https://github.com/mojoaar/nenpi/compare/v0.10.0...v0.11.0) (2026-12-24)
 
 
