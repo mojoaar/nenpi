@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/mojoaar/nenpi/compare/v0.12.0...v0.13.0) (2026-12-25)
+
+
+### Features
+
+* **brand:** update app icon and sync download size claims ([091f5c5](https://github.com/mojoaar/nenpi/commit/091f5c586a4a5efc0217f8f00629842f7cdc92b9))
+
 ## [0.12.0](https://github.com/mojoaar/nenpi/compare/v0.11.0...v0.12.0) (2026-12-25)
 
 
