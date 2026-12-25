@@ -11,7 +11,8 @@ concept: a menu-bar glance at how fast your AI coding plans are burning.
 
 Nenpi lives in the macOS menu bar as one plain flame icon. Left-click it for a
 popover with your providers' usage; right-click it for Settings… and Quit
-Nenpi. It reads the remote APIs directly from stored credentials, so it works
+Nenpi. It also ships desktop and Notification Center widgets in the same four
+styles. It reads the remote APIs directly from stored credentials, so it works
 whether or not OpenCode is running.
 
 Providers: **Command Code** (Go, GOAT, Pro, Max, and other plans),
@@ -26,6 +27,25 @@ fuel gauge per window), or **Dense** (flat compact list). Every style keeps
 the same values, reset times and error states, and follows light and dark mode.
 
 ![Nenpi display styles: Cards, Focus, Rings and Dense with DeepSeek API balance](docs/screenshots/display-styles.png)
+
+## Widgets
+
+Nenpi also ships four macOS widgets for the desktop and Notification Center:
+**Nenpi Cards**, **Nenpi Focus**, **Nenpi Rings**, and **Nenpi Dense**. Add
+each style separately from the widget gallery in small, medium, or large.
+
+![Nenpi widgets in Cards, Focus, Rings, and Dense styles](docs/screenshots/widgets.png)
+
+- Small Focus and Rings widgets can follow the most urgent provider
+  automatically or pin a specific provider in the widget configuration.
+- Small Cards and Dense widgets summarize all enabled providers; medium and
+  large widgets show all enabled providers in that style.
+- Widgets respect enabled providers, language, the percentage-only Command
+  Code toggle, extra credits, countdown forecasts, and DeepSeek balance and
+  rate details. Click a widget to open the Nenpi popover.
+- Widget timelines refresh about every 15 minutes, use cached snapshots when
+  a provider cannot refresh, and reload when app settings or credentials
+  change.
 
 ## Install
 
@@ -45,7 +65,12 @@ silicon and Intel), ad-hoc signed.
 ## Credentials
 
 Keys stay in the macOS Keychain, or in the Command Code CLI's own auth file.
-Nenpi never writes keys to preferences, logs or disk fixtures.
+Nenpi never writes keys to preferences, logs or disk fixtures. Widget
+extensions can read only the login Keychain, so when Nenpi uses a credential
+from the Command Code auth file or environment variables, the menu-bar app
+mirrors it into a widget-only Keychain account under
+`dev.mojoaar.nenpi.widget-shared`. Keychain entries take precedence, and the
+mirror is refreshed with the source and cleared when it disappears.
 
 - **Command Code** — Nenpi finds `~/.commandcode/auth.json` automatically if
   you use the Command Code CLI. It also reads `COMMAND_CODE_API_KEY` from the
@@ -72,6 +97,10 @@ extra credits, and countdown forecasts.
 - Refreshes at launch, on opening the popover if data is older than 60
   seconds, every 60 seconds while the popover stays open, and on the refresh
   button.
+- Widgets refresh on their own WidgetKit timelines and reload when display
+  settings, enabled providers, or credentials change. They use the same cached
+  snapshots and show missing-key, stale, and error states when a provider
+  cannot refresh.
 - Optional **Limit notifications** refresh about every 15 minutes while Nenpi
   is running, warn at 90%, notify at 100%, and schedule reset notifications.
   Off by default.
@@ -103,7 +132,8 @@ bash apps/macos/scripts/build-app.sh
 ```
 
 The second command builds a universal release and writes
-`dist/Nenpi-<version>.zip` plus `dist/Nenpi.app`. Tests use Swift Testing.
+`dist/Nenpi-<version>.zip` plus `dist/Nenpi.app`, including the `NenpiWidget`
+app extension and its App Intents metadata. Tests use Swift Testing.
 
 ## Landing page
 

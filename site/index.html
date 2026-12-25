@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nenpi - AI plan burn rate in your macOS menu bar</title>
-  <meta name="description" content="Nenpi is a tiny macOS menu-bar app showing Command Code and OpenCode Go usage and DeepSeek API balance at a glance. Usage history, forecasts, 8 languages, Keychain-stored keys.">
+  <meta name="description" content="Nenpi is a tiny macOS menu-bar app and desktop widget set showing Command Code and OpenCode Go usage and DeepSeek API balance at a glance. Usage history, forecasts, 8 languages, Keychain-stored keys.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#081e28">
   <link rel="canonical" href="https://nenpi.johansen.foo/">
@@ -18,7 +18,7 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://nenpi.johansen.foo/">
   <meta property="og:title" content="Nenpi - AI plan burn rate in your macOS menu bar">
-  <meta property="og:description" content="A tiny macOS menu-bar app for your Command Code, OpenCode Go, and DeepSeek API limits and balances. Usage history, forecasts, 8 languages, native SwiftUI, MIT open source.">
+  <meta property="og:description" content="A tiny macOS menu-bar app and desktop widgets for your Command Code, OpenCode Go, and DeepSeek API limits and balances. Usage history, forecasts, 8 languages, native SwiftUI, MIT open source.">
   <meta property="og:image" content="https://nenpi.johansen.foo/assets/social-preview.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1280">
@@ -26,7 +26,7 @@
   <meta property="og:image:alt" content="Nenpi macOS menu-bar app showing Command Code and OpenCode Go usage plus DeepSeek API balance in Cards, Focus, Rings and Dense styles.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Nenpi - AI plan burn rate in your macOS menu bar">
-  <meta name="twitter:description" content="A tiny macOS menu-bar app for your Command Code, OpenCode Go, and DeepSeek API limits and balances.">
+  <meta name="twitter:description" content="A tiny macOS menu-bar app and desktop widgets for your Command Code, OpenCode Go, and DeepSeek API limits and balances.">
   <meta name="twitter:image" content="https://nenpi.johansen.foo/assets/social-preview.png">
   <meta name="twitter:image:alt" content="Nenpi macOS menu-bar app showing Command Code and OpenCode Go usage plus DeepSeek API balance in Cards, Focus, Rings and Dense styles.">
   <link rel="stylesheet" href="styles.css">
@@ -36,7 +36,7 @@
     "@type": "SoftwareApplication",
     "name": "Nenpi",
     "url": "https://nenpi.johansen.foo/",
-    "description": "A tiny macOS menu-bar app showing Command Code and OpenCode Go usage and DeepSeek API balance at a glance. Usage history, forecasts, 8 languages, Keychain-stored keys, four display styles, MIT open source.",
+    "description": "A tiny macOS menu-bar app showing Command Code and OpenCode Go usage and DeepSeek API balance at a glance. Usage history, forecasts, 8 languages, Keychain-stored keys, four display styles, desktop widgets, MIT open source.",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "macOS 14.0 or later",
     "softwareVersion": "0.11.0",
@@ -73,6 +73,7 @@
       </a>
       <nav class="header-nav" aria-label="Primary">
         <a href="#styles">Styles</a>
+        <a href="#widgets">Widgets</a>
         <a href="#features">Features</a>
         <a href="#install">Install</a>
         <a class="nav-github" href="https://github.com/mojoaar/nenpi" rel="noopener">
@@ -92,7 +93,7 @@
           <p class="lede">
             A tiny macOS menu-bar app that keeps your Command Code, OpenCode Go, and
             DeepSeek API limits and balances one left-click away. Direct remote APIs.
-            Keychain-stored keys. Usage history and opt-in limit alerts.
+            Keychain-stored keys. Usage history, opt-in limit alerts, and desktop widgets.
           </p>
           <div class="cta-row">
             <a class="btn btn-primary" href="https://github.com/mojoaar/nenpi/releases/latest" rel="noopener">
@@ -556,6 +557,247 @@
       </div>
     </section>
 
+    <section id="widgets" class="section widgets-section">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Desktop &amp; Notification Center</p>
+          <h2>Widgets for a glance without opening the app.</h2>
+          <p class="section-sub">
+            Add Nenpi to the macOS widget gallery in any of the same four styles.
+            Each style comes in small, medium and large, respects your enabled
+            providers and settings, and opens the popover when clicked.
+          </p>
+        </div>
+
+        <div class="widget-board" role="img" aria-label="Nenpi desktop widgets in Cards, Focus, Rings and Dense styles showing Command Code, OpenCode Go and DeepSeek API">
+          <div class="widget-grid">
+            <article class="widget-tile">
+              <div class="widget-tile-title">
+                <span>Nenpi Cards</span>
+                <span class="widget-tile-badge">Cards</span>
+              </div>
+              <div class="widget-mock">
+                <div class="widget-top">
+                  <span class="widget-brand"><img src="assets/nenpi-mark.svg" alt="" class="widget-mark"> Nenpi</span>
+                  <span class="widget-updated">Updated 15:38</span>
+                </div>
+                <div class="widget-cards-list">
+                  <div class="widget-card-row">
+                    <div class="widget-provider-line">
+                      <span class="widget-dot is-warning"></span>
+                      <span class="widget-provider-name">Command Code</span>
+                      <span class="widget-pill">GOAT</span>
+                    </div>
+                    <div class="widget-row">
+                      <span>5-hour</span>
+                      <span class="widget-bar"><i class="is-warning" style="width:92%"></i></span>
+                      <strong>92%</strong>
+                    </div>
+                    <div class="widget-row">
+                      <span>Monthly</span>
+                      <span class="widget-bar"><i class="is-normal" style="width:64%"></i></span>
+                      <strong>64%</strong>
+                    </div>
+                  </div>
+                  <div class="widget-card-row">
+                    <div class="widget-provider-line">
+                      <span class="widget-dot is-normal"></span>
+                      <span class="widget-provider-name">OpenCode Go</span>
+                      <span class="widget-pill">Go</span>
+                    </div>
+                    <div class="widget-row">
+                      <span>5-hour</span>
+                      <span class="widget-bar"><i class="is-normal" style="width:33%"></i></span>
+                      <strong>33%</strong>
+                    </div>
+                    <div class="widget-row">
+                      <span>Weekly</span>
+                      <span class="widget-bar"><i class="is-normal" style="width:58%"></i></span>
+                      <strong>58%</strong>
+                    </div>
+                  </div>
+                  <div class="widget-card-row">
+                    <div class="widget-provider-line">
+                      <span class="widget-dot is-blue"></span>
+                      <span class="widget-provider-name">DeepSeek API</span>
+                    </div>
+                    <div class="widget-balance-line">
+                      <span class="widget-coin">$12.50</span>
+                      <span class="widget-balance-copy">
+                        <strong>USD balance</strong>
+                        <small>Off-peak now · peak in 9h 22m</small>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="widget-tile">
+              <div class="widget-tile-title">
+                <span>Nenpi Focus</span>
+                <span class="widget-tile-badge">Focus</span>
+              </div>
+              <div class="widget-mock widget-mock-focus">
+                <div class="widget-top">
+                  <span class="widget-brand"><img src="assets/nenpi-mark.svg" alt="" class="widget-mark"> Nenpi</span>
+                  <span class="widget-auto">Auto · Command Code</span>
+                </div>
+                <div class="widget-focus-main">
+                  <svg class="widget-ring" viewBox="0 0 60 60" width="56" height="56" aria-hidden="true">
+                    <circle cx="30" cy="30" r="27.5" class="widget-ring-track" stroke-width="5"/>
+                    <circle cx="30" cy="30" r="27.5" class="widget-ring-fill widget-ring-warning" stroke-width="5" stroke-dasharray="172.79 172.79" stroke-dashoffset="13.82" transform="rotate(-90 30 30)"/>
+                    <text x="30" y="31" class="widget-ring-num" text-anchor="middle">92%</text>
+                    <text x="30" y="38" class="widget-ring-unit" text-anchor="middle">used</text>
+                  </svg>
+                  <div>
+                    <p class="widget-focus-kicker">Command Code · GOAT</p>
+                    <p class="widget-focus-title">Almost at limit</p>
+                    <p class="widget-focus-sub">5-hour · 92% · resets 17:00</p>
+                  </div>
+                </div>
+                <div class="widget-focus-extras">
+                  <div class="widget-extra-row">
+                    <span class="widget-dot is-normal"></span>
+                    <span>OpenCode Go</span>
+                    <span>5-hour 33%</span>
+                    <span class="widget-bar"><i class="is-normal" style="width:33%"></i></span>
+                  </div>
+                  <div class="widget-extra-row">
+                    <span class="widget-dot is-blue"></span>
+                    <span>DeepSeek API</span>
+                    <span>USD balance</span>
+                    <span class="widget-coin-sm">$12.50</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="widget-tile">
+              <div class="widget-tile-title">
+                <span>Nenpi Rings</span>
+                <span class="widget-tile-badge">Rings</span>
+              </div>
+              <div class="widget-mock widget-mock-rings">
+                <div class="widget-top">
+                  <span class="widget-brand"><img src="assets/nenpi-mark.svg" alt="" class="widget-mark"> Nenpi</span>
+                  <span class="widget-updated">Updated 15:38</span>
+                </div>
+                <div class="widget-rings">
+                  <div class="widget-ring-item">
+                    <svg class="widget-ring" viewBox="0 0 60 60" width="58" height="58" aria-hidden="true">
+                      <circle cx="30" cy="30" r="27.5" class="widget-ring-track" stroke-width="5"/>
+                      <circle cx="30" cy="30" r="27.5" class="widget-ring-fill widget-ring-warning" stroke-width="5" stroke-dasharray="172.79 172.79" stroke-dashoffset="13.82" transform="rotate(-90 30 30)"/>
+                      <text x="30" y="31" class="widget-ring-num" text-anchor="middle">92%</text>
+                      <text x="30" y="38" class="widget-ring-unit" text-anchor="middle">used</text>
+                    </svg>
+                    <p class="widget-ring-label">5-hour</p>
+                    <p class="widget-ring-provider">Command Code</p>
+                  </div>
+                  <div class="widget-ring-item">
+                    <svg class="widget-ring" viewBox="0 0 60 60" width="58" height="58" aria-hidden="true">
+                      <circle cx="30" cy="30" r="27.5" class="widget-ring-track" stroke-width="5"/>
+                      <circle cx="30" cy="30" r="27.5" class="widget-ring-fill widget-ring-normal" stroke-width="5" stroke-dasharray="172.79 172.79" stroke-dashoffset="72.57" transform="rotate(-90 30 30)"/>
+                      <text x="30" y="31" class="widget-ring-num" text-anchor="middle">58%</text>
+                      <text x="30" y="38" class="widget-ring-unit" text-anchor="middle">used</text>
+                    </svg>
+                    <p class="widget-ring-label">Weekly</p>
+                    <p class="widget-ring-provider">OpenCode Go</p>
+                  </div>
+                  <div class="widget-ring-item">
+                    <svg class="widget-ring" viewBox="0 0 60 60" width="58" height="58" aria-hidden="true">
+                      <circle cx="30" cy="30" r="30" class="widget-ring-coin"/>
+                      <text x="30" y="33.5" class="widget-ring-coin-num" text-anchor="middle">$12.50</text>
+                    </svg>
+                    <p class="widget-ring-label">USD balance</p>
+                    <p class="widget-ring-provider">DeepSeek API</p>
+                    <p class="widget-ring-note">Off-peak · peak in 9h 22m</p>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="widget-tile">
+              <div class="widget-tile-title">
+                <span>Nenpi Dense</span>
+                <span class="widget-tile-badge">Dense</span>
+              </div>
+              <div class="widget-mock widget-mock-dense">
+                <div class="widget-top">
+                  <span class="widget-brand"><img src="assets/nenpi-mark.svg" alt="" class="widget-mark"> Nenpi</span>
+                  <span class="widget-updated">Updated 15:38</span>
+                </div>
+                <div class="widget-dense-provider">
+                  <div class="widget-provider-line">
+                    <span class="widget-dot is-warning"></span>
+                    <span class="widget-provider-name">Command Code</span>
+                    <span class="widget-pill">GOAT</span>
+                  </div>
+                  <div class="widget-dense-row">
+                    <span>5-hour</span>
+                    <span class="widget-bar"><i class="is-warning" style="width:92%"></i></span>
+                    <strong>92%</strong>
+                  </div>
+                  <div class="widget-dense-row">
+                    <span>Monthly</span>
+                    <span class="widget-bar"><i class="is-normal" style="width:64%"></i></span>
+                    <strong>64%</strong>
+                  </div>
+                </div>
+                <div class="widget-dense-divider"></div>
+                <div class="widget-dense-provider">
+                  <div class="widget-provider-line">
+                    <span class="widget-dot is-normal"></span>
+                    <span class="widget-provider-name">OpenCode Go</span>
+                    <span class="widget-pill">Go</span>
+                  </div>
+                  <div class="widget-dense-row">
+                    <span>5-hour</span>
+                    <span class="widget-bar"><i class="is-normal" style="width:33%"></i></span>
+                    <strong>33%</strong>
+                  </div>
+                  <div class="widget-dense-row">
+                    <span>Weekly</span>
+                    <span class="widget-bar"><i class="is-normal" style="width:58%"></i></span>
+                    <strong>58%</strong>
+                  </div>
+                </div>
+                <div class="widget-dense-divider"></div>
+                <div class="widget-dense-provider">
+                  <div class="widget-provider-line">
+                    <span class="widget-dot is-blue"></span>
+                    <span class="widget-provider-name">DeepSeek API</span>
+                  </div>
+                  <div class="widget-balance-line">
+                    <span class="widget-coin">$12.50</span>
+                    <span class="widget-balance-copy">
+                      <strong>USD balance</strong>
+                      <small>Off-peak now · peak in 9h 22m</small>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="widget-notes">
+          <article class="widget-note">
+            <h3>Four gallery widgets</h3>
+            <p>Search for <strong>Nenpi Cards</strong>, <strong>Nenpi Focus</strong>, <strong>Nenpi Rings</strong>, or <strong>Nenpi Dense</strong>. Every placed widget picks its own style, so your desktop can mix them.</p>
+          </article>
+          <article class="widget-note">
+            <h3>Small, medium, or large</h3>
+            <p>Small Cards and Dense widgets summarize all enabled providers. Small Focus and Rings widgets show one provider: automatic picks the most urgent, or pin a specific provider in each widget. Medium and large show all enabled providers.</p>
+          </article>
+          <article class="widget-note">
+            <h3>Your settings, your limits</h3>
+            <p>Widgets follow the app's language, enabled providers, percentage-only Command Code toggle, forecasts, and DeepSeek rate countdown. Click any widget to open the Nenpi popover.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <section id="features" class="section">
       <div class="wrap">
         <div class="section-head">
@@ -648,7 +890,7 @@
         <a href="https://www.buymeacoffee.com/mojoaar" rel="noopener">Buy me a coffee</a>
       </nav>
       <div class="footer-meta">
-        <p>Built with ❤️ &amp; 🤖 by Morten Johansen</p>
+        <p>Built with ❤️ &amp; 🤖 by <a href="https://johansen.foo" target="_blank" rel="noopener noreferrer">Morten Johansen</a></p>
       </div>
     </div>
   </footer>
