@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.14.0](https://github.com/mojoaar/nenpi/compare/v0.13.0...v0.14.0) (2026-12-25)
+
+
+### Features
+
+* **android:** add usage dashboard widgets and provider settings ([8684e1e](https://github.com/mojoaar/nenpi/commit/8684e1ea9c11e9dffb77d1d14e0155255058e00e))
+
+
+### Bug Fixes
+
+* **keychain:** make widget mirror and settings writes idempotent ([1c92aed](https://github.com/mojoaar/nenpi/commit/1c92aedfb554dd3b3b3b69923acdf2cb45ad9625))
+* **widgets:** use brand background and show extra credits with dollars off ([24ab9cb](https://github.com/mojoaar/nenpi/commit/24ab9cb58b683fabdf75b41a0b1394f6013cc07c))
+
 ## [0.13.0](https://github.com/mojoaar/nenpi/compare/v0.12.0...v0.13.0) (2026-12-25)
 
 
