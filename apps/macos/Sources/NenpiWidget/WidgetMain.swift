@@ -156,34 +156,18 @@ enum WidgetSampleData {
 
 @MainActor
 func loadWidgetEntry(date: Date, selection: ProviderID?) async -> WidgetEntry {
-  let settings = WidgetSharedSettings.load()
+  let publishedState = WidgetSharedFileStore().load()
+  let settings = publishedState?.settings ?? WidgetSharedSettings()
   let localization = widgetLocalization(for: settings)
-  let store = WidgetUsageFactory.makeStore(
-    enabled: settings.enabledSet,
-    cacheFileURL: WidgetCacheLocation.defaultFileURL(),
-    now: { date }
-  )
-  let initialCards = store.cards
-  await store.refreshAll()
-  let cards = WidgetCachedSnapshotPreserver.preserve(
-    previous: initialCards,
-    current: store.cards
-  ).filter { settings.enabledSet.contains($0.provider) }
-  if cards != store.cards.filter({ settings.enabledSet.contains($0.provider) }),
-    let cacheURL = WidgetCacheLocation.defaultFileURL()
-  {
-    let snapshots = Dictionary(
-      uniqueKeysWithValues: cards.compactMap { card in card.snapshot.map { (card.provider, $0) } }
-    )
-    WidgetCacheLocation.save(snapshots: snapshots, to: cacheURL)
-  }
+  let publishedCards = (publishedState?.cards ?? [])
+    .filter { settings.enabledSet.contains($0.provider) }
   var forecasts: [ProviderID: [WindowID: UsageForecast]] = [:]
-  for card in cards {
-    forecasts[card.provider] = store.forecast(for: card.provider)
+  for card in publishedCards {
+    forecasts[card.provider] = card.forecasts
   }
   return WidgetEntry(
     date: date,
-    cards: cards,
+    cards: publishedCards.map(\.card),
     settings: settings,
     localization: localization,
     forecasts: forecasts,

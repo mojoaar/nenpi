@@ -94,12 +94,10 @@ silicon and Intel), ad-hoc signed, about
 ## Credentials
 
 Keys stay in the macOS Keychain, or in the Command Code CLI's own auth file.
-Nenpi never writes keys to preferences, logs or disk fixtures. Widget
-extensions can read only the login Keychain, so when Nenpi uses a credential
-from the Command Code auth file or environment variables, the menu-bar app
-mirrors it into a widget-only Keychain account under
-`dev.mojoaar.nenpi.widget-shared`. Keychain entries take precedence, and the
-mirror is refreshed with the source and cleared when it disappears.
+Nenpi never writes keys to preferences, logs, disk fixtures or the shared
+widget state. Widgets read only the host-published
+`/Users/Shared/Nenpi/widget-state.json`, which contains settings and usage
+cards without credentials; widgets do not access the Keychain.
 
 - **Command Code** — Nenpi finds `~/.commandcode/auth.json` automatically if
   you use the Command Code CLI. It also reads `COMMAND_CODE_API_KEY` from the

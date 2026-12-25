@@ -373,6 +373,9 @@ struct AppModelTests {
     let home = try makeHome()
     defer { try? FileManager.default.removeItem(at: home) }
     let keychain = FakeKeychain()
+    let widgetDirectory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    defer { try? FileManager.default.removeItem(at: widgetDirectory) }
+    let widgetStore = WidgetSharedFileStore(directory: widgetDirectory)
     let model = AppModel(
       defaults: defaults,
       keychain: keychain,
@@ -380,10 +383,10 @@ struct AppModelTests {
       providers: [],
       localeDirectory: TestPaths.localesDirectory,
       now: Date.init,
-      preferredLanguages: ["en-US"]
+      preferredLanguages: ["en-US"], widgetFileStore: widgetStore
     )
 
-    #expect(WidgetSharedSettings.load(keychain: keychain) == WidgetSharedSettings())
+    #expect(widgetStore.load()?.settings == WidgetSharedSettings())
     var callbacks = 0
     model.onWidgetSettingsChanged = { callbacks += 1 }
 
@@ -395,7 +398,7 @@ struct AppModelTests {
     model.setEnabled(.deepSeek, true)
     model.setEnabled(.openCodeGo, false)
 
-    let updated = WidgetSharedSettings.load(keychain: keychain)
+    let updated = try #require(widgetStore.load()?.settings)
     #expect(updated.language == AppLanguage.da.rawValue)
     #expect(updated.enabledSet == [.commandCode, .deepSeek])
     #expect(!updated.showExtraCredits)
@@ -403,6 +406,8 @@ struct AppModelTests {
     #expect(updated.openCodePlan == .go)
     #expect(!updated.showCommandCodeDollars)
     #expect(callbacks == 7)
+    #expect(keychain.saveCount == 0)
+    #expect(keychain.values.isEmpty)
 
     #expect(model.saveKey(" secret-key ", for: .deepSeek))
     #expect(callbacks == 8)

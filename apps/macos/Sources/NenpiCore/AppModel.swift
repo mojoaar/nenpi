@@ -21,6 +21,7 @@ import Observation
   private let resolver: any CredentialResolver
   private let localeDirectory: URL
   private let preferredLanguages: [String]
+  private let widgetFileStore: WidgetSharedFileStore?
 
   public var onWidgetSettingsChanged: (() -> Void)?
 
@@ -30,10 +31,8 @@ import Observation
     localeDirectory: URL,
     now: @escaping () -> Date = Date.init
   ) {
-    let resolver = WidgetCredentialMirroringResolver(
-      base: SystemCredentialResolver(keychain: keychain),
-      keychain: keychain
-    )
+    let resolver = SystemCredentialResolver(keychain: keychain)
+    let widgetFileStore = WidgetSharedFileStore()
     let cache = UsageCache.defaultFileURL().map(UsageCache.init(fileURL:))
     let history = UsageHistoryStore.defaultFileURL().map(UsageHistoryStore.init(fileURL:))
     self.init(
@@ -49,7 +48,8 @@ import Observation
       now: now,
       preferredLanguages: Locale.preferredLanguages,
       cache: cache,
-      history: history
+      history: history,
+      widgetFileStore: widgetFileStore
     )
   }
 
@@ -62,7 +62,8 @@ import Observation
     now: @escaping () -> Date,
     preferredLanguages: [String],
     cache: UsageCache? = nil,
-    history: UsageHistoryStore? = nil
+    history: UsageHistoryStore? = nil,
+    widgetFileStore: WidgetSharedFileStore? = nil
   ) {
     let preferences = AppPreferences(defaults: defaults)
     let language = preferences.language
@@ -72,6 +73,7 @@ import Observation
     self.resolver = resolver
     self.localeDirectory = localeDirectory
     self.preferredLanguages = preferredLanguages
+    self.widgetFileStore = widgetFileStore
     self.language = language
     self.enabledProviders = enabled
     self.displayStyle = preferences.displayStyle
@@ -93,8 +95,8 @@ import Observation
       history: history,
       now: now
     )
-    reloadCredentialSources()
     syncWidgetSettings()
+    reloadCredentialSources()
   }
 
   public func setLanguage(_ language: AppLanguage) {
@@ -262,8 +264,8 @@ import Observation
     Task { await store.refresh(provider) }
   }
 
-  private func syncWidgetSettings() {
-    let settings = WidgetSharedSettings(
+  private func currentWidgetSettings() -> WidgetSharedSettings {
+    WidgetSharedSettings(
       language: language.rawValue,
       enabledProviders: ProviderID.allCases.filter { enabledProviders.contains($0) },
       showExtraCredits: showExtraCredits,
@@ -271,7 +273,25 @@ import Observation
       openCodePlan: openCodePlan,
       showCommandCodeDollars: showCommandCodeDollars
     )
-    settings.save(keychain: keychain)
+  }
+
+  public func publishWidgetState() {
+    guard let widgetFileStore else { return }
+    let cards = store.cards
+    var forecasts: [ProviderID: [WindowID: UsageForecast]] = [:]
+    for card in cards {
+      forecasts[card.provider] = store.forecast(for: card.provider)
+    }
+    let state = WidgetPublishedState(
+      settings: currentWidgetSettings(),
+      cards: cards,
+      forecasts: forecasts
+    )
+    _ = widgetFileStore.save(state)
+  }
+
+  private func syncWidgetSettings() {
+    publishWidgetState()
     onWidgetSettingsChanged?()
   }
 

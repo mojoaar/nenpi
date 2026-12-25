@@ -100,11 +100,11 @@ the Android resource parser.
   `openCodeGo`, optional `openCodeGo.orgID`, and `deepSeek`. Command Code also
   accepts `COMMAND_CODE_API_KEY` and `~/.commandcode/auth.json`; DeepSeek also
   accepts `DEEPSEEK_API_KEY`.
-- Widgets are sandboxed and read the login Keychain only. The host mirrors
-  non-Keychain credentials under service `dev.mojoaar.nenpi.widget-shared`,
-  accounts `credential.commandCode`, `credential.openCodeGo`,
-  `credential.deepSeek`; shared widget settings use account `settings`. Never
-  mirror Keychain-sourced credentials.
+- Widgets are sandboxed and never read or write the Keychain. The host
+  publishes widget settings and provider cards to
+  `/Users/Shared/Nenpi/widget-state.json` (directory `0700`); the widget
+  entitlement only allows read-only access to that file. No credentials are
+  written to the shared file.
 - Android stores provider keys only in `AndroidSecretStore` (Android Keystore
   AES-GCM backed by private SharedPreferences `nenpi_secrets`). It never reads
   the Command Code auth file or environment variables; keys are entered in the
@@ -147,8 +147,8 @@ the Android resource parser.
   local daily Command Code history.
 - `NenpiCore/UsagePresentation.swift` - shared display values, footer text
   and presentation helpers for the popover and widgets.
-- `NenpiCore/WidgetSupport.swift` - widget shared settings, credential mirror,
-  widget cache location, provider chooser and widget store factory.
+- `NenpiCore/WidgetSupport.swift` - widget shared settings, published widget
+  state and shared-file store, provider chooser and widget helpers.
 - `Nenpi/PopoverView.swift`, `ProviderCardView.swift`, `UsageRowView.swift`,
   `ProviderDetailsView.swift` - popover cards, percentage-only display toggle
   and details rows; `StatusItemController.swift` - status item, timer while
@@ -156,7 +156,8 @@ the Android resource parser.
 - `NenpiWidget/WidgetMain.swift` + `WidgetViews.swift` - WidgetKit bundle
   (Cards, Focus, Rings, Dense), timelines, provider picker and compact widget
   UI. The entry point is `_NSExtensionMain` via `Package.swift` linker settings;
-  widgets read Keychain credentials only and cache snapshots in their sandbox.
+  widgets render the host-published `/Users/Shared/Nenpi/widget-state.json`
+  and perform no Keychain or provider network reads.
 - `Nenpi/AppDelegate.swift` - app lifecycle, `nenpi://show` URL handler and
   `WidgetCenter.reloadAllTimelines()`.
 - `Nenpi/NotificationController.swift` + `NenpiCore/LimitAlertTracker.swift` -

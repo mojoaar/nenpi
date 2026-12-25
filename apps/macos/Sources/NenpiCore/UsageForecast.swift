@@ -1,6 +1,6 @@
 import Foundation
 
-public struct UsageForecast: Equatable, Sendable {
+public struct UsageForecast: Codable, Equatable, Sendable {
   public let projectedLimitAt: Date
   public let secondsToLimit: TimeInterval
 

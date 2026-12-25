@@ -144,21 +144,14 @@ users, so it only appears once enabled in Settings or given a key.
 
 ### Widgets
 
-Widget extensions are sandboxed and read credentials from the login Keychain
-only. The host app mirrors credentials resolved from environment variables or
-`~/.commandcode/auth.json` under service `dev.mojoaar.nenpi.widget-shared`:
-
-- `credential.commandCode`
-- `credential.openCodeGo`
-- `credential.deepSeek`
-
-Each mirror item is versioned JSON with `apiKey` and optional `orgID`. Primary
-Keychain entries under `dev.mojoaar.nenpi` always take precedence over the
-mirror; Keychain-sourced credentials are never duplicated. The mirror is
-updated on each host credential resolve and cleared when the primary Keychain
-source or non-Keychain fallback is gone. Widget settings are mirrored under the
-same service in account `settings`. Widgets cache snapshots in their sandbox
-`Application Support` container, not an App Group.
+Widget extensions are sandboxed and do not access the Keychain or provider
+APIs. The host app publishes widget settings and provider cards to
+`/Users/Shared/Nenpi/widget-state.json` (versioned JSON, directory `0700`).
+The widget entitlement allows read-only access to that single file, and the
+file never contains credentials or organization IDs. The host updates the file
+on settings changes and snapshot refreshes, then asks WidgetKit to reload
+timelines. Widgets render the published state and fall back to defaults and
+sample data when the file is missing or unreadable.
 
 ## Command Code
 

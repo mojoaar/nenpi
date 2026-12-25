@@ -32,6 +32,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     settingsWindowController = settings
     usageWindowController = usage
     model.store.onSnapshotUpdated = { [weak self] _, _ in
+      self?.model?.publishWidgetState()
+      WidgetCenter.shared.reloadAllTimelines()
       self?.notificationController?.snapshotDidUpdate()
     }
     notifications.start()
@@ -53,7 +55,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       statusItemController?.showPopover()
     }
 
-    Task { await model.store.refreshAll() }
+    Task {
+      await model.store.refreshAll()
+      model.publishWidgetState()
+      WidgetCenter.shared.reloadAllTimelines()
+    }
   }
 
   func application(_ application: NSApplication, open urls: [URL]) {
