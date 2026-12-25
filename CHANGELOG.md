@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.1](https://github.com/mojoaar/nenpi/compare/v0.14.0...v0.14.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **widgets:** publish widget state through shared file ([fabf196](https://github.com/mojoaar/nenpi/commit/fabf1963dbebc37ccbb07c44f46acbb8ebeca91b))
+
 ## [0.14.0](https://github.com/mojoaar/nenpi/compare/v0.13.0...v0.14.0) (2026-12-25)
 
 
