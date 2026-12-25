@@ -62,10 +62,21 @@ public struct WidgetSharedSettings: Codable, Equatable, Sendable {
   }
 
   @discardableResult
-  public func save(keychain: any KeychainClient = SystemKeychain()) -> Bool {
+    public func save(keychain: any KeychainClient = SystemKeychain()) -> Bool {
     guard let data = try? JSONEncoder().encode(self),
       let raw = String(data: data, encoding: .utf8)
     else { return false }
+    if case .found(let existingRaw) = keychain.read(
+      service: Self.keychainService,
+      account: Self.keychainAccount
+    ),
+      let existingData = existingRaw.data(using: .utf8),
+      let existing = try? JSONDecoder().decode(WidgetSharedSettings.self, from: existingData),
+      existing.version == Self.schemaVersion,
+      existing == self
+    {
+      return true
+    }
     return keychain.save(raw, service: Self.keychainService, account: Self.keychainAccount)
   }
 }
@@ -104,7 +115,7 @@ enum WidgetCredentialMirrorStore {
     "credential.\(provider.rawValue)"
   }
 
-  static func save(
+    static func save(
     _ mirror: WidgetCredentialMirror,
     for provider: ProviderID,
     keychain: any KeychainClient = SystemKeychain()
@@ -113,7 +124,14 @@ enum WidgetCredentialMirrorStore {
       let data = try? JSONEncoder().encode(mirror),
       let raw = String(data: data, encoding: .utf8)
     else { return false }
-    return keychain.save(raw, service: WidgetSharedSettings.keychainService, account: account(for: provider))
+    if let existing = load(for: provider, keychain: keychain), existing == mirror {
+      return true
+    }
+    return keychain.save(
+      raw,
+      service: WidgetSharedSettings.keychainService,
+      account: account(for: provider)
+    )
   }
 
   static func load(
@@ -132,8 +150,18 @@ enum WidgetCredentialMirrorStore {
     return mirror
   }
 
-  static func clear(for provider: ProviderID, keychain: any KeychainClient = SystemKeychain()) {
-    keychain.delete(service: WidgetSharedSettings.keychainService, account: account(for: provider))
+    static func clear(
+    for provider: ProviderID,
+    keychain: any KeychainClient = SystemKeychain()
+  ) {
+    guard case .found = keychain.read(
+      service: WidgetSharedSettings.keychainService,
+      account: account(for: provider)
+    ) else { return }
+    keychain.delete(
+      service: WidgetSharedSettings.keychainService,
+      account: account(for: provider)
+    )
   }
 }
 

@@ -193,4 +193,24 @@ struct WidgetCredentialMirrorTests {
         == WidgetCredentialMirror(apiKey: "file-key")
     )
   }
+
+  @Test func idempotentKeychainMirrorAndSettingsWrites() {
+    let keychain = FakeKeychain()
+    let mirror = WidgetCredentialMirror(apiKey: "file-key", orgID: "org-1")
+    #expect(WidgetCredentialMirrorStore.save(mirror, for: .commandCode, keychain: keychain))
+    #expect(keychain.saveCount == 1)
+    #expect(WidgetCredentialMirrorStore.save(mirror, for: .commandCode, keychain: keychain))
+    #expect(keychain.saveCount == 1)
+
+    WidgetCredentialMirrorStore.clear(for: .commandCode, keychain: keychain)
+    #expect(keychain.deleteCount == 1)
+    WidgetCredentialMirrorStore.clear(for: .commandCode, keychain: keychain)
+    #expect(keychain.deleteCount == 1)
+
+    let settings = WidgetSharedSettings(language: "da")
+    #expect(settings.save(keychain: keychain))
+    #expect(keychain.saveCount == 2)
+    #expect(settings.save(keychain: keychain))
+    #expect(keychain.saveCount == 2)
+  }
 }

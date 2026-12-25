@@ -6,6 +6,8 @@ final class FakeKeychain: KeychainClient, @unchecked Sendable {
   var values: [String: String]
   var deniedAccounts: Set<String> = []
   var readCount = 0
+  var saveCount = 0
+  var deleteCount = 0
   init(_ values: [String: String] = [:]) { self.values = values }
   func read(service: String, account: String) -> KeychainReadResult {
     readCount += 1
@@ -13,8 +15,8 @@ final class FakeKeychain: KeychainClient, @unchecked Sendable {
     if let value = values[account] { return .found(value) }
     return .missing
   }
-  func save(_ value: String, service: String, account: String) -> Bool { values[account] = value; return true }
-  func delete(service: String, account: String) { values[account] = nil }
+  func save(_ value: String, service: String, account: String) -> Bool { saveCount += 1; values[account] = value; return true }
+  func delete(service: String, account: String) { deleteCount += 1; values[account] = nil }
 }
 
 struct CredentialsTests {
