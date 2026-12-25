@@ -141,5 +141,15 @@
   "details.granted": "Accordé {0}",
   "deepSeek.peakCountdown": "Tarifs de pointe en cours · tarifs creux dans {0}",
   "deepSeek.offPeakCountdown": "Tarifs creux en cours (50 % de réduction) · tarifs de pointe dans {0}",
-  "widget.noProviders": "Aucun fournisseur activé"
+  "widget.noProviders": "Aucun fournisseur activé",
+  "nav.dashboard": "Tableau de bord",
+  "nav.settings": "Réglages",
+  "settings.theme": "Thème",
+  "theme.auto": "Auto",
+  "theme.light": "Clair",
+  "theme.dark": "Sombre",
+  "settings.keysNote": "Stocké chiffré sur cet appareil",
+  "action.cancel": "Annuler",
+  "action.show": "Afficher",
+  "action.hide": "Masquer"
 }

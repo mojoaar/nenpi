@@ -141,5 +141,15 @@
   "details.granted": "Gewährt {0}",
   "deepSeek.peakCountdown": "Jetzt Spitzenpreise · Nebenzeiten in {0}",
   "deepSeek.offPeakCountdown": "Jetzt Nebenzeiten (50% Rabatt) · Spitzenzeiten in {0}",
-  "widget.noProviders": "Keine Anbieter aktiviert"
+  "widget.noProviders": "Keine Anbieter aktiviert",
+  "nav.dashboard": "Übersicht",
+  "nav.settings": "Einstellungen",
+  "settings.theme": "Darstellung",
+  "theme.auto": "Automatisch",
+  "theme.light": "Hell",
+  "theme.dark": "Dunkel",
+  "settings.keysNote": "Verschlüsselt auf diesem Gerät gespeichert",
+  "action.cancel": "Abbrechen",
+  "action.show": "Anzeigen",
+  "action.hide": "Ausblenden"
 }

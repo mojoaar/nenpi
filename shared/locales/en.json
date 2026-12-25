@@ -141,5 +141,15 @@
   "details.granted": "Granted {0}",
   "deepSeek.peakCountdown": "Peak rates now · off-peak in {0}",
   "deepSeek.offPeakCountdown": "Off-peak rates now (50% off) · peak in {0}",
-  "widget.noProviders": "No providers enabled"
+  "widget.noProviders": "No providers enabled",
+  "nav.dashboard": "Dashboard",
+  "nav.settings": "Settings",
+  "settings.theme": "Theme",
+  "theme.auto": "Auto",
+  "theme.light": "Light",
+  "theme.dark": "Dark",
+  "settings.keysNote": "Stored encrypted on this device",
+  "action.cancel": "Cancel",
+  "action.show": "Show",
+  "action.hide": "Hide"
 }

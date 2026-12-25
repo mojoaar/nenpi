@@ -141,5 +141,15 @@
   "details.granted": "Tildelt {0}",
   "deepSeek.peakCountdown": "Topppriser nå · lavpris om {0}",
   "deepSeek.offPeakCountdown": "Lavpriser nå (50% rabatt) · topppriser om {0}",
-  "widget.noProviders": "Ingen leverandører aktivert"
+  "widget.noProviders": "Ingen leverandører aktivert",
+  "nav.dashboard": "Oversikt",
+  "nav.settings": "Innstillinger",
+  "settings.theme": "Tema",
+  "theme.auto": "Auto",
+  "theme.light": "Lys",
+  "theme.dark": "Mørk",
+  "settings.keysNote": "Lagret kryptert på denne enheten",
+  "action.cancel": "Avbryt",
+  "action.show": "Vis",
+  "action.hide": "Skjul"
 }

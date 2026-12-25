@@ -11,8 +11,11 @@ packages. `apps/macos/Sources/NenpiCore` holds models, formatters,
 localization, HTTP, providers, credentials and the usage store;
 `apps/macos/Sources/Nenpi` is the thin app shell and SwiftUI views;
 `apps/macos/Sources/NenpiWidget` is the WidgetKit extension with Cards, Focus,
-Rings and Dense widgets. The future Linux tray app lives in `apps/linux` and
-shares `shared/locales` and `docs/providers.md`.
+Rings and Dense widgets. `apps/android` is the standalone Android companion
+(Kotlin, Jetpack Compose, Glance widgets, WorkManager, Android Keystore),
+sharing `shared/locales`, `shared/branding`, and `docs/providers.md`; Phase 1
+ships usage and widgets and daily chat is planned for Phase 2. The future Linux
+tray app lives in `apps/linux` and shares the same assets and provider docs.
 
 Read `docs/providers.md` before touching provider endpoints or mappings, and
 `docs/brand.md` before touching icons, colours or UI copy.
@@ -55,6 +58,21 @@ bash scripts/export-branding.sh   # only when branding SVGs change; needs rsvg-c
   The widget target links `_NSExtensionMain` via `Package.swift` linker settings;
   without that entry point WidgetKit extensions crash in ExtensionFoundation.
 
+
+Android build commands (from `apps/android`):
+
+```sh
+export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+export ANDROID_HOME="/opt/homebrew/share/android-commandlinetools"
+cd apps/android
+./gradlew :app:testDebugUnitTest :app:assembleDebug
+./gradlew :app:lintDebug
+```
+
+On exFAT the `settings.gradle.kts` redirects Gradle build dirs to
+`java.io.tmpdir/nenpi-android-build` so AppleDouble `._*` files do not break
+the Android resource parser.
+
 ## Release and commits
 
 - Conventional Commits with a scope, for example `feat(popover): ...`,
@@ -87,6 +105,10 @@ bash scripts/export-branding.sh   # only when branding SVGs change; needs rsvg-c
   accounts `credential.commandCode`, `credential.openCodeGo`,
   `credential.deepSeek`; shared widget settings use account `settings`. Never
   mirror Keychain-sourced credentials.
+- Android stores provider keys only in `AndroidSecretStore` (Android Keystore
+  AES-GCM backed by private SharedPreferences `nenpi_secrets`). It never reads
+  the Command Code auth file or environment variables; keys are entered in the
+  app. Cloud backup/data transfer excludes app preferences.
 - Tests use fixtures and stub HTTP/keychain clients. Never call live APIs from
   tests.
 
@@ -143,6 +165,15 @@ bash scripts/export-branding.sh   # only when branding SVGs change; needs rsvg-c
   Code history and OpenCode usage exports.
 - `Nenpi/SettingsView.swift`, `SettingsWindowController.swift`,
   `LaunchAtLogin.swift` — settings window and `SMAppService` login item.
+
+## Android app (Phase 1)
+
+`apps/android` is a standalone Gradle project. The app module lives under
+`apps/android/app/src/main/java/dev/mojoaar/nenpi/`: domain models and
+DeepSeek rate schedule, provider HTTP clients and mappers, snapshot cache,
+DataStore settings, Keystore secret store, Compose UI, Glance widgets, and
+WorkManager refresh. Phase 1 covers Dashboard, Providers/keys, Settings and
+four widgets (Cards, Focus, Rings, Dense); Phase 2 adds daily DeepSeek chat.
 
 ## Design docs
 

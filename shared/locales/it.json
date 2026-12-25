@@ -141,5 +141,15 @@
   "details.granted": "Concesso {0}",
   "deepSeek.peakCountdown": "Tariffe di punta ora · fuori punta tra {0}",
   "deepSeek.offPeakCountdown": "Tariffe fuori punta ora (sconto 50%) · tariffe di punta tra {0}",
-  "widget.noProviders": "Nessun provider attivato"
+  "widget.noProviders": "Nessun provider attivato",
+  "nav.dashboard": "Cruscotto",
+  "nav.settings": "Impostazioni",
+  "settings.theme": "Tema",
+  "theme.auto": "Auto",
+  "theme.light": "Chiaro",
+  "theme.dark": "Scuro",
+  "settings.keysNote": "Salvato crittografato su questo dispositivo",
+  "action.cancel": "Annulla",
+  "action.show": "Mostra",
+  "action.hide": "Nascondi"
 }

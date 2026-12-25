@@ -141,5 +141,15 @@
   "details.granted": "Tildelt {0}",
   "deepSeek.peakCountdown": "Spidsbelastningspriser nu · lavpris om {0}",
   "deepSeek.offPeakCountdown": "Lavpriser nu (50% rabat) · spidsbelastning om {0}",
-  "widget.noProviders": "Ingen udbydere aktiveret"
+  "widget.noProviders": "Ingen udbydere aktiveret",
+  "nav.dashboard": "Oversigt",
+  "nav.settings": "Indstillinger",
+  "settings.theme": "Tema",
+  "theme.auto": "Auto",
+  "theme.light": "Lys",
+  "theme.dark": "Mørk",
+  "settings.keysNote": "Gemt krypteret på denne enhed",
+  "action.cancel": "Annuller",
+  "action.show": "Vis",
+  "action.hide": "Skjul"
 }

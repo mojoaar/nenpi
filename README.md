@@ -47,7 +47,35 @@ each style separately from the widget gallery in small, medium, or large.
   a provider cannot refresh, and reload when app settings or credentials
   change.
 
+## Android app
+
+A native Android companion lives under `apps/android` (Kotlin, Jetpack Compose,
+Material 3, Glance widgets, WorkManager, Android Keystore). Phase 1 includes
+the usage dashboard, provider and key settings, and four Glance widgets
+(Cards, Focus, Rings, Dense). A daily DeepSeek chat with local history,
+archive, and delete is planned for Phase 2. It shares `shared/locales`,
+`shared/branding`, and provider endpoint mappings with the macOS app; keys are
+entered on-device and stored with Android Keystore. There is no
+macOS-to-Android credential sync.
+
+Build and test from `apps/android` with Android Studio's bundled JBR and an
+Android SDK (on this machine Homebrew's command-line tools live at
+`/opt/homebrew/share/android-commandlinetools`):
+
+```sh
+export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+export ANDROID_HOME="/opt/homebrew/share/android-commandlinetools"
+cd apps/android
+./gradlew :app:testDebugUnitTest :app:assembleDebug
+```
+
+On this repo's exFAT volume, `settings.gradle.kts` redirects Gradle build
+outputs to `java.io.tmpdir/nenpi-android-build` so AppleDouble `._*` files do
+not break the Android resource parser. The debug APK is written under that
+temp build root at `app/outputs/apk/debug/app-debug.apk`.
+
 ## Install
+
 
 Requires macOS 14 Sonoma or later. The download is a universal app (Apple
 silicon and Intel), ad-hoc signed, about

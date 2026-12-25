@@ -73,3 +73,7 @@ Run `scripts/export-branding.sh` locally after changing an SVG master. It needs
 favicon). Generated outputs are committed so CI never runs the exporter. The
 exporter also copies the generated marketing mark, favicon, and social preview
 into `site/assets/` so the website stays in sync with the brand masters.
+
+Android launcher icons use the same solid flame silhouette on the petrol-blue
+squircle, as adaptive background/foreground/monochrome drawables plus a legacy
+`ic_launcher.png` under `apps/android/app/src/main/res`.
