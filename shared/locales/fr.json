@@ -140,5 +140,6 @@
   "details.toppedUp": "Rechargé {0}",
   "details.granted": "Accordé {0}",
   "deepSeek.peakCountdown": "Tarifs de pointe en cours · tarifs creux dans {0}",
-  "deepSeek.offPeakCountdown": "Tarifs creux en cours (50 % de réduction) · tarifs de pointe dans {0}"
+  "deepSeek.offPeakCountdown": "Tarifs creux en cours (50 % de réduction) · tarifs de pointe dans {0}",
+  "widget.noProviders": "Aucun fournisseur activé"
 }

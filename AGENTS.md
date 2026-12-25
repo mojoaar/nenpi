@@ -9,9 +9,10 @@ Native macOS menu-bar app in Swift + SwiftUI (AppKit `NSStatusItem` +
 `apps/macos/scripts/build-app.sh`. No Xcode project, no third-party Swift
 packages. `apps/macos/Sources/NenpiCore` holds models, formatters,
 localization, HTTP, providers, credentials and the usage store;
-`apps/macos/Sources/Nenpi` is the thin app shell and SwiftUI views. The future
-Linux tray app lives in `apps/linux` and shares `shared/locales` and
-`docs/providers.md`.
+`apps/macos/Sources/Nenpi` is the thin app shell and SwiftUI views;
+`apps/macos/Sources/NenpiWidget` is the WidgetKit extension with Cards, Focus,
+Rings and Dense widgets. The future Linux tray app lives in `apps/linux` and
+shares `shared/locales` and `docs/providers.md`.
 
 Read `docs/providers.md` before touching provider endpoints or mappings, and
 `docs/brand.md` before touching icons, colours or UI copy.
@@ -48,6 +49,11 @@ bash scripts/export-branding.sh   # only when branding SVGs change; needs rsvg-c
 
   If git prints `non-monotonic index .git/objects/pack/._pack...`, run that
   cleanup again. Never commit `._*`, `.build/`, `dist/` or `*.xcuserstate`.
+- `build-app.sh` also builds the universal `NenpiWidget` extension appex,
+  signs it with its sandbox/network entitlements, and generates App Intents
+  metadata with Xcode's `appintentsmetadataprocessor`. Xcode must be installed.
+  The widget target links `_NSExtensionMain` via `Package.swift` linker settings;
+  without that entry point WidgetKit extensions crash in ExtensionFoundation.
 
 ## Release and commits
 
@@ -73,6 +79,11 @@ bash scripts/export-branding.sh   # only when branding SVGs change; needs rsvg-c
   `openCodeGo`, optional `openCodeGo.orgID`, and `deepSeek`. Command Code also
   accepts `COMMAND_CODE_API_KEY` and `~/.commandcode/auth.json`; DeepSeek also
   accepts `DEEPSEEK_API_KEY`.
+- Widgets are sandboxed and read the login Keychain only. The host mirrors
+  non-Keychain credentials under service `dev.mojoaar.nenpi.widget-shared`,
+  accounts `credential.commandCode`, `credential.openCodeGo`,
+  `credential.deepSeek`; shared widget settings use account `settings`. Never
+  mirror Keychain-sourced credentials.
 - Tests use fixtures and stub HTTP/keychain clients. Never call live APIs from
   tests.
 
@@ -109,10 +120,20 @@ bash scripts/export-branding.sh   # only when branding SVGs change; needs rsvg-c
 - `NenpiCore/UsageStore.swift` - per-provider refresh, stale/error handling,
   60 s stale rule; `UsageSummary.swift` - footer counts; `UsageHistory.swift` -
   local daily Command Code history.
+- `NenpiCore/UsagePresentation.swift` - shared display values, footer text
+  and presentation helpers for the popover and widgets.
+- `NenpiCore/WidgetSupport.swift` - widget shared settings, credential mirror,
+  widget cache location, provider chooser and widget store factory.
 - `Nenpi/PopoverView.swift`, `ProviderCardView.swift`, `UsageRowView.swift`,
-  `ProviderDetailsView.swift`, `UsagePresentation.swift` - popover cards,
-  percentage-only display toggle and details rows; `StatusItemController.swift`
-  - status item, timer while open, adaptive popover height and dashboards menu.
+  `ProviderDetailsView.swift` - popover cards, percentage-only display toggle
+  and details rows; `StatusItemController.swift` - status item, timer while
+  open, adaptive popover height and dashboards menu.
+- `NenpiWidget/WidgetMain.swift` + `WidgetViews.swift` - WidgetKit bundle
+  (Cards, Focus, Rings, Dense), timelines, provider picker and compact widget
+  UI. The entry point is `_NSExtensionMain` via `Package.swift` linker settings;
+  widgets read Keychain credentials only and cache snapshots in their sandbox.
+- `Nenpi/AppDelegate.swift` - app lifecycle, `nenpi://show` URL handler and
+  `WidgetCenter.reloadAllTimelines()`.
 - `Nenpi/NotificationController.swift` + `NenpiCore/LimitAlertTracker.swift` -
   opt-in limit notifications and background refresh.
 - `Nenpi/UsageView.swift` + `UsageViewModel.swift` - Usage window with Command

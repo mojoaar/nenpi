@@ -142,6 +142,24 @@ Precedence:
 There is no auth-file fallback. The provider defaults disabled for existing
 users, so it only appears once enabled in Settings or given a key.
 
+### Widgets
+
+Widget extensions are sandboxed and read credentials from the login Keychain
+only. The host app mirrors credentials resolved from environment variables or
+`~/.commandcode/auth.json` under service `dev.mojoaar.nenpi.widget-shared`:
+
+- `credential.commandCode`
+- `credential.openCodeGo`
+- `credential.deepSeek`
+
+Each mirror item is versioned JSON with `apiKey` and optional `orgID`. Primary
+Keychain entries under `dev.mojoaar.nenpi` always take precedence over the
+mirror; Keychain-sourced credentials are never duplicated. The mirror is
+updated on each host credential resolve and cleared when the primary Keychain
+source or non-Keychain fallback is gone. Widget settings are mirrored under the
+same service in account `settings`. Widgets cache snapshots in their sandbox
+`Application Support` container, not an App Group.
+
 ## Command Code
 
 Base URL: `https://api.commandcode.ai`. Every request is `GET` with

@@ -140,5 +140,6 @@
   "details.toppedUp": "Ricaricato {0}",
   "details.granted": "Concesso {0}",
   "deepSeek.peakCountdown": "Tariffe di punta ora · fuori punta tra {0}",
-  "deepSeek.offPeakCountdown": "Tariffe fuori punta ora (sconto 50%) · tariffe di punta tra {0}"
+  "deepSeek.offPeakCountdown": "Tariffe fuori punta ora (sconto 50%) · tariffe di punta tra {0}",
+  "widget.noProviders": "Nessun provider attivato"
 }

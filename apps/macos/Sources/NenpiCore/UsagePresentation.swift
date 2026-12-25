@@ -1,17 +1,17 @@
-import NenpiCore
+import Foundation
 import SwiftUI
 
 @MainActor
-struct UsagePresentation {
-  let localization: Localization
-  let formatters: Formatters
-  let moneyFormatter: MoneyFormatter
-  let now: Date
-  let showCountdownForecast: Bool
-  let showDollarAmounts: Bool
-  let forecasts: [WindowID: UsageForecast]
+public struct UsagePresentation {
+  public let localization: Localization
+  public let formatters: Formatters
+  public let moneyFormatter: MoneyFormatter
+  public let now: Date
+  public let showCountdownForecast: Bool
+  public let showDollarAmounts: Bool
+  public let forecasts: [WindowID: UsageForecast]
 
-  init(
+  public init(
     localization: Localization,
     formatters: Formatters,
     moneyFormatter: MoneyFormatter,
@@ -29,11 +29,11 @@ struct UsagePresentation {
     self.forecasts = forecasts
   }
 
-  func label(_ window: UsageWindow) -> String {
+  public func label(_ window: UsageWindow) -> String {
     localization.t(window.id.labelKey)
   }
 
-  func plainValue(_ window: UsageWindow) -> String {
+  public func plainValue(_ window: UsageWindow) -> String {
     switch window.value {
     case .money(let used, let cap, _):
       if !showDollarAmounts {
@@ -53,7 +53,7 @@ struct UsagePresentation {
     }
   }
 
-  func styledValue(_ window: UsageWindow) -> Text {
+  public func styledValue(_ window: UsageWindow) -> Text {
     switch window.value {
     case .money(let used, let cap, _):
       if !showDollarAmounts {
@@ -79,7 +79,7 @@ struct UsagePresentation {
     }
   }
 
-  func footerPieces(
+  public func footerPieces(
     _ window: UsageWindow,
     includeStatus: Bool = true,
     includePercent: Bool = true
@@ -112,14 +112,14 @@ struct UsagePresentation {
     return pieces
   }
 
-  func forecastText(_ window: UsageWindow) -> String? {
+  public func forecastText(_ window: UsageWindow) -> String? {
     guard showCountdownForecast, let forecast = forecasts[window.id] else { return nil }
     let seconds = forecast.projectedLimitAt.timeIntervalSince(now)
     guard seconds > 0 else { return nil }
     return localization.t("window.forecast", [durationText(seconds)])
   }
 
-  func footerText(
+  public func footerText(
     _ window: UsageWindow,
     includeStatus: Bool = true,
     includePercent: Bool = true
@@ -128,7 +128,7 @@ struct UsagePresentation {
       .joined(separator: " · ")
   }
 
-  func resetText(_ window: UsageWindow) -> String? {
+  public func resetText(_ window: UsageWindow) -> String? {
     guard let resetAt = window.resetAt else { return nil }
     let base = localization.t("window.reset", [
       formatters.resetDate(resetAt, now: now)
@@ -137,11 +137,11 @@ struct UsagePresentation {
     return "\(base) (\(localization.t("window.resetIn", [durationText(resetAt.timeIntervalSince(now))])))"
   }
 
-  func durationText(_ seconds: TimeInterval) -> String {
+  public func durationText(_ seconds: TimeInterval) -> String {
     Self.durationText(seconds, localization: localization)
   }
 
-  static func durationText(_ seconds: TimeInterval, localization: Localization) -> String {
+  nonisolated public static func durationText(_ seconds: TimeInterval, localization: Localization) -> String {
     let totalMinutes = max(1, Int(ceil(seconds / 60)))
     let days = totalMinutes / 1440
     let hours = (totalMinutes % 1440) / 60
@@ -155,7 +155,7 @@ struct UsagePresentation {
     return localization.t("duration.minutes", [String(minutes)])
   }
 
-  func ringUnit(_ window: UsageWindow) -> String? {
+  public func ringUnit(_ window: UsageWindow) -> String? {
     guard window.barFraction != nil else { return nil }
     switch window.value {
     case .money:
@@ -165,7 +165,7 @@ struct UsagePresentation {
     }
   }
 
-  func footerColor(_ window: UsageWindow) -> Color {
+  public func footerColor(_ window: UsageWindow) -> Color {
     switch window.level {
     case .reached: return Color(nsColor: .systemRed)
     case .warning: return Color(nsColor: .systemOrange)
@@ -173,7 +173,7 @@ struct UsagePresentation {
     }
   }
 
-  func color(for level: UsageLevel) -> Color {
+  public func color(for level: UsageLevel) -> Color {
     switch level {
     case .reached: return Color(nsColor: .systemRed)
     case .warning: return Color(nsColor: .systemOrange)
@@ -181,7 +181,7 @@ struct UsagePresentation {
     }
   }
 
-  func percentText(_ window: UsageWindow) -> String? {
+  public func percentText(_ window: UsageWindow) -> String? {
     guard showDollarAmounts,
       case .money(_, let cap, _) = window.value, cap != nil,
       let fraction = window.fraction, fraction.isFinite
@@ -189,7 +189,7 @@ struct UsagePresentation {
     return formatters.percent(fraction * 100)
   }
 
-  func ringValue(_ window: UsageWindow) -> String {
+  public func ringValue(_ window: UsageWindow) -> String {
     if let fraction = window.fraction, fraction.isFinite {
       return formatters.percent(fraction * 100)
     }
@@ -203,7 +203,7 @@ struct UsagePresentation {
     }
   }
 
-  func ringDetail(_ window: UsageWindow) -> String? {
+  public func ringDetail(_ window: UsageWindow) -> String? {
     guard showDollarAmounts else { return nil }
     switch window.value {
     case .money(let used, let cap, _):
@@ -216,13 +216,13 @@ struct UsagePresentation {
     }
   }
 
-  func accessibilityLabel(_ window: UsageWindow) -> String {
+  public func accessibilityLabel(_ window: UsageWindow) -> String {
     [label(window), plainValue(window), footerPieces(window).joined(separator: ", ")]
       .filter { !$0.isEmpty }
       .joined(separator: ", ")
   }
 
-  func accessibilityValue(_ window: UsageWindow) -> String? {
+  public func accessibilityValue(_ window: UsageWindow) -> String? {
     guard let fraction = window.barFraction else { return nil }
     return localization.t("accessibility.usageBar", [
       label(window),

@@ -24,5 +24,16 @@
   <string>AppIcon</string>
   <key>NSHighResolutionCapable</key>
   <true/>
+  <key>CFBundleURLTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleURLName</key>
+      <string>dev.mojoaar.nenpi</string>
+      <key>CFBundleURLSchemes</key>
+      <array>
+        <string>nenpi</string>
+      </array>
+    </dict>
+  </array>
 </dict>
 </plist>

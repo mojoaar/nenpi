@@ -22,13 +22,18 @@ import Observation
   private let localeDirectory: URL
   private let preferredLanguages: [String]
 
+  public var onWidgetSettingsChanged: (() -> Void)?
+
   public convenience init(
     defaults: UserDefaults = .standard,
     keychain: any KeychainClient = SystemKeychain(),
     localeDirectory: URL,
     now: @escaping () -> Date = Date.init
   ) {
-    let resolver = SystemCredentialResolver(keychain: keychain)
+    let resolver = WidgetCredentialMirroringResolver(
+      base: SystemCredentialResolver(keychain: keychain),
+      keychain: keychain
+    )
     let cache = UsageCache.defaultFileURL().map(UsageCache.init(fileURL:))
     let history = UsageHistoryStore.defaultFileURL().map(UsageHistoryStore.init(fileURL:))
     self.init(
@@ -89,6 +94,7 @@ import Observation
       now: now
     )
     reloadCredentialSources()
+    syncWidgetSettings()
   }
 
   public func setLanguage(_ language: AppLanguage) {
@@ -99,6 +105,7 @@ import Observation
       preferred: preferredLanguages,
       directory: localeDirectory
     )
+    syncWidgetSettings()
   }
 
   public func setDisplayStyle(_ style: DisplayStyle) {
@@ -109,16 +116,19 @@ import Observation
   public func setShowExtraCredits(_ value: Bool) {
     preferences.setShowExtraCredits(value)
     showExtraCredits = value
+    syncWidgetSettings()
   }
 
   public func setShowCountdownForecast(_ value: Bool) {
     preferences.setShowCountdownForecast(value)
     showCountdownForecast = value
+    syncWidgetSettings()
   }
 
   public func setOpenCodePlan(_ plan: OpenCodePlan) {
     preferences.setOpenCodePlan(plan)
     openCodePlan = plan
+    syncWidgetSettings()
   }
 
   public func setLimitNotificationsEnabled(_ value: Bool) {
@@ -129,6 +139,7 @@ import Observation
   public func setShowCommandCodeDollars(_ value: Bool) {
     preferences.setShowCommandCodeDollars(value)
     showCommandCodeDollars = value
+    syncWidgetSettings()
   }
 
   public func setEnabled(_ provider: ProviderID, _ enabled: Bool) {
@@ -138,6 +149,7 @@ import Observation
     } else {
       enabledProviders.remove(provider)
     }
+    syncWidgetSettings()
     let providers = enabledProviders
     Task { await store.setEnabled(providers) }
   }
@@ -151,6 +163,7 @@ import Observation
     }
     credentialRevision += 1
     reloadCredentialSources()
+    onWidgetSettingsChanged?()
     refreshIfEnabled(provider)
     return true
   }
@@ -163,6 +176,7 @@ import Observation
     store.clearHistory(for: provider)
     credentialRevision += 1
     reloadCredentialSources()
+    onWidgetSettingsChanged?()
     refreshIfEnabled(provider)
   }
 
@@ -180,6 +194,7 @@ import Observation
     }
     credentialRevision += 1
     reloadCredentialSources()
+    onWidgetSettingsChanged?()
     refreshIfEnabled(provider)
     return true
   }
@@ -245,6 +260,19 @@ import Observation
   private func refreshIfEnabled(_ provider: ProviderID) {
     guard enabledProviders.contains(provider) else { return }
     Task { await store.refresh(provider) }
+  }
+
+  private func syncWidgetSettings() {
+    let settings = WidgetSharedSettings(
+      language: language.rawValue,
+      enabledProviders: ProviderID.allCases.filter { enabledProviders.contains($0) },
+      showExtraCredits: showExtraCredits,
+      showCountdownForecast: showCountdownForecast,
+      openCodePlan: openCodePlan,
+      showCommandCodeDollars: showCommandCodeDollars
+    )
+    settings.save(keychain: keychain)
+    onWidgetSettingsChanged?()
   }
 
   private static func loadLocalization(

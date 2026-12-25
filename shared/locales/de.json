@@ -140,5 +140,6 @@
   "details.toppedUp": "Aufgeladen {0}",
   "details.granted": "Gewährt {0}",
   "deepSeek.peakCountdown": "Jetzt Spitzenpreise · Nebenzeiten in {0}",
-  "deepSeek.offPeakCountdown": "Jetzt Nebenzeiten (50% Rabatt) · Spitzenzeiten in {0}"
+  "deepSeek.offPeakCountdown": "Jetzt Nebenzeiten (50% Rabatt) · Spitzenzeiten in {0}",
+  "widget.noProviders": "Keine Anbieter aktiviert"
 }

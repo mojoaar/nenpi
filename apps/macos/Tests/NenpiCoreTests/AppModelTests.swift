@@ -119,7 +119,8 @@ struct AppModelTests {
     )
 
     #expect(model.saveKey("  \n", for: .openCodeGo) == false)
-    #expect(keychain.values.isEmpty)
+    #expect(keychain.values[KeychainAccount.commandCode] == nil)
+    #expect(keychain.values[KeychainAccount.openCodeGo] == nil)
     #expect(model.credentialSource(for: .openCodeGo) == nil)
     #expect(model.saveKey("\t command-key \n", for: .commandCode) == true)
     #expect(keychain.values[KeychainAccount.commandCode] == "command-key")
@@ -364,5 +365,52 @@ struct AppModelTests {
     #expect(model.localization.languageCode == "en")
     #expect(model.localization.table.isEmpty)
     #expect(model.localization.t("settings.title") == "settings.title")
+  }
+
+  @Test @MainActor func testWidgetSettingsSync() throws {
+    let (suite, defaults) = makeDefaults()
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let home = try makeHome()
+    defer { try? FileManager.default.removeItem(at: home) }
+    let keychain = FakeKeychain()
+    let model = AppModel(
+      defaults: defaults,
+      keychain: keychain,
+      resolver: SystemCredentialResolver(keychain: keychain, environment: [:], homeDirectory: home),
+      providers: [],
+      localeDirectory: TestPaths.localesDirectory,
+      now: Date.init,
+      preferredLanguages: ["en-US"]
+    )
+
+    #expect(WidgetSharedSettings.load(keychain: keychain) == WidgetSharedSettings())
+    var callbacks = 0
+    model.onWidgetSettingsChanged = { callbacks += 1 }
+
+    model.setLanguage(.da)
+    model.setShowExtraCredits(false)
+    model.setShowCountdownForecast(false)
+    model.setOpenCodePlan(.go)
+    model.setShowCommandCodeDollars(false)
+    model.setEnabled(.deepSeek, true)
+    model.setEnabled(.openCodeGo, false)
+
+    let updated = WidgetSharedSettings.load(keychain: keychain)
+    #expect(updated.language == AppLanguage.da.rawValue)
+    #expect(updated.enabledSet == [.commandCode, .deepSeek])
+    #expect(!updated.showExtraCredits)
+    #expect(!updated.showCountdownForecast)
+    #expect(updated.openCodePlan == .go)
+    #expect(!updated.showCommandCodeDollars)
+    #expect(callbacks == 7)
+
+    #expect(model.saveKey(" secret-key ", for: .deepSeek))
+    #expect(callbacks == 8)
+    model.removeKey(for: .deepSeek)
+    #expect(callbacks == 9)
+    #expect(model.saveOrganizationID("org-1", for: .openCodeGo))
+    #expect(callbacks == 10)
+    #expect(model.saveOrganizationID("", for: .openCodeGo))
+    #expect(callbacks == 11)
   }
 }

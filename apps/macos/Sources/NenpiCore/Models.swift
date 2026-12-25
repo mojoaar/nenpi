@@ -8,6 +8,11 @@ public enum ProviderID: String, CaseIterable, Codable, Sendable {
 public struct Money: Codable, Equatable, Sendable {
   public var amount: Decimal
   public var currency: String
+
+  public init(amount: Decimal, currency: String) {
+    self.amount = amount
+    self.currency = currency
+  }
 }
 
 public enum WindowID: String, CaseIterable, Codable, Sendable {

@@ -140,5 +140,6 @@
   "details.toppedUp": "Recargado {0}",
   "details.granted": "Concedido {0}",
   "deepSeek.peakCountdown": "Tarifas pico ahora · tarifa valle en {0}",
-  "deepSeek.offPeakCountdown": "Tarifas valle ahora (50% de descuento) · tarifa pico en {0}"
+  "deepSeek.offPeakCountdown": "Tarifas valle ahora (50% de descuento) · tarifa pico en {0}",
+  "widget.noProviders": "No hay proveedores activados"
 }

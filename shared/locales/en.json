@@ -140,5 +140,6 @@
   "details.toppedUp": "Topped up {0}",
   "details.granted": "Granted {0}",
   "deepSeek.peakCountdown": "Peak rates now · off-peak in {0}",
-  "deepSeek.offPeakCountdown": "Off-peak rates now (50% off) · peak in {0}"
+  "deepSeek.offPeakCountdown": "Off-peak rates now (50% off) · peak in {0}",
+  "widget.noProviders": "No providers enabled"
 }
