@@ -152,5 +152,9 @@
   "action.cancel": "Avbryt",
   "action.show": "Visa",
   "action.hide": "Dölj",
-  "details.extraCreditsAvailable": "Extra krediter tillgängliga"
+  "details.extraCreditsAvailable": "Extra krediter tillgängliga",
+  "settings.autoRefresh": "Automatisk uppdatering",
+  "settings.autoRefreshOff": "Av",
+  "settings.autoRefreshEvery": "Var {0} min",
+  "settings.autoRefreshNotifications": "Aviseringar håller bakgrundsuppdatering igång var 15:e min."
 }

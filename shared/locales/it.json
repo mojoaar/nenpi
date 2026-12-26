@@ -152,5 +152,9 @@
   "action.cancel": "Annulla",
   "action.show": "Mostra",
   "action.hide": "Nascondi",
-  "details.extraCreditsAvailable": "Crediti extra disponibili"
+  "details.extraCreditsAvailable": "Crediti extra disponibili",
+  "settings.autoRefresh": "Aggiornamento automatico",
+  "settings.autoRefreshOff": "Disattivato",
+  "settings.autoRefreshEvery": "Ogni {0} min",
+  "settings.autoRefreshNotifications": "Le notifiche mantengono l’aggiornamento ogni 15 min."
 }

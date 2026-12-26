@@ -152,5 +152,9 @@
   "action.cancel": "Annuler",
   "action.show": "Afficher",
   "action.hide": "Masquer",
-  "details.extraCreditsAvailable": "Crédits supplémentaires disponibles"
+  "details.extraCreditsAvailable": "Crédits supplémentaires disponibles",
+  "settings.autoRefresh": "Actualisation automatique",
+  "settings.autoRefreshOff": "Désactivé",
+  "settings.autoRefreshEvery": "Toutes les {0} min",
+  "settings.autoRefreshNotifications": "Les notifications maintiennent l’actualisation toutes les 15 min."
 }

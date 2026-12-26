@@ -152,5 +152,9 @@
   "action.cancel": "Cancel",
   "action.show": "Show",
   "action.hide": "Hide",
-  "details.extraCreditsAvailable": "Extra credits available"
+  "details.extraCreditsAvailable": "Extra credits available",
+  "settings.autoRefresh": "Auto refresh",
+  "settings.autoRefreshOff": "Off",
+  "settings.autoRefreshEvery": "Every {0} min",
+  "settings.autoRefreshNotifications": "Notifications keep background refresh on every 15 min."
 }

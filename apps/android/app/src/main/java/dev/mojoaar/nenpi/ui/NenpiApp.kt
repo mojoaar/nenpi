@@ -2,6 +2,12 @@ package dev.mojoaar.nenpi.ui
 
 import android.content.Intent
 import android.net.Uri
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -62,6 +68,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -71,6 +78,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.mojoaar.nenpi.BuildConfig
+import dev.mojoaar.nenpi.NenpiApplication
 import dev.mojoaar.nenpi.R
 import dev.mojoaar.nenpi.data.AppGraph
 import dev.mojoaar.nenpi.data.AppSettings
@@ -95,6 +103,7 @@ import dev.mojoaar.nenpi.localization.Localization
 import dev.mojoaar.nenpi.ui.theme.LocalNenpi
 import dev.mojoaar.nenpi.ui.theme.NenpiTheme
 import dev.mojoaar.nenpi.widget.updateGlanceWidgets
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -128,7 +137,13 @@ fun NenpiApp(graph: AppGraph, initialSettings: AppSettings) {
             refreshError = null
             scope.launch {
                 try {
-                    cards = graph.usage.refreshAll()
+                    val refreshed = graph.usage.refreshAll()
+                    cards = refreshed
+                    graph.notifications.processSnapshots(
+                        refreshed.values.mapNotNull { it.snapshot },
+                        settings,
+                        loc
+                    )
                     updateGlanceWidgets(context)
                 } catch (e: Exception) {
                     refreshError = e.message ?: loc.t("error.unknown")
@@ -145,6 +160,13 @@ fun NenpiApp(graph: AppGraph, initialSettings: AppSettings) {
 
         LaunchedEffect(settings) {
             updateGlanceWidgets(context)
+        }
+
+        LaunchedEffect(settings.autoRefreshMinutes, settings.limitNotificationsEnabled) {
+            (context as? NenpiApplication)?.scheduleRefresh(
+                settings.autoRefreshMinutes,
+                settings.limitNotificationsEnabled
+            )
         }
 
         val navLabels = remember(loc) {
@@ -868,6 +890,21 @@ private fun SettingsScreen(graph: AppGraph, settings: AppSettings, loc: Localiza
     val context = LocalContext.current
     val colors = LocalNenpi.current
     val scope = rememberCoroutineScope()
+    val uriHandler = LocalUriHandler.current
+    var notificationDenied by remember { mutableStateOf(false) }
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            notificationDenied = false
+            scope.launch {
+                graph.settings.setLimitNotificationsEnabled(true)
+                graph.notifications.seedFromCurrentSnapshots()
+            }
+        } else {
+            notificationDenied = true
+        }
+    }
     var languageExpanded by remember { mutableStateOf(false) }
     val languages = remember { listOf("system", "en", "da", "de", "es", "fr", "it", "sv", "nb") }
 
@@ -923,6 +960,29 @@ private fun SettingsScreen(graph: AppGraph, settings: AppSettings, loc: Localiza
             }
         }
 
+        SettingsSection(loc.t("settings.autoRefresh")) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(0, 15, 30, 60).forEach { minutes ->
+                    ChoiceChip(
+                        label = if (minutes == 0) {
+                            loc.t("settings.autoRefreshOff")
+                        } else {
+                            loc.t("settings.autoRefreshEvery", minutes.toString())
+                        },
+                        selected = settings.autoRefreshMinutes == minutes,
+                        onClick = { scope.launch { graph.settings.setAutoRefreshMinutes(minutes) } }
+                    )
+                }
+            }
+            if (settings.limitNotificationsEnabled && settings.autoRefreshMinutes == 0) {
+                Text(
+                    loc.t("settings.autoRefreshNotifications"),
+                    fontSize = 11.sp,
+                    color = colors.muted
+                )
+            }
+        }
+
         SettingsSection(loc.t("settings.general")) {
             ToggleRow(loc.t("settings.showExtraCredits"), settings.showExtraCredits) { scope.launch { graph.settings.setShowExtraCredits(it) } }
             ToggleRow(loc.t("settings.showCountdownForecast"), settings.showCountdownForecast) { scope.launch { graph.settings.setShowCountdownForecast(it) } }
@@ -937,11 +997,43 @@ private fun SettingsScreen(graph: AppGraph, settings: AppSettings, loc: Localiza
                     )
                 }
             }
+            ToggleRow(loc.t("settings.limitNotifications"), settings.limitNotificationsEnabled) { enabled ->
+                notificationDenied = false
+                if (!enabled) {
+                    scope.launch {
+                        graph.settings.setLimitNotificationsEnabled(false)
+                        graph.notifications.onNotificationsDisabled()
+                    }
+                } else if (Build.VERSION.SDK_INT < 33 ||
+                    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+                    PackageManager.PERMISSION_GRANTED
+                ) {
+                    scope.launch {
+                        graph.settings.setLimitNotificationsEnabled(true)
+                        graph.notifications.seedFromCurrentSnapshots()
+                    }
+                } else {
+                    permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            }
+            if (notificationDenied) {
+                Text(loc.t("settings.notificationsDenied"), fontSize = 11.sp, color = colors.orange)
+                TextButton(onClick = {
+                    val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                    runCatching { context.startActivity(intent) }
+                }) { Text(loc.t("action.openSystemSettings")) }
+            }
         }
 
         SettingsSection(loc.t("settings.about")) {
             Text("Nenpi ${BuildConfig.VERSION_NAME}", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
-            Text("Morten Johansen", fontSize = 12.sp, color = colors.muted)
+            Text(
+                "Morten Johansen",
+                fontSize = 12.sp,
+                color = colors.blue,
+                modifier = Modifier.clickable { uriHandler.openUri("https://johansen.foo") }
+            )
             TextButton(onClick = {
                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/mojoaar/nenpi"))
                 runCatching { context.startActivity(intent) }

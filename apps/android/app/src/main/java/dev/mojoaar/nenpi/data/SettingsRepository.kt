@@ -3,6 +3,7 @@ package dev.mojoaar.nenpi.data
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -22,7 +23,9 @@ data class AppSettings(
     val showCountdownForecast: Boolean = true,
     val showCommandCodeDollars: Boolean = true,
     val openCodePlan: String = "auto",
-    val displayStyle: DisplayStyle = DisplayStyle.CARDS
+    val displayStyle: DisplayStyle = DisplayStyle.CARDS,
+    val autoRefreshMinutes: Int = 15,
+    val limitNotificationsEnabled: Boolean = false
 )
 
 class SettingsRepository(private val context: Context) {
@@ -35,6 +38,8 @@ class SettingsRepository(private val context: Context) {
         val showDollars = booleanPreferencesKey("show_command_code_dollars")
         val openCodePlan = stringPreferencesKey("open_code_plan")
         val displayStyle = stringPreferencesKey("display_style")
+        val autoRefresh = intPreferencesKey("auto_refresh_minutes")
+        val limitNotifications = booleanPreferencesKey("limit_notifications_enabled")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { prefs ->
@@ -54,7 +59,10 @@ class SettingsRepository(private val context: Context) {
             openCodePlan = prefs[Keys.openCodePlan] ?: "auto",
             displayStyle = prefs[Keys.displayStyle]
                 ?.let { key -> DisplayStyle.entries.firstOrNull { it.key == key } }
-                ?: DisplayStyle.CARDS
+                ?: DisplayStyle.CARDS,
+            autoRefreshMinutes = (prefs[Keys.autoRefresh] ?: 15)
+                .takeIf { it == 0 || it == 15 || it == 30 || it == 60 } ?: 15,
+            limitNotificationsEnabled = prefs[Keys.limitNotifications] ?: false
         )
     }
 
@@ -95,5 +103,14 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setDisplayStyle(style: DisplayStyle) {
         context.dataStore.edit { it[Keys.displayStyle] = style.key }
+    }
+
+    suspend fun setAutoRefreshMinutes(minutes: Int) {
+        val normalized = minutes.takeIf { it == 0 || it == 15 || it == 30 || it == 60 } ?: 15
+        context.dataStore.edit { it[Keys.autoRefresh] = normalized }
+    }
+
+    suspend fun setLimitNotificationsEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.limitNotifications] = enabled }
     }
 }

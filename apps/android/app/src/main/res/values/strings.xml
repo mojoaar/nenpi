@@ -4,4 +4,5 @@
   <string name="widget_focus_label">Nenpi Focus</string>
   <string name="widget_rings_label">Nenpi Rings</string>
   <string name="widget_dense_label">Nenpi Dense</string>
+  <string name="limit_channel_name">Nenpi limit alerts</string>
 </resources>

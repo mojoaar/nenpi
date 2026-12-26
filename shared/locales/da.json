@@ -152,5 +152,9 @@
   "action.cancel": "Annuller",
   "action.show": "Vis",
   "action.hide": "Skjul",
-  "details.extraCreditsAvailable": "Ekstra kreditter tilgængelige"
+  "details.extraCreditsAvailable": "Ekstra kreditter tilgængelige",
+  "settings.autoRefresh": "Automatisk opdatering",
+  "settings.autoRefreshOff": "Fra",
+  "settings.autoRefreshEvery": "Hver {0} min",
+  "settings.autoRefreshNotifications": "Notifikationer holder baggrundsopdatering kørende hvert 15. min."
 }

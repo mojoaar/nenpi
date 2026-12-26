@@ -21,6 +21,7 @@ import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
@@ -47,7 +48,6 @@ import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Currency
 import java.util.Locale
-import kotlin.math.roundToInt
 
 data class WidgetData(
     val localization: Localization,
@@ -140,13 +140,13 @@ private fun NenpiWidgetContent(data: WidgetData, style: DisplayStyle) {
             )
         )
         if (data.cards.isEmpty()) {
-            Spacer(GlanceModifier.padding(top = 6.dp))
+            Spacer(GlanceModifier.height(6.dp))
             Text(
                 text = data.localization.t("widget.noProviders"),
                 style = TextStyle(color = ColorProvider(muted), fontSize = 12.sp)
             )
         } else {
-            Spacer(GlanceModifier.padding(top = 4.dp))
+            Spacer(GlanceModifier.height(4.dp))
             when (style) {
                 DisplayStyle.CARDS -> data.cards.forEach { card ->
                     WidgetProviderBlock(card, data.localization, data.settings, surface, textColor, muted, compact = false)
@@ -334,7 +334,7 @@ private fun widgetValueText(window: UsageWindow, localization: Localization, set
     }
 }
 
-private fun formatPercent(points: Double): String = String.format(Locale.US, "%.0f%%", points.roundToInt())
+internal fun formatPercent(points: Double): String = String.format(Locale.US, "%.0f%%", points)
 
 private fun formatMoney(money: Money): String {
     return try {

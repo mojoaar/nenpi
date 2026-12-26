@@ -11,6 +11,7 @@ import dev.mojoaar.nenpi.domain.ProviderCardState
 import dev.mojoaar.nenpi.domain.ProviderCredential
 import dev.mojoaar.nenpi.domain.ProviderId
 import dev.mojoaar.nenpi.domain.ProviderSnapshot
+import dev.mojoaar.nenpi.notifications.LimitNotificationManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -133,4 +134,5 @@ class AppGraph(context: Context) {
             ProviderId.DEEP_SEEK to { credential, now -> deepSeek.fetch(credential, now) }
         )
     )
+    val notifications = LimitNotificationManager(context, usage)
 }

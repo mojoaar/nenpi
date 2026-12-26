@@ -152,5 +152,9 @@
   "action.cancel": "Avbryt",
   "action.show": "Vis",
   "action.hide": "Skjul",
-  "details.extraCreditsAvailable": "Ekstra kreditter tilgjengelig"
+  "details.extraCreditsAvailable": "Ekstra kreditter tilgjengelig",
+  "settings.autoRefresh": "Automatisk oppdatering",
+  "settings.autoRefreshOff": "Av",
+  "settings.autoRefreshEvery": "Hvert {0} min",
+  "settings.autoRefreshNotifications": "Varsler holder bakgrunnsoppdatering på hvert 15. min."
 }
