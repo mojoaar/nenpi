@@ -7,8 +7,8 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import dev.mojoaar.nenpi.domain.AppIconVariant
 import dev.mojoaar.nenpi.domain.DisplayStyle
+import dev.mojoaar.nenpi.domain.appIconThemeColor
 import dev.mojoaar.nenpi.domain.ProviderId
 import dev.mojoaar.nenpi.domain.ThemeColor
 import dev.mojoaar.nenpi.domain.ThemeMode
@@ -31,7 +31,7 @@ data class AppSettings(
     val limitNotificationsEnabled: Boolean = false,
     val refreshOnOpen: Boolean = true,
     val widgetBackground: WidgetBackground = WidgetBackground.SOLID,
-    val appIconVariant: AppIconVariant = AppIconVariant.TEAL,
+    val appIconVariant: ThemeColor = ThemeColor.PETROL,
     val themeColor: ThemeColor = ThemeColor.PETROL
 )
 
@@ -78,9 +78,7 @@ class SettingsRepository(private val context: Context) {
             widgetBackground = prefs[Keys.widgetBackground]
                 ?.let(WidgetBackground::fromKey)
                 ?: WidgetBackground.SOLID,
-            appIconVariant = prefs[Keys.appIconVariant]
-                ?.let(AppIconVariant::fromKey)
-                ?: AppIconVariant.TEAL,
+            appIconVariant = appIconThemeColor(prefs[Keys.appIconVariant]),
             themeColor = prefs[Keys.themeColor]
                 ?.let(ThemeColor::fromKey)
                 ?: ThemeColor.PETROL
@@ -143,7 +141,7 @@ class SettingsRepository(private val context: Context) {
         context.dataStore.edit { it[Keys.widgetBackground] = background.key }
     }
 
-    suspend fun setAppIconVariant(variant: AppIconVariant) {
+    suspend fun setAppIconVariant(variant: ThemeColor) {
         context.dataStore.edit { it[Keys.appIconVariant] = variant.key }
     }
 

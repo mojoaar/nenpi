@@ -39,16 +39,11 @@ enum class DisplayStyle(val key: String) {
   CARDS("cards"), FOCUS("focus"), RINGS("rings"), DENSE("dense")
 }
 
-enum class AppIconVariant(val key: String) {
-  TEAL("teal"), YELLOW("yellow");
-
-  companion object {
-    fun fromKey(key: String): AppIconVariant? = when (key) {
-      "teal" -> TEAL
-      "yellow", "header" -> YELLOW
-      else -> null
-    }
-  }
+fun appIconThemeColor(key: String?): ThemeColor = when (key) {
+  "teal" -> ThemeColor.PETROL
+  "header", "yellow" -> ThemeColor.YELLOW
+  null -> ThemeColor.PETROL
+  else -> ThemeColor.fromKey(key) ?: ThemeColor.PETROL
 }
 
 enum class WidgetBackground(val key: String) {

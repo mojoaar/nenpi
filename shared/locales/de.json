@@ -165,13 +165,11 @@
   "settings.widgetBackgroundSolid": "Deckend",
   "settings.widgetBackgroundSeeThrough": "Durchscheinend",
   "settings.appIcon": "App-Symbol",
-  "settings.appIconTeal": "Petrol",
   "settings.themeColor": "Themenfarbe",
   "theme.color.petrol": "Petrol",
   "theme.color.purple": "Lila",
   "theme.color.yellow": "Gelb",
   "theme.color.blue": "Blau",
   "theme.color.red": "Rot",
-  "theme.color.black": "Schwarz",
-  "settings.appIconYellow": "Gelb"
+  "theme.color.black": "Schwarz"
 }

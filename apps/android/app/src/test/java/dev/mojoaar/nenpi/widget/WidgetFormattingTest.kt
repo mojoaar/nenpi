@@ -1,9 +1,14 @@
 package dev.mojoaar.nenpi.widget
 
 import androidx.compose.ui.graphics.Color
+import dev.mojoaar.nenpi.domain.Money
+import dev.mojoaar.nenpi.domain.UsageWindow
 import dev.mojoaar.nenpi.domain.WidgetBackground
+import dev.mojoaar.nenpi.domain.WindowId
+import dev.mojoaar.nenpi.domain.WindowValue
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.math.BigDecimal
 
 class WidgetFormattingTest {
     @Test fun formatPercentRoundsAndFormatsDouble() {
@@ -16,5 +21,22 @@ class WidgetFormattingTest {
         val base = Color(0xFF1A0F2E)
         assertEquals(1f, widgetBackgroundColor(base, WidgetBackground.SOLID).alpha, 0.001f)
         assertEquals(0.62f, widgetBackgroundColor(base, WidgetBackground.SEE_THROUGH).alpha, 0.001f)
+    }
+
+    @Test fun widgetProgressFractionClampsAndSkipsBalanceOnly() {
+        val window = UsageWindow(WindowId.WEEKLY, WindowValue.Percent(95.0), null, false)
+        assertEquals(0.95f, widgetProgressFraction(window) ?: 0f, 0.001f)
+        val over = UsageWindow(WindowId.WEEKLY, WindowValue.Percent(150.0), null, false)
+        assertEquals(1f, widgetProgressFraction(over) ?: 0f, 0.001f)
+        val under = UsageWindow(WindowId.WEEKLY, WindowValue.Percent(-10.0), null, false)
+        assertEquals(0f, widgetProgressFraction(under) ?: 1f, 0.001f)
+        val credits = UsageWindow(
+            WindowId.BALANCE_USD,
+            WindowValue.Credits(Money(BigDecimal("12"), "USD")),
+            null,
+            false
+        )
+        assertEquals(null, widgetProgressFraction(credits))
+        assertEquals(null, widgetProgressFraction(null))
     }
 }

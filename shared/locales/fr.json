@@ -165,13 +165,11 @@
   "settings.widgetBackgroundSolid": "Opaque",
   "settings.widgetBackgroundSeeThrough": "Transparent",
   "settings.appIcon": "Icône de l’app",
-  "settings.appIconTeal": "Bleu pétrole",
   "settings.themeColor": "Couleur du thème",
   "theme.color.petrol": "Bleu pétrole",
   "theme.color.purple": "Violet",
   "theme.color.yellow": "Jaune",
   "theme.color.blue": "Bleu",
   "theme.color.red": "Rouge",
-  "theme.color.black": "Noir",
-  "settings.appIconYellow": "Jaune"
+  "theme.color.black": "Noir"
 }

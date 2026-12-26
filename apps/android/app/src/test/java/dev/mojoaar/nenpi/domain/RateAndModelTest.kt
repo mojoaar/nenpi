@@ -23,20 +23,19 @@ class RateAndModelTest {
     }
 
     @Test fun appIconAndWidgetBackgroundSettingsParse() {
-        assertEquals(AppIconVariant.TEAL, AppIconVariant.fromKey("teal"))
-        assertEquals(AppIconVariant.YELLOW, AppIconVariant.fromKey("yellow"))
-        assertEquals(AppIconVariant.YELLOW, AppIconVariant.fromKey("header"))
+        assertEquals(ThemeColor.PETROL, appIconThemeColor("teal"))
+        assertEquals(ThemeColor.YELLOW, appIconThemeColor("header"))
+        assertEquals(ThemeColor.PETROL, appIconThemeColor("petrol"))
+        assertEquals(ThemeColor.PURPLE, appIconThemeColor("purple"))
+        assertEquals(ThemeColor.YELLOW, appIconThemeColor("yellow"))
+        assertEquals(ThemeColor.BLUE, appIconThemeColor("blue"))
+        assertEquals(ThemeColor.RED, appIconThemeColor("red"))
+        assertEquals(ThemeColor.BLACK, appIconThemeColor("black"))
+        assertEquals(ThemeColor.PETROL, appIconThemeColor("unknown"))
+        assertEquals(ThemeColor.PETROL, appIconThemeColor(null))
         assertEquals(WidgetBackground.SOLID, WidgetBackground.fromKey("solid"))
         assertEquals(WidgetBackground.SEE_THROUGH, WidgetBackground.fromKey("seeThrough"))
-        assertEquals(ThemeColor.PETROL, ThemeColor.fromKey("petrol"))
-        assertEquals(ThemeColor.PURPLE, ThemeColor.fromKey("purple"))
-        assertEquals(ThemeColor.YELLOW, ThemeColor.fromKey("yellow"))
-        assertEquals(ThemeColor.BLUE, ThemeColor.fromKey("blue"))
-        assertEquals(ThemeColor.RED, ThemeColor.fromKey("red"))
-        assertEquals(ThemeColor.BLACK, ThemeColor.fromKey("black"))
-        assertEquals(null, AppIconVariant.fromKey("unknown"))
         assertEquals(null, WidgetBackground.fromKey("unknown"))
-        assertEquals(null, ThemeColor.fromKey("unknown"))
     }
 
     @Test fun openCodePlanBadgeMapsSelection() {

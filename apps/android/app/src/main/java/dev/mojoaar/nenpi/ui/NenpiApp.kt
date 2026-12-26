@@ -88,7 +88,6 @@ import dev.mojoaar.nenpi.R
 import dev.mojoaar.nenpi.data.AppGraph
 import dev.mojoaar.nenpi.data.AppSettings
 import dev.mojoaar.nenpi.data.SecretAccounts
-import dev.mojoaar.nenpi.domain.AppIconVariant
 import dev.mojoaar.nenpi.domain.CardState
 import dev.mojoaar.nenpi.domain.DisplayStyle
 import dev.mojoaar.nenpi.domain.ProviderCardState
@@ -1038,18 +1037,14 @@ private fun SettingsScreen(graph: AppGraph, settings: AppSettings, loc: Localiza
 
         SettingsSection(loc.t("settings.appIcon")) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AppIconVariant.entries.forEach { variant ->
-                    ChoiceChip(
-                        label = loc.t(
-                            when (variant) {
-                                AppIconVariant.TEAL -> "settings.appIconTeal"
-                                AppIconVariant.YELLOW -> "settings.appIconYellow"
-                            }
-                        ),
-                        selected = settings.appIconVariant == variant,
+                ThemeColor.entries.forEach { colorChoice ->
+                    ThemeColorChip(
+                        label = loc.t("theme.color.${colorChoice.key}"),
+                        swatch = themeColorSwatch(colorChoice),
+                        selected = settings.appIconVariant == colorChoice,
                         onClick = {
-                            scope.launch { graph.settings.setAppIconVariant(variant) }
-                            applyAppIcon(context, variant)
+                            scope.launch { graph.settings.setAppIconVariant(colorChoice) }
+                            applyAppIcon(context, colorChoice)
                         }
                     )
                 }

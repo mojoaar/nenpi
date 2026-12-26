@@ -165,13 +165,11 @@
   "settings.widgetBackgroundSolid": "Ensfarvet",
   "settings.widgetBackgroundSeeThrough": "Gennemsigtig",
   "settings.appIcon": "App-ikon",
-  "settings.appIconTeal": "Petrol",
   "settings.themeColor": "Temafarve",
   "theme.color.petrol": "Petrol",
   "theme.color.purple": "Lilla",
   "theme.color.yellow": "Gul",
   "theme.color.blue": "Blå",
   "theme.color.red": "Rød",
-  "theme.color.black": "Sort",
-  "settings.appIconYellow": "Gul"
+  "theme.color.black": "Sort"
 }
