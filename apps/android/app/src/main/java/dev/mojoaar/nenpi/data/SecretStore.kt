@@ -2,9 +2,13 @@ package dev.mojoaar.nenpi.data
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import android.util.Log
+import java.security.GeneralSecurityException
 import java.security.KeyStore
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -21,32 +25,67 @@ interface SecretStore {
     fun get(account: String): String?
     fun save(account: String, value: String)
     fun delete(account: String)
+    fun hadReadError(account: String): Boolean = false
 }
 
 class AndroidSecretStore(context: Context) : SecretStore {
     private val prefs = context.getSharedPreferences("nenpi_secrets", Context.MODE_PRIVATE)
     private val alias = "nenpi.secrets.v1"
+    @Volatile
+    private var cachedKey: SecretKey? = null
+    private val unreadableAccounts = mutableSetOf<String>()
 
+    @Synchronized
     override fun get(account: String): String? {
         val raw = prefs.getString(account, null) ?: return null
         return try {
-            decrypt(raw)
-        } catch (_: Exception) {
+            val decrypted = decrypt(raw)
+            unreadableAccounts.remove(account)
+            decrypted
+        } catch (error: KeyPermanentlyInvalidatedException) {
+            Log.w("NenpiSecretStore", "Keystore key invalidated for $account", error)
+            unreadableAccounts.add(account)
+            prefs.edit().remove(account).apply()
+            null
+        } catch (error: AEADBadTagException) {
+            Log.w("NenpiSecretStore", "Corrupt ciphertext for $account", error)
+            unreadableAccounts.add(account)
+            prefs.edit().remove(account).apply()
+            null
+        } catch (error: GeneralSecurityException) {
+            Log.w("NenpiSecretStore", "Keystore read failed for $account", error)
+            unreadableAccounts.add(account)
+            null
+        } catch (error: IllegalArgumentException) {
+            Log.w("NenpiSecretStore", "Malformed secret entry for $account", error)
+            unreadableAccounts.add(account)
             null
         }
     }
 
+    @Synchronized
+    override fun hadReadError(account: String): Boolean = account in unreadableAccounts
+
+    @Synchronized
     override fun save(account: String, value: String) {
         prefs.edit().putString(account, encrypt(value)).apply()
+        unreadableAccounts.remove(account)
     }
 
+    @Synchronized
     override fun delete(account: String) {
         prefs.edit().remove(account).apply()
+        unreadableAccounts.remove(account)
     }
 
+    @Synchronized
     private fun secretKey(): SecretKey {
+        cachedKey?.let { return it }
         val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        (keyStore.getKey(alias, null) as? SecretKey)?.let { return it }
+        (keyStore.getKey(alias, null) as? SecretKey)?.let {
+            cachedKey = it
+            return it
+        }
         val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
         generator.init(
             KeyGenParameterSpec.Builder(
@@ -57,7 +96,7 @@ class AndroidSecretStore(context: Context) : SecretStore {
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
                 .build()
         )
-        return generator.generateKey()
+        return generator.generateKey().also { cachedKey = it }
     }
 
     private fun encrypt(value: String): String {

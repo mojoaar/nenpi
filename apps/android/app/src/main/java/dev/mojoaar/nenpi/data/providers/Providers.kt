@@ -12,8 +12,12 @@ import dev.mojoaar.nenpi.domain.SpendLimit
 import dev.mojoaar.nenpi.domain.UsageWindow
 import dev.mojoaar.nenpi.domain.WindowId
 import dev.mojoaar.nenpi.domain.WindowValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
@@ -75,6 +79,23 @@ private fun optionalJson(client: ApiClient, url: String, headers: Map<String, St
   }
 }
 
+private fun parseOptionalArray(body: String): JsonArray? {
+  return try {
+    json.parseToJsonElement(body) as? JsonArray
+  } catch (_: Exception) {
+    null
+  }
+}
+
+private fun optionalArray(client: ApiClient, url: String, headers: Map<String, String>): JsonArray? {
+  return try {
+    val response = client.get(url, headers)
+    if (response.code in 200..299) parseOptionalArray(response.body) else null
+  } catch (_: Exception) {
+    null
+  }
+}
+
 private fun JsonObject.obj(key: String): JsonObject? = this[key] as? JsonObject
 private fun JsonObject.arr(key: String): JsonArray? = this[key] as? JsonArray
 private fun JsonObject.str(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
@@ -111,7 +132,7 @@ private fun withOrg(base: String, path: String, orgID: String?): String {
 }
 
 class DeepSeekProvider(private val client: ApiClient) {
-  fun fetch(credentials: ProviderCredential, now: Instant): ProviderSnapshot {
+  suspend fun fetch(credentials: ProviderCredential, now: Instant): ProviderSnapshot {
     val root = requestJson(client, "https://api.deepseek.com/user/balance", authHeaders(credentials.apiKey))
     val available = root.bool("is_available") ?: true
     val infos = root.arr("balance_infos") ?: throw ProviderException(ProviderErrorKind.DECODE)
@@ -151,9 +172,11 @@ class DeepSeekProvider(private val client: ApiClient) {
 }
 
 class OpenCodeProvider(private val client: ApiClient) {
-  fun fetch(credentials: ProviderCredential, now: Instant): ProviderSnapshot {
+  suspend fun fetch(credentials: ProviderCredential, now: Instant): ProviderSnapshot = coroutineScope {
     val headers = mutableMapOf("Authorization" to "Bearer ${credentials.apiKey}")
     if (!credentials.orgID.isNullOrBlank()) headers["x-opencode-org-id"] = credentials.orgID!!
+
+    val consoleDeferred = async(Dispatchers.IO) { fetchConsoleMetadata(headers) }
     val root = requestJson(client, "https://opencode.ai/inference/go/v1/usage", headers)
     val usage = root.obj("usage") ?: throw ProviderException(ProviderErrorKind.DECODE)
     val specs = listOf(
@@ -177,15 +200,50 @@ class OpenCodeProvider(private val client: ApiClient) {
     }
     if (windows.isEmpty()) throw ProviderException(ProviderErrorKind.DECODE)
 
-    val me = optionalJson(client, "https://opencode.ai/console/api/v2/me", headers)
-    val accountName = me?.obj("workspace")?.str("name")?.trim()?.takeIf { it.isNotEmpty() }
+    val (accountName, spendLimits) = consoleDeferred.await()
 
-    return ProviderSnapshot(
+    ProviderSnapshot(
       provider = ProviderId.OPEN_CODE_GO,
       accountName = accountName,
       windows = windows,
-      updatedAt = now
+      updatedAt = now,
+      details = if (spendLimits.isEmpty()) null else ProviderDetails(spendLimits = spendLimits)
     )
+  }
+
+  private fun fetchConsoleMetadata(headers: Map<String, String>): Pair<String?, List<SpendLimit>> {
+    val me = optionalJson(client, "https://opencode.ai/console/api/v2/me", headers) ?: return null to emptyList()
+    val workspaceName = me.obj("workspace")?.str("name")?.trim()?.takeIf { it.isNotEmpty() }
+    val scopes = me.arr("scopes")?.mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content }.orEmpty()
+    val credential = me.obj("credential")
+    val memberID = (credential?.obj("user")?.str("id") ?: credential?.obj("service_account")?.str("id"))
+      ?.trim()
+      ?.takeIf { it.isNotEmpty() }
+    if ("budgets:read" !in scopes || memberID == null) return workspaceName to emptyList()
+
+    val rows = optionalArray(client, "https://opencode.ai/console/api/v2/budgets/members", headers)
+      ?: return workspaceName to emptyList()
+    val limits = rows.mapNotNull { element ->
+      val row = element as? JsonObject ?: return@mapNotNull null
+      if (row.str("user_id")?.trim() != memberID) return@mapNotNull null
+      val limit = microCentsToUsd(row.str("limit_micro_cents")) ?: return@mapNotNull null
+      val spent = microCentsToUsd(row.str("spent_micro_cents")) ?: return@mapNotNull null
+      SpendLimit(
+        scope = "budget",
+        modelLabel = null,
+        limit = limit,
+        spent = spent,
+        isLimited = row.bool("exceeded") ?: false,
+        resetAt = parseIsoInstant(row.str("resets_at")),
+        resetInterval = null
+      )
+    }
+    return workspaceName to limits
+  }
+
+  private fun microCentsToUsd(raw: String?): Money? {
+    val value = raw?.trim()?.toBigDecimalOrNull() ?: return null
+    return Money(value.divide(BigDecimal("100000000")), "USD")
   }
 }
 
@@ -216,7 +274,7 @@ private fun normalizedPlanKey(raw: String?): String? {
 }
 
 class CommandCodeProvider(private val client: ApiClient) {
-  fun fetch(credentials: ProviderCredential, now: Instant): ProviderSnapshot {
+  suspend fun fetch(credentials: ProviderCredential, now: Instant): ProviderSnapshot = coroutineScope {
     val headers = authHeaders(credentials.apiKey)
     val base = "https://api.commandcode.ai"
 
@@ -240,7 +298,17 @@ class CommandCodeProvider(private val client: ApiClient) {
       )
     } ?: emptyList()
 
-    val creditsRoot = requestJson(client, withOrg(base, "/v1/billing/credits", orgID), headers)
+    val creditsDeferred = async(Dispatchers.IO) {
+      requestJson(client, withOrg(base, "/v1/billing/credits", orgID), headers)
+    }
+    val summaryDeferred = async(Dispatchers.IO) {
+      optionalJson(client, withOrg(base, "/v1/usage/summary", orgID), headers)
+    }
+    val subscriptionsDeferred = async(Dispatchers.IO) {
+      optionalJson(client, withOrg(base, "/v1/billing/subscriptions", orgID), headers)
+    }
+
+    val creditsRoot = creditsDeferred.await()
     val credits = creditsRoot.obj("credits") ?: throw ProviderException(ProviderErrorKind.DECODE)
     val limits = creditsRoot.obj("windowLimits") ?: throw ProviderException(ProviderErrorKind.DECODE)
 
@@ -256,12 +324,12 @@ class CommandCodeProvider(private val client: ApiClient) {
       )
     }
 
-    val summary = optionalJson(client, withOrg(base, "/v1/usage/summary", orgID), headers)
+    val summary = summaryDeferred.await()
     val summaryUsed = summary?.decimal("totalMonthlyCredits")
 
-    val subscriptions = optionalJson(client, withOrg(base, "/v1/billing/subscriptions", orgID), headers)
+    val subscriptions = subscriptionsDeferred.await()
     val subData = subscriptions?.takeIf { it.bool("success") != false }?.obj("data")
-    val rawPlan = subData?.str("planId")
+    val rawPlan = subData?.str("planId") ?: credits.str("planId")
     val plan = normalizedPlanKey(rawPlan)?.let { planTable[it] }
     val planName = plan?.name ?: rawPlan?.trim()?.takeIf { it.isNotEmpty() }
     val subscriptionCredits = subData?.decimal("monthlyCredits")
@@ -307,7 +375,7 @@ class CommandCodeProvider(private val client: ApiClient) {
       balanceUnavailable = false
     )
 
-    return ProviderSnapshot(
+    return@coroutineScope ProviderSnapshot(
       provider = ProviderId.COMMAND_CODE,
       planName = planName,
       accountName = accountName,

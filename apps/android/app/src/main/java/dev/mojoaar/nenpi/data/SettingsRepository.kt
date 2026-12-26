@@ -1,6 +1,7 @@
 package dev.mojoaar.nenpi.data
 
 import android.content.Context
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -85,13 +86,13 @@ class SettingsRepository(private val context: Context) {
         )
     }
 
-    suspend fun setThemeMode(mode: ThemeMode) {
-        context.dataStore.edit { it[Keys.theme] = mode.key }
+    private suspend fun <T> set(key: Preferences.Key<T>, value: T) {
+        context.dataStore.edit { it[key] = value }
     }
 
-    suspend fun setLanguage(code: String) {
-        context.dataStore.edit { it[Keys.language] = code }
-    }
+    suspend fun setThemeMode(mode: ThemeMode) = set(Keys.theme, mode.key)
+
+    suspend fun setLanguage(code: String) = set(Keys.language, code)
 
     suspend fun setEnabled(provider: ProviderId, enabled: Boolean) {
         context.dataStore.edit { prefs ->
@@ -104,48 +105,28 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
-    suspend fun setShowExtraCredits(value: Boolean) {
-        context.dataStore.edit { it[Keys.showExtra] = value }
-    }
+    suspend fun setShowExtraCredits(value: Boolean) = set(Keys.showExtra, value)
 
-    suspend fun setShowCountdownForecast(value: Boolean) {
-        context.dataStore.edit { it[Keys.showForecast] = value }
-    }
+    suspend fun setShowCountdownForecast(value: Boolean) = set(Keys.showForecast, value)
 
-    suspend fun setShowCommandCodeDollars(value: Boolean) {
-        context.dataStore.edit { it[Keys.showDollars] = value }
-    }
+    suspend fun setShowCommandCodeDollars(value: Boolean) = set(Keys.showDollars, value)
 
-    suspend fun setOpenCodePlan(plan: String) {
-        context.dataStore.edit { it[Keys.openCodePlan] = plan }
-    }
+    suspend fun setOpenCodePlan(plan: String) = set(Keys.openCodePlan, plan)
 
-    suspend fun setDisplayStyle(style: DisplayStyle) {
-        context.dataStore.edit { it[Keys.displayStyle] = style.key }
-    }
+    suspend fun setDisplayStyle(style: DisplayStyle) = set(Keys.displayStyle, style.key)
 
     suspend fun setAutoRefreshMinutes(minutes: Int) {
         val normalized = minutes.takeIf { it == 0 || it == 15 || it == 30 || it == 60 } ?: 15
-        context.dataStore.edit { it[Keys.autoRefresh] = normalized }
+        set(Keys.autoRefresh, normalized)
     }
 
-    suspend fun setLimitNotificationsEnabled(enabled: Boolean) {
-        context.dataStore.edit { it[Keys.limitNotifications] = enabled }
-    }
+    suspend fun setLimitNotificationsEnabled(enabled: Boolean) = set(Keys.limitNotifications, enabled)
 
-    suspend fun setRefreshOnOpen(enabled: Boolean) {
-        context.dataStore.edit { it[Keys.refreshOnOpen] = enabled }
-    }
+    suspend fun setRefreshOnOpen(enabled: Boolean) = set(Keys.refreshOnOpen, enabled)
 
-    suspend fun setWidgetBackground(background: WidgetBackground) {
-        context.dataStore.edit { it[Keys.widgetBackground] = background.key }
-    }
+    suspend fun setWidgetBackground(background: WidgetBackground) = set(Keys.widgetBackground, background.key)
 
-    suspend fun setAppIconVariant(variant: ThemeColor) {
-        context.dataStore.edit { it[Keys.appIconVariant] = variant.key }
-    }
+    suspend fun setAppIconVariant(variant: ThemeColor) = set(Keys.appIconVariant, variant.key)
 
-    suspend fun setThemeColor(color: ThemeColor) {
-        context.dataStore.edit { it[Keys.themeColor] = color.key }
-    }
+    suspend fun setThemeColor(color: ThemeColor) = set(Keys.themeColor, color.key)
 }

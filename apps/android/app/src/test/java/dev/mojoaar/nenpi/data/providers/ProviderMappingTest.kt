@@ -8,6 +8,7 @@ import dev.mojoaar.nenpi.domain.ProviderId
 import dev.mojoaar.nenpi.domain.UsageLevel
 import dev.mojoaar.nenpi.domain.WindowId
 import dev.mojoaar.nenpi.domain.WindowValue
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -40,7 +41,7 @@ class ProviderMappingTest {
                 ]}
             """.trimIndent())
         }
-        val snapshot = DeepSeekProvider(client).fetch(ProviderCredential("ds-key"), now)
+        val snapshot = runBlocking { DeepSeekProvider(client).fetch(ProviderCredential("ds-key"), now) }
 
         assertEquals(ProviderId.DEEP_SEEK, snapshot.provider)
         assertEquals(listOf(WindowId.BALANCE_USD, WindowId.BALANCE_CNY), snapshot.windows.map { it.id })
@@ -58,7 +59,7 @@ class ProviderMappingTest {
     @Test fun deepSeekRejectsMissingBalances() {
         val client = FakeApiClient { _, _ -> ApiResponse(200, """{"is_available":true,"balance_infos":[]}""") }
         val error = assertThrows(ProviderException::class.java) {
-            DeepSeekProvider(client).fetch(ProviderCredential("key"), now)
+            runBlocking { DeepSeekProvider(client).fetch(ProviderCredential("key"), now) }
         }
         assertEquals(ProviderErrorKind.DECODE, error.kind)
     }
@@ -78,7 +79,7 @@ class ProviderMappingTest {
             } else ApiResponse(404, "{}")
         }
         val fixedNow = Instant.parse("2026-12-25T12:00:00Z")
-        val snapshot = OpenCodeProvider(client).fetch(ProviderCredential("oc-key", "org-1"), fixedNow)
+        val snapshot = runBlocking { OpenCodeProvider(client).fetch(ProviderCredential("oc-key", "org-1"), fixedNow) }
 
         assertEquals(ProviderId.OPEN_CODE_GO, snapshot.provider)
         assertEquals(listOf(WindowId.ROLLING, WindowId.WEEKLY, WindowId.MONTHLY), snapshot.windows.map { it.id })
@@ -112,7 +113,7 @@ class ProviderMappingTest {
             }
         }
         val fixedNow = Instant.ofEpochMilli(1_800_000_000_000)
-        val snapshot = CommandCodeProvider(client).fetch(ProviderCredential("cc-key"), fixedNow)
+        val snapshot = runBlocking { CommandCodeProvider(client).fetch(ProviderCredential("cc-key"), fixedNow) }
 
         assertEquals(ProviderId.COMMAND_CODE, snapshot.provider)
         assertEquals("mojoaar", snapshot.accountName)
@@ -127,5 +128,44 @@ class ProviderMappingTest {
         assertEquals(0, BigDecimal("12").compareTo(snapshot.details!!.extraCredits!!.amount))
         assertEquals(1, snapshot.details!!.spendLimits.size)
         assertFalse(snapshot.details!!.balanceUnavailable)
+    }
+
+    @Test fun commandCodeUsesCreditsPlanIdFallback() {
+        val client = FakeApiClient { url, _ ->
+            when {
+                url.startsWith("https://api.commandcode.ai/v1/whoami") -> ApiResponse(200, """{"user":{"userName":"mojoaar"}}""")
+                url.startsWith("https://api.commandcode.ai/v1/billing/credits") -> ApiResponse(200, """
+                    {"credits":{"planId":"goat","monthlyCredits":100},
+                     "windowLimits":{"fiveHour":{"used":5,"cap":14,"exceeded":false,"resetAt":1800007200000}}}
+                """.trimIndent())
+                else -> ApiResponse(404, "{}")
+            }
+        }
+        val snapshot = runBlocking { CommandCodeProvider(client).fetch(ProviderCredential("cc-key"), now) }
+        assertEquals("GOAT", snapshot.planName)
+    }
+
+    @Test fun openCodeMapsBudgetsReadSpendLimit() {
+        val client = FakeApiClient { url, _ ->
+            when {
+                url.startsWith("https://opencode.ai/inference/go/v1/usage") -> ApiResponse(200, """
+                    {"usage":{"rolling":{"percent":10,"status":"ok","resetsAt":"2026-12-25T18:40:00Z"}}}
+                """.trimIndent())
+                url.startsWith("https://opencode.ai/console/api/v2/me") -> ApiResponse(200, """
+                    {"workspace":{"name":"Acme"},"scopes":["budgets:read"],"credential":{"user":{"id":"usr-1"}}}
+                """.trimIndent())
+                url.startsWith("https://opencode.ai/console/api/v2/budgets/members") -> ApiResponse(200, """
+                    [{"user_id":"usr-1","limit_micro_cents":"5000000000","spent_micro_cents":"1250000000","exceeded":false}]
+                """.trimIndent())
+                else -> ApiResponse(404, "{}")
+            }
+        }
+        val fixedNow = Instant.parse("2026-12-25T12:00:00Z")
+        val snapshot = runBlocking { OpenCodeProvider(client).fetch(ProviderCredential("oc-key"), fixedNow) }
+        assertEquals("Acme", snapshot.accountName)
+        val limit = snapshot.details!!.spendLimits.single()
+        assertEquals("budget", limit.scope)
+        assertEquals(0, BigDecimal("50").compareTo(limit.limit.amount))
+        assertEquals(0, BigDecimal("12.5").compareTo(limit.spent.amount))
     }
 }

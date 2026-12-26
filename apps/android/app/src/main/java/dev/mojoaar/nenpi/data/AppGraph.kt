@@ -11,6 +11,7 @@ import dev.mojoaar.nenpi.domain.ProviderCardState
 import dev.mojoaar.nenpi.domain.ProviderCredential
 import dev.mojoaar.nenpi.domain.ProviderId
 import dev.mojoaar.nenpi.domain.ProviderSnapshot
+import dev.mojoaar.nenpi.domain.UsageForecastCalculator
 import dev.mojoaar.nenpi.notifications.LimitNotificationManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -47,14 +48,18 @@ class UsageRepository(
     private val settings: SettingsRepository,
     private val credentials: CredentialsResolver,
     private val cache: SnapshotCache,
-    private val providers: Map<ProviderId, (ProviderCredential, Instant) -> ProviderSnapshot>
+    private val providers: Map<ProviderId, suspend (ProviderCredential, Instant) -> ProviderSnapshot>
 ) {
     fun cachedSnapshots(): Map<ProviderId, ProviderSnapshot> = cache.load()
+
+    fun removeCachedSnapshot(provider: ProviderId) {
+        cache.remove(provider)
+    }
 
     fun initialCards(enabled: Set<ProviderId>): Map<ProviderId, ProviderCardState> {
         val cached = cache.load()
         return ProviderId.ordered.filter { it in enabled }.associateWith { id ->
-            val snapshot = cached[id]
+            val snapshot = if (credentials.hasKey(id)) cached[id] else null
             if (snapshot != null) {
                 ProviderCardState(id, snapshot, CardState.OK)
             } else {
@@ -66,39 +71,38 @@ class UsageRepository(
     suspend fun refreshAll(now: Instant = Instant.now()): Map<ProviderId, ProviderCardState> {
         val prefs = settings.settings.first()
         val enabled = prefs.enabledProviders
-        val cached = cache.load().toMutableMap()
+        val previous = cache.load()
+        val updatedCache = previous.filterKeys { it in enabled }.toMutableMap()
         val results = coroutineScope {
             ProviderId.ordered.filter { it in enabled }.map { id ->
                 async(Dispatchers.IO) {
-                    refreshOne(id, credentials.credentials(id), cached[id], now)
+                    refreshOne(id, credentials.credentials(id), previous[id], now)
                 }
             }.awaitAll()
         }.associateBy { it.provider }
         results.values.forEach { card ->
-            if (card.state == CardState.OK && card.snapshot != null) {
-                cached[card.provider] = card.snapshot
+            when {
+                card.state == CardState.OK && card.snapshot != null -> updatedCache[card.provider] = card.snapshot
+                card.state == CardState.MISSING_KEY -> updatedCache.remove(card.provider)
             }
         }
-        cache.save(cached)
+        cache.save(updatedCache)
         return results
     }
 
-    private fun refreshOne(
+    private suspend fun refreshOne(
         provider: ProviderId,
         credential: ProviderCredential?,
         cached: ProviderSnapshot?,
         now: Instant
     ): ProviderCardState {
         if (credential == null) {
-            return if (cached != null) {
-                ProviderCardState(provider, cached, CardState.STALE, "state.missingKey", cached.updatedAt)
-            } else {
-                ProviderCardState(provider, null, CardState.MISSING_KEY, "state.missingKey")
-            }
+            return ProviderCardState(provider, null, CardState.MISSING_KEY, "state.missingKey")
         }
         return try {
             val snapshot = providers.getValue(provider)(credential, now)
-            ProviderCardState(provider, snapshot, CardState.OK)
+            val forecasts = UsageForecastCalculator.forecasts(snapshot, cached)
+            ProviderCardState(provider, snapshot, CardState.OK, forecasts = forecasts)
         } catch (error: ProviderException) {
             if (cached != null) {
                 ProviderCardState(provider, cached, CardState.STALE, error.kind.messageKey, cached.updatedAt)

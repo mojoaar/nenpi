@@ -141,6 +141,12 @@ class SnapshotCache(private val file: File) {
     }
   }
 
+  fun remove(provider: ProviderId): Boolean {
+    val current = load().toMutableMap()
+    if (current.remove(provider) == null) return true
+    return save(current)
+  }
+
   private fun ProviderSnapshot.toDto(): SnapshotDto = SnapshotDto(
     provider = provider.key,
     planName = planName,

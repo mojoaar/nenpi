@@ -2,66 +2,64 @@ package dev.mojoaar.nenpi.widget
 
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.util.LruCache
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.action.actionStartActivity
+import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.appwidget.LinearProgressIndicator
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
-import androidx.glance.action.clickable
 import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
+import androidx.glance.layout.RowScope
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.RectF
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.unit.Dp
-import androidx.glance.Image
-import androidx.glance.ImageProvider
-import androidx.glance.appwidget.LinearProgressIndicator
-import androidx.glance.layout.Box
-import androidx.glance.layout.RowScope
-import androidx.glance.layout.size
 import dev.mojoaar.nenpi.MainActivity
 import dev.mojoaar.nenpi.NenpiApplication
 import dev.mojoaar.nenpi.data.AppSettings
+import dev.mojoaar.nenpi.localization.Localization
 import dev.mojoaar.nenpi.domain.CardState
 import dev.mojoaar.nenpi.domain.DisplayStyle
-import dev.mojoaar.nenpi.domain.Money
 import dev.mojoaar.nenpi.domain.ProviderCardState
 import dev.mojoaar.nenpi.domain.ProviderId
 import dev.mojoaar.nenpi.domain.ProviderSnapshot
 import dev.mojoaar.nenpi.domain.UsageLevel
 import dev.mojoaar.nenpi.domain.UsageWindow
-import dev.mojoaar.nenpi.domain.WindowValue
 import dev.mojoaar.nenpi.domain.WidgetBackground
-import dev.mojoaar.nenpi.domain.openCodePlanBadgeText
-import dev.mojoaar.nenpi.localization.Localization
+import dev.mojoaar.nenpi.ui.providerPlanName
+import dev.mojoaar.nenpi.ui.ringValueText
 import dev.mojoaar.nenpi.ui.theme.NenpiColors
 import dev.mojoaar.nenpi.ui.theme.themePalette
+import dev.mojoaar.nenpi.ui.windowValueText
 import kotlinx.coroutines.flow.first
-import java.math.BigDecimal
-import java.text.NumberFormat
-import java.util.Currency
-import java.util.Locale
+import kotlin.math.roundToInt
 
 data class WidgetData(
     val localization: Localization,
@@ -197,6 +195,8 @@ private fun levelColor(level: UsageLevel, colors: NenpiColors): Color = when (le
     UsageLevel.REACHED -> colors.red
 }
 
+private val ringBitmapCache = LruCache<String, Bitmap>(24)
+
 private fun ringBitmap(
     fraction: Float?,
     color: Color,
@@ -204,6 +204,10 @@ private fun ringBitmap(
     size: Int = 144,
     stroke: Float = 15f
 ): Bitmap {
+    val pctBucket = fraction?.let { (it.coerceIn(0f, 1f) * 200f).roundToInt() } ?: -1
+    val key = "$pctBucket:${color.toArgb()}:${track.toArgb()}:$size"
+    ringBitmapCache.get(key)?.let { return it }
+
     val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
     val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -219,6 +223,7 @@ private fun ringBitmap(
         paint.color = color.toArgb()
         canvas.drawArc(rect, -90f, 360f * fraction.coerceIn(0f, 1f), false, paint)
     }
+    ringBitmapCache.put(key, bitmap)
     return bitmap
 }
 
@@ -226,7 +231,6 @@ private fun ringBitmap(
 private fun RingGauge(
     window: UsageWindow?,
     provider: ProviderId,
-    localization: Localization,
     settings: AppSettings,
     colors: NenpiColors,
     size: Dp,
@@ -236,7 +240,8 @@ private fun RingGauge(
     val fraction = if (balance) 1f else widgetProgressFraction(window)
     val color = if (balance) colors.accentMid else ringColor
     val bitmap = ringBitmap(fraction, color, colors.outline)
-    val value = if (window != null) ringValueText(window, localization, settings, provider) else "-"
+    val showDollars = if (provider == ProviderId.COMMAND_CODE) settings.showCommandCodeDollars else true
+    val value = if (window != null) ringValueText(window, showDollars) else "-"
     val fontSize = when {
         size >= 64.dp && value.length <= 5 -> 16.sp
         value.length <= 5 -> 12.sp
@@ -259,14 +264,6 @@ private fun RingGauge(
     }
 }
 
-private fun providerPlanName(card: ProviderCardState, settings: AppSettings): String? {
-    return if (card.provider == ProviderId.OPEN_CODE_GO) {
-        openCodePlanBadgeText(settings.openCodePlan) ?: card.snapshot?.planName
-    } else {
-        card.snapshot?.planName
-    }
-}
-
 @Composable
 private fun ProviderHeader(
     card: ProviderCardState,
@@ -285,7 +282,7 @@ private fun ProviderHeader(
             text = localization.t(card.provider.labelKey),
             style = TextStyle(color = ColorProvider(colors.text), fontSize = 12.sp, fontWeight = FontWeight.Bold)
         )
-        val plan = providerPlanName(card, settings)
+        val plan = card.snapshot?.let { providerPlanName(it, settings) }
         if (!plan.isNullOrBlank()) {
             Text(
                 text = "  $plan",
@@ -400,7 +397,6 @@ private fun WidgetFocusBlock(
                     RingGauge(
                         window = focus,
                         provider = card.provider,
-                        localization = localization,
                         settings = settings,
                         colors = colors,
                         size = 62.dp,
@@ -484,7 +480,6 @@ private fun RowScope.WidgetRingsBlock(
             RingGauge(
                 window = focus,
                 provider = card.provider,
-                localization = localization,
                 settings = settings,
                 colors = colors,
                 size = 56.dp,
@@ -499,27 +494,6 @@ private fun RowScope.WidgetRingsBlock(
     }
 }
 
-private fun ringValueText(
-    window: UsageWindow,
-    localization: Localization,
-    settings: AppSettings,
-    provider: ProviderId
-): String {
-    val showDollars = if (provider == ProviderId.COMMAND_CODE) settings.showCommandCodeDollars else true
-    return when (val value = window.value) {
-        is WindowValue.Percent -> formatPercent(value.points)
-        is WindowValue.Credits -> if (showDollars) formatMoney(value.money) else "-"
-        is WindowValue.MoneyAmount -> {
-            val fraction = window.fraction
-            when {
-                !showDollars -> fraction?.takeIf { it.isFinite() }?.let { formatPercent(it * 100) } ?: "-"
-                fraction != null && fraction.isFinite() -> formatPercent(fraction * 100)
-                else -> formatMoney(Money(value.used, value.currency))
-            }
-        }
-    }
-}
-
 private fun urgency(snapshot: ProviderSnapshot?): Int {
     val level = snapshot?.focusWindow?.level ?: UsageLevel.NORMAL
     return when (level) {
@@ -531,32 +505,5 @@ private fun urgency(snapshot: ProviderSnapshot?): Int {
 
 private fun widgetValueText(window: UsageWindow, localization: Localization, settings: AppSettings, provider: ProviderId): String {
     val showDollars = if (provider == ProviderId.COMMAND_CODE) settings.showCommandCodeDollars else true
-    return when (val value = window.value) {
-        is WindowValue.MoneyAmount -> {
-            if (!showDollars) {
-                window.fraction?.let { formatPercent(it * 100) } ?: "-"
-            } else {
-                val used = formatMoney(Money(value.used, "USD"))
-                if (value.cap != null) localization.t("window.of", used, formatMoney(Money(value.cap, "USD"))) else used
-            }
-        }
-        is WindowValue.Percent -> formatPercent(value.points)
-        is WindowValue.Credits -> {
-            if (!showDollars) "-" else localization.t("window.left", formatMoney(value.money))
-        }
-    }
-}
-
-internal fun formatPercent(points: Double): String = String.format(Locale.US, "%.0f%%", points)
-
-private fun formatMoney(money: Money): String {
-    return try {
-        val formatter = NumberFormat.getCurrencyInstance(Locale.US)
-        formatter.currency = Currency.getInstance(money.currency)
-        formatter.minimumFractionDigits = 2
-        formatter.maximumFractionDigits = 2
-        formatter.format(money.amount)
-    } catch (_: Exception) {
-        "${money.amount} ${money.currency}"
-    }
+    return windowValueText(window, localization, showDollars)
 }

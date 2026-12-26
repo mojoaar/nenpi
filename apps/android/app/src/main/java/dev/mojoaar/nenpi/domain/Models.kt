@@ -169,10 +169,99 @@ data class ProviderCredential(val apiKey: String, val orgID: String? = null)
 
 enum class CardState { OK, STALE, MISSING_KEY, ERROR }
 
+data class UsageForecast(
+  val projectedLimitAt: Instant,
+  val secondsToLimit: Long
+)
+
+object UsageForecastCalculator {
+  fun forecasts(
+    current: ProviderSnapshot,
+    previous: ProviderSnapshot?
+  ): Map<WindowId, UsageForecast> {
+    if (previous == null || previous.provider != current.provider) return emptyMap()
+    val elapsedMillis = current.updatedAt.toEpochMilli() - previous.updatedAt.toEpochMilli()
+    if (elapsedMillis <= 0) return emptyMap()
+    val elapsedSeconds = elapsedMillis / 1000.0
+    return current.windows.mapNotNull { window ->
+      val old = previous.windows.firstOrNull { it.id == window.id } ?: return@mapNotNull null
+      forecast(window, old, elapsedSeconds, current.updatedAt)?.let { window.id to it }
+    }.toMap()
+  }
+
+  private fun forecast(
+    current: UsageWindow,
+    previous: UsageWindow,
+    elapsedSeconds: Double,
+    now: Instant
+  ): UsageForecast? {
+    val resetAt = current.resetAt ?: return null
+    if (current.isLimited || !resetAt.isAfter(now) || previous.resetAt != resetAt) return null
+
+    val (delta, remaining) = when {
+      previous.value is WindowValue.MoneyAmount && current.value is WindowValue.MoneyAmount -> {
+        val cap = current.value.cap ?: return null
+        if (cap <= BigDecimal.ZERO) return null
+        val d = (current.value.used - previous.value.used).toDouble()
+        val r = (cap - current.value.used).toDouble()
+        d to r
+      }
+      previous.value is WindowValue.Percent && current.value is WindowValue.Percent -> {
+        (current.value.points - previous.value.points) to (100.0 - current.value.points)
+      }
+      else -> return null
+    }
+
+    if (!delta.isFinite() || delta <= 0.0 || !remaining.isFinite() || remaining <= 0.0) return null
+    val seconds = (elapsedSeconds * remaining / delta).toLong()
+    if (seconds <= 0) return null
+    val projected = now.plusSeconds(seconds)
+    if (!projected.isBefore(resetAt)) return null
+    return UsageForecast(projectedLimitAt = projected, secondsToLimit = seconds)
+  }
+}
+
+data class UsageSummary(
+  val limitsReached: Int,
+  val providersNotRefreshing: Int
+) {
+  val statusKey: String
+    get() = when {
+      limitsReached > 0 && providersNotRefreshing > 0 -> "status.both"
+      limitsReached > 0 -> "status.limitReached"
+      providersNotRefreshing > 0 -> "status.providerIssue"
+      else -> "status.allClear"
+    }
+
+  val statusArgs: Array<Any>
+    get() = when {
+      limitsReached > 0 && providersNotRefreshing > 0 -> arrayOf(limitsReached.toString(), providersNotRefreshing.toString())
+      limitsReached > 0 -> arrayOf(limitsReached.toString())
+      providersNotRefreshing > 0 -> arrayOf(providersNotRefreshing.toString())
+      else -> emptyArray()
+    }
+
+  companion object {
+    fun from(cards: Collection<ProviderCardState>): UsageSummary {
+      var limitsReached = 0
+      var providersNotRefreshing = 0
+      for (card in cards) {
+        limitsReached += card.snapshot?.windows?.count { it.level == UsageLevel.REACHED } ?: 0
+        when (card.state) {
+          CardState.STALE, CardState.ERROR, CardState.MISSING_KEY -> providersNotRefreshing += 1
+          CardState.OK -> Unit
+        }
+      }
+      return UsageSummary(limitsReached = limitsReached, providersNotRefreshing = providersNotRefreshing)
+    }
+  }
+}
+
 data class ProviderCardState(
   val provider: ProviderId,
   val snapshot: ProviderSnapshot? = null,
   val state: CardState = CardState.OK,
   val errorKey: String? = null,
-  val staleAt: Instant? = null
+  val staleAt: Instant? = null,
+  val forecasts: Map<WindowId, UsageForecast> = emptyMap()
 )

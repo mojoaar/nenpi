@@ -6,6 +6,7 @@ import dev.mojoaar.nenpi.domain.UsageWindow
 import dev.mojoaar.nenpi.domain.WidgetBackground
 import dev.mojoaar.nenpi.domain.WindowId
 import dev.mojoaar.nenpi.domain.WindowValue
+import dev.mojoaar.nenpi.ui.formatPercent
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.math.BigDecimal

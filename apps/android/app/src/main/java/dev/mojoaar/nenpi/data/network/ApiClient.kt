@@ -14,7 +14,7 @@ class OkHttpApiClient(
   private val client: OkHttpClient = OkHttpClient.Builder()
     .connectTimeout(15, TimeUnit.SECONDS)
     .readTimeout(15, TimeUnit.SECONDS)
-    .callTimeout(30, TimeUnit.SECONDS)
+    .callTimeout(15, TimeUnit.SECONDS)
     .build()
 ) : ApiClient {
   override fun get(url: String, headers: Map<String, String>): ApiResponse {
