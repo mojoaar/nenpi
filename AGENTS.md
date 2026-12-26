@@ -98,10 +98,13 @@ the Android resource parser.
 - GitHub-hosted runners can queue indefinitely. If `release.yml` does not
   attach the macOS zip, build locally with `bash apps/macos/scripts/build-app.sh`,
   verify it, and upload `dist/Nenpi-X.Y.Z.zip` with
-  `gh release upload macos-vX.Y.Z dist/Nenpi-X.Y.Z.zip --clobber`. If
-  `android-release.yml` does not attach the APK, build locally with
-  `./gradlew :app:assembleDebug` under `apps/android`, copy the APK to
-  `dist/Nenpi-android-<version>-debug.apk`, and upload it to the Android release.
+  `gh release upload macos-vX.Y.Z dist/Nenpi-X.Y.Z.zip --clobber`.
+- Build and upload the Android APK manually until a stable release signing key
+  exists: under `apps/android` run `./gradlew :app:testDebugUnitTest :app:assembleDebug`,
+  copy the APK to `dist/Nenpi-android-<version>-debug.apk`, verify it, and run
+  `gh release upload android-vX.Y.Z dist/Nenpi-android-X.Y.Z-debug.apk --clobber`.
+  Do not let hosted runners upload debug-signed APKs because their generated
+  debug keystore differs and breaks in-place app updates.
 
 ## Secrets
 
