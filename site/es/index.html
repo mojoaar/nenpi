@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nenpi - Tasa de gasto del plan de IA en tu barra de menú y en tu bolsillo</title>
+  <meta name="description" content="Nenpi es una pequeña aplicación para la barra de menú de macOS y una aplicación complementaria para Android que muestra de un vistazo el uso de Command Code y OpenCode Go, así como el saldo de la API de DeepSeek. Historial de uso, previsiones, widgets, notificaciones de límite, 8 idiomas.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#081e28">
+  <link rel="canonical" href="https://nenpi.johansen.foo/es/">
+  <link rel="sitemap" type="application/xml" href="https://nenpi.johansen.foo/sitemap.xml">
+  <!-- i18n:alternates:start -->
+  <link rel="alternate" hreflang="en" href="/">
+  <link rel="alternate" hreflang="da" href="/da/">
+  <link rel="alternate" hreflang="de" href="/de/">
+  <link rel="alternate" hreflang="es" href="/es/">
+  <link rel="alternate" hreflang="fr" href="/fr/">
+  <link rel="alternate" hreflang="it" href="/it/">
+  <link rel="alternate" hreflang="sv" href="/sv/">
+  <link rel="alternate" hreflang="nb" href="/nb/">
+  <link rel="alternate" hreflang="x-default" href="/">
+  <!-- i18n:alternates:end -->
+  <link rel="icon" type="image/svg+xml" href="/assets/nenpi-mark.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/nenpi-mark-32.png">
+  <link rel="icon" type="image/x-icon" href="/assets/favicon.ico" sizes="16x16 32x32">
+  <link rel="apple-touch-icon" href="/assets/nenpi-mark-512.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Nenpi">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:url" content="https://nenpi.johansen.foo/es/">
+  <meta property="og:title" content="Nenpi - Tasa de gasto del plan de IA en tu barra de menú y en tu bolsillo">
+  <meta property="og:description" content="Una pequeña aplicación para la barra de menú de macOS y una aplicación complementaria para Android para consultar los límites y los saldos de tus API de Command Code, OpenCode Go y DeepSeek. Widgets, notificaciones de límites, historial de uso, previsiones, 8 idiomas, código abierto MIT.">
+  <meta property="og:image" content="https://nenpi.johansen.foo/assets/social-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Nenpi macOS menu-bar app showing Command Code and OpenCode Go usage plus DeepSeek API balance in Cards, Focus, Rings and Dense styles.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Nenpi - Tasa de gasto del plan de IA en tu barra de menú y en tu bolsillo">
+  <meta name="twitter:description" content="Una pequeña aplicación para la barra de menú de macOS y una aplicación complementaria para Android para consultar los límites y los saldos de tus API de Command Code, OpenCode Go y DeepSeek.">
+  <meta name="twitter:image" content="https://nenpi.johansen.foo/assets/social-preview.png">
+  <meta name="twitter:image:alt" content="Nenpi macOS menu-bar app showing Command Code and OpenCode Go usage plus DeepSeek API balance in Cards, Focus, Rings and Dense styles.">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Nenpi",
+    "url": "https://nenpi.johansen.foo/",
+    "description": "A tiny macOS menu-bar app and Android companion showing Command Code and OpenCode Go usage and DeepSeek API balance at a glance. Usage history, forecasts, 8 languages, four display styles, widgets, limit notifications, MIT open source.",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "macOS 14.0 or later, Android 8.0 or later",
+    "softwareVersion": "0.15.1",
+    "inLanguage": "es",
+    "downloadUrl": "https://github.com/mojoaar/nenpi/releases/download/macos-v0.15.1/Nenpi-0.15.1.zip",
+    "codeRepository": "https://github.com/mojoaar/nenpi",
+    "license": "https://opensource.org/license/mit",
+    "image": "https://nenpi.johansen.foo/assets/social-preview.png",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "author": {
+      "@type": "Person",
+      "name": "Morten Johansen",
+      "url": "https://github.com/mojoaar"
+    }
+  }
+  </script>
+  <!-- umami:start -->
+  <script defer src="https://umami.johansen.foo/script.js" data-website-id="26a9dd77-eced-4a61-9800-840ed2bed284" data-domains="nenpi.johansen.foo" data-do-not-track="true"></script>
+  <!-- umami:end -->
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand-group">
+        <a class="brand" href="#" aria-label="Nenpi home">
+          <img src="/assets/nenpi-mark.svg" width="32" height="32" alt="" class="brand-mark">
+          <span class="brand-name">Nenpi</span>
+        </a>
+        <span class="version-links">
+          <a class="version-pill" data-version-label="macos" data-download="macos" href="https://github.com/mojoaar/nenpi/releases/download/macos-v0.15.1/Nenpi-0.15.1.zip" title="Download macOS 0.15.1">macOS v0.15.1</a>
+          <a class="version-pill" data-version-label="android" data-download="android" href="https://github.com/mojoaar/nenpi/releases/download/android-v0.4.0/Nenpi-android-0.4.0-debug.apk" title="Download Android 0.4.0">Android v0.4.0</a>
+        </span>
+      </div>
+      <!-- i18n:switcher:start --><details class="lang-menu"><summary aria-label="Idioma">ES</summary><div class="lang-menu-list"><a href="/" lang="en">English</a><a href="/da/" lang="da">Dansk</a><a href="/de/" lang="de">Deutsch</a><a href="/es/" lang="es" aria-current="page">Español</a><a href="/fr/" lang="fr">Français</a><a href="/it/" lang="it">Italiano</a><a href="/sv/" lang="sv">Svenska</a><a href="/nb/" lang="nb">Norsk</a></div></details><!-- i18n:switcher:end -->
+      <nav class="header-nav" aria-label="Primary">
+        <a href="#styles">Estilos</a>
+        <a href="#widgets">Widgets</a>
+        <a href="#android">Android</a>
+        <a href="#features">Rasgos</a>
+        <a href="#install">Instalar</a>
+        <a class="nav-github" href="https://github.com/mojoaar/nenpi" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="descriptor"><span>Nenpi</span> - «Eficiencia del combustible/tasa de consumo».</p>
+          <h1>Descubre a qué velocidad se consumen tus planes de programación con IA.</h1>
+          <p class="lede">
+            Una pequeña aplicación para la barra de menú de macOS y una aplicación complementaria nativa para Android que te permiten consultar de un vistazo los límites y los saldos de tus API de Command Code, OpenCode Go y DeepSeek. API remotas directas. Almacenamiento en Keychain y Android Keystore. Historial de uso, alertas de límite opcionales y widgets en ambas plataformas.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" data-download="macos" href="https://github.com/mojoaar/nenpi/releases/download/macos-v0.15.1/Nenpi-0.15.1.zip" rel="noopener">
+              <svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M11.18 8.55c.01 1.7 1.49 2.26 1.51 2.27-.01.04-.24.82-.79 1.62-.47.7-.97 1.39-1.74 1.4-.76.02-1.01-.45-1.88-.45-.87 0-1.14.44-1.86.47-.74.03-1.31-.75-1.79-1.44-.97-1.41-1.71-3.98-.72-5.72.5-.86 1.37-1.41 2.33-1.42.72-.01 1.41.49 1.86.49.44 0 1.28-.6 2.15-.51.37.02 1.4.15 2.06 1.13-.05.03-1.23.72-1.22 2.15M9.52 3.66c.39-.47.65-1.13.58-1.78-.56.02-1.24.37-1.64.84-.36.42-.68 1.09-.6 1.73.63.05 1.27-.32 1.66-.79"/></svg>
+              [<g id="2">Descargar para macOS</g>]
+            </a>
+            <a class="btn btn-secondary" data-download="android" href="https://github.com/mojoaar/nenpi/releases/download/android-v0.4.0/Nenpi-android-0.4.0-debug.apk" rel="noopener">Descargar para Android</a>
+            <a class="btn btn-secondary" href="https://github.com/mojoaar/nenpi" rel="noopener">Ver en GitHub</a>
+          </div>
+          <p class="hero-note">Últimas versiones en GitHub · macOS 14 Sonoma+ · Android 8.0+ · Universal <!-- app-size:start -->3.3 MB<!-- app-size:end --> Descarga para macOS · APK de Android con firma de depuración</p>
+        </div>
+
+        <div class="hero-visual" aria-label="Nenpi menu-bar preview">
+          <div class="menubar">
+            <div class="menubar-left">
+              <span class="menubar-apple" aria-hidden="true"></span>
+              <span class="menubar-app">Nenpi</span>
+            </div>
+            <div class="menubar-right">
+              <span class="menubar-icons" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="15" height="15"><path fill="currentColor" d="M10 14.5a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Zm-3.2-2.1a4.6 4.6 0 0 1 6.4 0l-1.1 1.1a3.05 3.05 0 0 0-4.2 0l-1.1-1.1Zm-2.1-2.1a7.65 7.65 0 0 1 10.6 0l-1.1 1.1a6.1 6.1 0 0 0-8.4 0L4.7 10.3Zm-2.1-2.1a10.7 10.7 0 0 1 14.8 0l-1.1 1.1a9.15 9.15 0 0 0-12.6 0L2.6 8.2Z"/></svg>
+                <svg viewBox="0 0 26 14" width="21" height="12"><rect x="1" y="1" width="20" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3.5" y="3.5" width="14" height="7" rx="1.5" fill="currentColor"/><path fill="currentColor" d="M23 5v4c1-.3 1.5-.9 1.5-2S24 5.3 23 5Z"/></svg>
+              </span>
+              <span class="menubar-flame is-active" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M12.3 2.4c.3 2.9 2.7 4.3 4 6.6.7 1.3 1.1 2.8 1 4.3a5.4 5.4 0 0 1-5.5 5.2 5.5 5.5 0 0 1-5.6-5.4c0-1.8.9-3.3 2.3-4.4.2.9.7 1.6 1.4 1.9.2-3 .8-5.8 2.4-8.2Z"/></svg>
+              </span>
+              <span class="menubar-time">Tue 15:38</span>
+            </div>
+          </div>
+
+          <div class="hero-popover" role="img" aria-label="Nenpi popover showing Command Code and OpenCode Go usage and DeepSeek API balance">
+            <div class="pop-header">
+              <span class="pop-glyph" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12.3 2.4c.3 2.9 2.7 4.3 4 6.6.7 1.3 1.1 2.8 1 4.3a5.4 5.4 0 0 1-5.5 5.2 5.5 5.5 0 0 1-5.6-5.4c0-1.8.9-3.3 2.3-4.4.2.9.7 1.6 1.4 1.9.2-3 .8-5.8 2.4-8.2Z"/></svg>
+              </span>
+              <span class="pop-title">Nenpi</span>
+              <span class="pop-updated">Updated 15:38</span>
+              <span class="pop-refresh" aria-hidden="true">↻</span>
+            </div>
+            <div class="pop-body">
+              <div class="provider-card">
+                <div class="provider-head">
+                  <span class="provider-name">Command Code</span>
+                  <span class="pill">GOAT</span>
+                  <span class="provider-account">mojoaar</span>
+                </div>
+                <div class="window-row">
+                  <div class="row-top"><span class="row-label">5-hour</span><span class="row-value">$14.19 of $14.00</span></div>
+                  <div class="bar bar-reached"><span style="width:100%"></span></div>
+                  <p class="row-foot foot-reached">Limit reached · 101% · resets 16:50</p>
+                </div>
+                <div class="window-row">
+                  <div class="row-top"><span class="row-label">Weekly</span><span class="row-value">$14.19 of $35.00</span></div>
+                  <div class="bar bar-normal"><span style="width:41%"></span></div>
+                  <p class="row-foot">41% · resets 2026-12-30 11:50</p>
+                </div>
+                <div class="window-row">
+                  <div class="row-top"><span class="row-label">Monthly</span><span class="row-value">$14.19 of $70.00</span></div>
+                  <div class="bar bar-normal"><span style="width:20%"></span></div>
+                  <p class="row-foot">20% · $55.81 left · resets 2027-01-23 11:30</p>
+                </div>
+              </div>
+              <div class="provider-card">
+                <div class="provider-head">
+                  <span class="provider-name">OpenCode Go</span>
+                  <span class="pill">Go</span>
+                </div>
+                <div class="window-row">
+                  <div class="row-top"><span class="row-label">Rolling</span><span class="row-value">42%</span></div>
+                  <div class="bar bar-normal"><span style="width:42%"></span></div>
+                  <p class="row-foot">42% · resets 18:40</p>
+                </div>
+                <div class="window-row">
+                  <div class="row-top"><span class="row-label">Weekly</span><span class="row-value">78%</span></div>
+                  <div class="bar bar-warning"><span style="width:78%"></span></div>
+                  <p class="row-foot">78% · resets 2026-12-29 09:00</p>
+                </div>
+                <div class="window-row">
+                  <div class="row-top"><span class="row-label">Monthly</span><span class="row-value">26%</span></div>
+                  <div class="bar bar-normal"><span style="width:26%"></span></div>
+                  <p class="row-foot">26% · resets 2027-01-08 00:00</p>
+                </div>
+              </div>
+              <div class="provider-card">
+                <div class="provider-head">
+                  <span class="provider-name">DeepSeek API</span>
+                </div>
+                <div class="window-row">
+                  <div class="row-top"><span class="row-label">USD balance</span><span class="row-value">$12.50 left</span></div>
+                </div>
+                <div class="provider-details">
+                  <p>Off-peak rates now (50% off) · peak in 9h 22m</p>
+                  <p>Topped up $10.00 · Granted $2.50</p>
+                </div>
+              </div>
+            </div>
+            <div class="pop-footer">
+              <span class="status-dot status-reached"></span>
+              <span>1 limit reached</span>
+              <span class="pop-settings">Settings…</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="styles" class="section styles-section">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Mostrar estilos</p>
+          <h2>Elige tu mirada.</h2>
+          <p class="section-sub">Cambia el aspecto de la ventana emergente en Ajustes. Cambie la opción a continuación para ver cómo cada estilo muestra los mismos datos en tiempo real.</p>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Popover display style">
+          <button id="tab-cards" role="tab" aria-selected="true" aria-controls="panel-cards" tabindex="0" data-style="cards">Cards <span>default</span></button>
+          <button id="tab-focus" role="tab" aria-selected="false" aria-controls="panel-focus" tabindex="-1" data-style="focus">Focus <span>hero window</span></button>
+          <button id="tab-rings" role="tab" aria-selected="false" aria-controls="panel-rings" tabindex="-1" data-style="rings">Rings <span>gauges</span></button>
+          <button id="tab-dense" role="tab" aria-selected="false" aria-controls="panel-dense" tabindex="-1" data-style="dense">Dense <span>compact</span></button>
+        </div>
+
+        <div class="demo-stage">
+          <div class="demo-menubar" aria-hidden="true">
+            <span class="demo-mark">
+              <svg viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M12.3 2.4c.3 2.9 2.7 4.3 4 6.6.7 1.3 1.1 2.8 1 4.3a5.4 5.4 0 0 1-5.5 5.2 5.5 5.5 0 0 1-5.6-5.4c0-1.8.9-3.3 2.3-4.4.2.9.7 1.6 1.4 1.9.2-3 .8-5.8 2.4-8.2Z"/></svg>
+            </span>
+            <span class="demo-flame"><svg viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M12.3 2.4c.3 2.9 2.7 4.3 4 6.6.7 1.3 1.1 2.8 1 4.3a5.4 5.4 0 0 1-5.5 5.2 5.5 5.5 0 0 1-5.6-5.4c0-1.8.9-3.3 2.3-4.4.2.9.7 1.6 1.4 1.9.2-3 .8-5.8 2.4-8.2Z"/></svg></span>
+            <span class="demo-clock">Tue 15:38</span>
+          </div>
+
+          <div class="demo-canvas">
+            <aside class="demo-aside" aria-hidden="true">
+              <img src="/assets/nenpi-mark.svg" width="96" height="96" alt="">
+              <p class="demo-aside-title">Una llama en tu barra de menú.</p>
+              <p class="demo-aside-sub">Left-click for usage. Right-click for Settings and Quit.</p>
+            </aside>
+            <div class="popover" id="demo-popover">
+              <div class="pop-header">
+                <span class="pop-glyph" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12.3 2.4c.3 2.9 2.7 4.3 4 6.6.7 1.3 1.1 2.8 1 4.3a5.4 5.4 0 0 1-5.5 5.2 5.5 5.5 0 0 1-5.6-5.4c0-1.8.9-3.3 2.3-4.4.2.9.7 1.6 1.4 1.9.2-3 .8-5.8 2.4-8.2Z"/></svg>
+                </span>
+                <span class="pop-title">Nenpi</span>
+                <span class="pop-updated">Updated 15:38</span>
+                <span class="pop-refresh" aria-hidden="true">↻</span>
+              </div>
+
+              <!-- Cards -->
+              <div class="tab-panel" id="panel-cards" role="tabpanel" aria-labelledby="tab-cards">
+                <div class="pop-body">
+                  <div class="provider-card">
+                    <div class="provider-head">
+                      <span class="provider-name">Command Code</span>
+                      <span class="pill">GOAT</span>
+                      <span class="provider-account">mojoaar</span>
+                    </div>
+                    <div class="window-row">
+                      <div class="row-top"><span class="row-label">5-hour</span><span class="row-value">$14.19 of $14.00</span></div>
+                      <div class="bar bar-reached"><span style="width:100%"></span></div>
+                      <p class="row-foot foot-reached">Limit reached · 101% · resets 16:50</p>
+                    </div>
+                    <div class="window-row">
+                      <div class="row-top"><span class="row-label">Weekly</span><span class="row-value">$14.19 of $35.00</span></div>
+                      <div class="bar bar-normal"><span style="width:41%"></span></div>
+                      <p class="row-foot">41% · resets 2026-12-30 11:50</p>
+                    </div>
+                    <div class="window-row">
+                      <div class="row-top"><span class="row-label">Monthly</span><span class="row-value">$14.19 of $70.00</span></div>
+                      <div class="bar bar-normal"><span style="width:20%"></span></div>
+                      <p class="row-foot">20% · $55.81 left · resets 2027-01-23 11:30</p>
+                    </div>
+                  </div>
+                  <div class="provider-card">
+                    <div class="provider-head">
+                      <span class="provider-name">OpenCode Go</span>
+                      <span class="pill">Go</span>
+                    </div>
+                    <div class="window-row">
+                      <div class="row-top"><span class="row-label">Rolling</span><span class="row-value">42%</span></div>
+                      <div class="bar bar-normal"><span style="width:42%"></span></div>
+                      <p class="row-foot">42% · resets 18:40</p>
+                    </div>
+                    <div class="window-row">
+                      <div class="row-top"><span class="row-label">Weekly</span><span class="row-value">78%</span></div>
+                      <div class="bar bar-warning"><span style="width:78%"></span></div>
+                      <p class="row-foot">78% · resets 2026-12-29 09:00</p>
+                    </div>
+                    <div class="window-row">
+                      <div class="row-top"><span class="row-label">Monthly</span><span class="row-value">26%</span></div>
+                      <div class="bar bar-normal"><span style="width:26%"></span></div>
+                      <p class="row-foot">26% · resets 2027-01-08 00:00</p>
+                    </div>
+                  </div>
+                  <div class="provider-card">
+                    <div class="provider-head">
+                      <span class="provider-name">DeepSeek API</span>
+                    </div>
+                    <div class="window-row">
+                      <div class="row-top"><span class="row-label">USD balance</span><span class="row-value">$12.50 left</span></div>
+                    </div>
+                    <div class="provider-details">
+                      <p>Off-peak rates now (50% off) · peak in 9h 22m</p>
+                      <p>Topped up $10.00 · Granted $2.50</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Focus -->
+              <div class="tab-panel" id="panel-focus" role="tabpanel" aria-labelledby="tab-focus" hidden>
+                <div class="pop-body">
+                  <div class="provider-card">
+                    <div class="provider-head">
+                      <span class="provider-name">Command Code</span>
+                      <span class="pill">GOAT</span>
+                      <span class="provider-account">mojoaar</span>
+                    </div>
+                    <p class="focus-kicker">5-HOUR</p>
+                    <div class="focus-hero">
+                      <svg class="ring" viewBox="0 0 60 60" width="60" height="60" aria-hidden="true">
+                        <circle cx="30" cy="30" r="27.5" class="ring-track" stroke-width="5"/>
+                        <circle cx="30" cy="30" r="27.5" class="ring-fill ring-reached" stroke-width="5" stroke-dasharray="172.79 172.79" stroke-dashoffset="0" transform="rotate(-90 30 30)"/>
+                        <text x="30" y="30" class="ring-num" text-anchor="middle">101%</text>
+                        <text x="30" y="38" class="ring-unit" text-anchor="middle">of cap</text>
+                      </svg>
+                      <div>
+                        <p class="hero-amount">$14.19 <span>of</span> $14.00</p>
+                        <p class="row-foot foot-reached">Limit reached · resets 16:50</p>
+                      </div>
+                    </div>
+                    <div class="focus-extras">
+                      <div class="mini-row">
+                        <div class="mini-top"><span class="mini-label">Weekly</span><div class="bar bar-normal"><span style="width:41%"></span></div><span class="mini-val">$14.19 of $35.00 <em>41%</em></span></div>
+                        <p class="row-foot mini-foot">resets 2026-12-30 11:50</p>
+                      </div>
+                      <div class="mini-row">
+                        <div class="mini-top"><span class="mini-label">Monthly</span><div class="bar bar-normal"><span style="width:20%"></span></div><span class="mini-val">$14.19 of $70.00 <em>20%</em></span></div>
+                        <p class="row-foot mini-foot">$55.81 left · resets 2027-01-23 11:30</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="provider-card">
+                    <div class="provider-head">
+                      <span class="provider-name">OpenCode Go</span>
+                      <span class="pill">Go</span>
+                    </div>
+                    <p class="focus-kicker">WEEKLY</p>
+                    <div class="focus-hero">
+                      <svg class="ring" viewBox="0 0 60 60" width="60" height="60" aria-hidden="true">
+                        <circle cx="30" cy="30" r="27.5" class="ring-track" stroke-width="5"/>
+                        <circle cx="30" cy="30" r="27.5" class="ring-fill ring-warning" stroke-width="5" stroke-dasharray="172.79 172.79" stroke-dashoffset="38.01" transform="rotate(-90 30 30)"/>
+                        <text x="30" y="30" class="ring-num" text-anchor="middle">78%</text>
+                        <text x="30" y="38" class="ring-unit" text-anchor="middle">used</text>
+                      </svg>
+                      <div>
+                        <p class="hero-status foot-warning">Almost at limit</p>
+                        <p class="row-foot">resets 2026-12-29 09:00</p>
+                      </div>
+                    </div>
+                    <div class="focus-extras">
+                      <div class="mini-row">
+                        <div class="mini-top"><span class="mini-label">Rolling</span><div class="bar bar-normal"><span style="width:42%"></span></div><span class="mini-val">42%</span></div>
+                        <p class="row-foot mini-foot">resets 18:40</p>
+                      </div>
+                      <div class="mini-row">
+                        <div class="mini-top"><span class="mini-label">Monthly</span><div class="bar bar-normal"><span style="width:26%"></span></div><span class="mini-val">26%</span></div>
+                        <p class="row-foot mini-foot">resets 2027-01-08 00:00</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="provider-card">
+                    <div class="provider-head">
+                      <span class="provider-name">DeepSeek API</span>
+                    </div>
+                    <p class="focus-kicker">USD BALANCE</p>
+                    <div class="focus-hero">
+                      <svg class="ring" viewBox="0 0 60 60" width="60" height="60" aria-hidden="true">
+                        <circle cx="30" cy="30" r="30" class="coin"/>
+                        <text x="30" y="33.5" class="coin-num" text-anchor="middle">$12.50</text>
+                      </svg>
+                      <div>
+                        <p class="hero-amount">$12.50 left</p>
+                      </div>
+                    </div>
+                    <div class="provider-details">
+                      <p>Off-peak rates now (50% off) · peak in 9h 22m</p>
+                      <p>Topped up $10.00 · Granted $2.50</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Rings -->
+              <div class="tab-panel" id="panel-rings" role="tabpanel" aria-labelledby="tab-rings" hidden>
+                <div class="pop-body">
+                  <div class="provider-card">
+                    <div class="provider-head">
+                      <span class="provider-name">Command Code</span>
+                      <span class="pill">GOAT</span>
+                      <span class="provider-account">mojoaar</span>
+                    </div>
+                    <div class="rings-grid">
+                      <div class="ring-item">
+                        <svg class="ring" viewBox="0 0 58 58" width="58" height="58" aria-hidden="true">
+                          <circle cx="29" cy="29" r="26.5" class="ring-track" stroke-width="5"/>
+                          <circle cx="29" cy="29" r="26.5" class="ring-fill ring-reached" stroke-width="5" stroke-dasharray="166.5 166.5" stroke-dashoffset="0" transform="rotate(-90 29 29)"/>
+                          <text x="29" y="30" class="ring-num" text-anchor="middle">101%</text>
+                          <text x="29" y="37" class="ring-unit" text-anchor="middle">of cap</text>
+                        </svg>
+                        <p class="ring-label">5-hour</p>
+                        <p class="ring-detail">$14.19 / $14.00</p>
+                        <p class="ring-reset">resets 16:50</p>
+                      </div>
+                      <div class="ring-item">
+                        <svg class="ring" viewBox="0 0 58 58" width="58" height="58" aria-hidden="true">
+                          <circle cx="29" cy="29" r="26.5" class="ring-track" stroke-width="5"/>
+                          <circle cx="29" cy="29" r="26.5" class="ring-fill ring-normal" stroke-width="5" stroke-dasharray="166.5 166.5" stroke-dashoffset="98.24" transform="rotate(-90 29 29)"/>
+                          <text x="29" y="30" class="ring-num" text-anchor="middle">41%</text>
+                          <text x="29" y="37" class="ring-unit" text-anchor="middle">of cap</text>
+                        </svg>
+                        <p class="ring-label">Weekly</p>
+                        <p class="ring-detail">$14.19 / $35.00</p>
+                        <p class="ring-reset">resets 2026-12-30 11:50</p>
+                      </div>
+                      <div class="ring-item">
+                        <svg class="ring" viewBox="0 0 58 58" width="58" height="58" aria-hidden="true">
+                          <circle cx="29" cy="29" r="26.5" class="ring-track" stroke-width="5"/>
+                          <circle cx="29" cy="29" r="26.5" class="ring-fill ring-normal" stroke-width="5" stroke-dasharray="166.5 166.5" stroke-dashoffset="133.2" transform="rotate(-90 29 29)"/>
+                          <text x="29" y="30" class="ring-num" text-anchor="middle">20%</text>
+                          <text x="29" y="37" class="ring-unit" text-anchor="middle">of cap</text>
+                        </svg>
+                        <p class="ring-label">Monthly</p>
+                        <p class="ring-detail">$14.19 / $70.00</p>
+                        <p class="ring-reset">resets 2027-01-23 11:30</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="provider-card">
+                    <div class="provider-head">
+                      <span class="provider-name">OpenCode Go</span>
+                      <span class="pill">Go</span>
+                    </div>
+                    <div class="rings-grid">
+                      <div class="ring-item">
+                        <svg class="ring" viewBox="0 0 58 58" width="58" height="58" aria-hidden="true">
+                          <circle cx="29" cy="29" r="26.5" class="ring-track" stroke-width="5"/>
+                          <circle cx="29" cy="29" r="26.5" class="ring-fill ring-normal" stroke-width="5" stroke-dasharray="166.5 166.5" stroke-dashoffset="96.57" transform="rotate(-90 29 29)"/>
+                          <text x="29" y="30" class="ring-num" text-anchor="middle">42%</text>
+                          <text x="29" y="37" class="ring-unit" text-anchor="middle">used</text>
+                        </svg>
+                        <p class="ring-label">Rolling</p>
+                        <p class="ring-reset">resets 18:40</p>
+                      </div>
+                      <div class="ring-item">
+                        <svg class="ring" viewBox="0 0 58 58" width="58" height="58" aria-hidden="true">
+                          <circle cx="29" cy="29" r="26.5" class="ring-track" stroke-width="5"/>
+                          <circle cx="29" cy="29" r="26.5" class="ring-fill ring-warning" stroke-width="5" stroke-dasharray="166.5 166.5" stroke-dashoffset="36.63" transform="rotate(-90 29 29)"/>
+                          <text x="29" y="30" class="ring-num" text-anchor="middle">78%</text>
+                          <text x="29" y="37" class="ring-unit" text-anchor="middle">used</text>
+                        </svg>
+                        <p class="ring-label">Weekly</p>
+                        <p class="ring-reset">resets 2026-12-29 09:00</p>
+                      </div>
+                      <div class="ring-item">
+                        <svg class="ring" viewBox="0 0 58 58" width="58" height="58" aria-hidden="true">
+                          <circle cx="29" cy="29" r="26.5" class="ring-track" stroke-width="5"/>
+                          <circle cx="29" cy="29" r="26.5" class="ring-fill ring-normal" stroke-width="5" stroke-dasharray="166.5 166.5" stroke-dashoffset="123.21" transform="rotate(-90 29 29)"/>
+                          <text x="29" y="30" class="ring-num" text-anchor="middle">26%</text>
+                          <text x="29" y="37" class="ring-unit" text-anchor="middle">used</text>
+                        </svg>
+                        <p class="ring-label">Monthly</p>
+                        <p class="ring-reset">resets 2027-01-08 00:00</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="provider-card">
+                    <div class="provider-head">
+                      <span class="provider-name">DeepSeek API</span>
+                    </div>
+                    <div class="rings-grid rings-grid-single">
+                      <div class="ring-item">
+                        <svg class="ring" viewBox="0 0 58 58" width="58" height="58" aria-hidden="true">
+                          <circle cx="29" cy="29" r="29" class="coin"/>
+                          <text x="29" y="32.5" class="coin-num" text-anchor="middle">$12.50</text>
+                        </svg>
+                        <p class="ring-label">USD balance</p>
+                      </div>
+                    </div>
+                    <div class="provider-details">
+                      <p>Off-peak rates now (50% off) · peak in 9h 22m</p>
+                      <p>Topped up $10.00 · Granted $2.50</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Dense -->
+              <div class="tab-panel" id="panel-dense" role="tabpanel" aria-labelledby="tab-dense" hidden>
+                <div class="pop-body pop-body-dense">
+                  <div class="dense-provider">
+                    <div class="provider-head">
+                      <span class="provider-name">Command Code</span>
+                      <span class="pill">GOAT</span>
+                      <span class="provider-account">mojoaar</span>
+                    </div>
+                    <div class="dense-row">
+                      <div class="dense-top"><span class="dense-label">5-hour</span><div class="bar bar-reached"><span style="width:100%"></span></div><span class="dense-val">$14.19 of $14.00 <em>101%</em></span></div>
+                      <p class="row-foot foot-reached">Limit reached · resets 16:50</p>
+                    </div>
+                    <div class="dense-row">
+                      <div class="dense-top"><span class="dense-label">Weekly</span><div class="bar bar-normal"><span style="width:41%"></span></div><span class="dense-val">$14.19 of $35.00 <em>41%</em></span></div>
+                      <p class="row-foot">resets 2026-12-30 11:50</p>
+                    </div>
+                    <div class="dense-row">
+                      <div class="dense-top"><span class="dense-label">Monthly</span><div class="bar bar-normal"><span style="width:20%"></span></div><span class="dense-val">$14.19 of $70.00 <em>20%</em></span></div>
+                      <p class="row-foot">$55.81 left · resets 2027-01-23 11:30</p>
+                    </div>
+                  </div>
+                  <div class="dense-divider"></div>
+                  <div class="dense-provider">
+                    <div class="provider-head">
+                      <span class="provider-name">OpenCode Go</span>
+                      <span class="pill">Go</span>
+                    </div>
+                    <div class="dense-row">
+                      <div class="dense-top"><span class="dense-label">Rolling</span><div class="bar bar-normal"><span style="width:42%"></span></div><span class="dense-val">42%</span></div>
+                      <p class="row-foot">resets 18:40</p>
+                    </div>
+                    <div class="dense-row">
+                      <div class="dense-top"><span class="dense-label">Weekly</span><div class="bar bar-warning"><span style="width:78%"></span></div><span class="dense-val">78%</span></div>
+                      <p class="row-foot">resets 2026-12-29 09:00</p>
+                    </div>
+                    <div class="dense-row">
+                      <div class="dense-top"><span class="dense-label">Monthly</span><div class="bar bar-normal"><span style="width:26%"></span></div><span class="dense-val">26%</span></div>
+                      <p class="row-foot">resets 2027-01-08 00:00</p>
+                    </div>
+                  </div>
+                  <div class="dense-divider"></div>
+                  <div class="dense-provider">
+                    <div class="provider-head">
+                      <span class="provider-name">DeepSeek API</span>
+                    </div>
+                    <div class="dense-row">
+                      <div class="dense-top is-balance"><span class="dense-label">USD balance</span><span class="dense-val">$12.50 left</span></div>
+                    </div>
+                    <div class="provider-details dense-details">
+                      <p>Off-peak rates now (50% off) · peak in 9h 22m</p>
+                      <p>Topped up $10.00 · Granted $2.50</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pop-footer">
+                <span class="status-dot status-reached"></span>
+                <span>1 limit reached</span>
+                <span class="pop-settings">Settings…</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="demo-note">Todos los estilos mantienen los mismos valores, tiempos de restablecimiento y estados de error, y siguen el modo claro y oscuro de macOS.</p>
+      </div>
+    </section>
+
+    <section id="widgets" class="section widgets-section">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Escritorio y Centro de notificaciones</p>
+          <h2>Widgets para echar un vistazo sin abrir la aplicación.</h2>
+          <p class="section-sub">
+            Añade Nenpi a la galería de widgets de macOS en cualquiera de los mismos cuatro estilos. Cada estilo está disponible en tamaño pequeño, mediano y grande, respeta tus proveedores y ajustes habilitados y abre la ventana emergente al hacer clic.
+          </p>
+        </div>
+
+        <div class="widget-board" role="img" aria-label="Nenpi desktop widgets in Cards, Focus, Rings and Dense styles showing Command Code, OpenCode Go and DeepSeek API">
+          <div class="widget-grid">
+            <article class="widget-tile">
+              <div class="widget-tile-title">
+                <span>Nenpi Cards</span>
+                <span class="widget-tile-badge">Cards</span>
+              </div>
+              <div class="widget-mock">
+                <div class="widget-top">
+                  <span class="widget-brand"><img src="/assets/nenpi-mark.svg" alt="" class="widget-mark"> Nenpi</span>
+                  <span class="widget-updated">Updated 15:38</span>
+                </div>
+                <div class="widget-cards-list">
+                  <div class="widget-card-row">
+                    <div class="widget-provider-line">
+                      <span class="widget-dot is-warning"></span>
+                      <span class="widget-provider-name">Command Code</span>
+                      <span class="widget-pill">GOAT</span>
+                    </div>
+                    <div class="widget-row">
+                      <span>5-hour</span>
+                      <span class="widget-bar"><i class="is-warning" style="width:92%"></i></span>
+                      <strong>92%</strong>
+                    </div>
+                    <div class="widget-row">
+                      <span>Monthly</span>
+                      <span class="widget-bar"><i class="is-normal" style="width:64%"></i></span>
+                      <strong>64%</strong>
+                    </div>
+                  </div>
+                  <div class="widget-card-row">
+                    <div class="widget-provider-line">
+                      <span class="widget-dot is-normal"></span>
+                      <span class="widget-provider-name">OpenCode Go</span>
+                      <span class="widget-pill">Go</span>
+                    </div>
+                    <div class="widget-row">
+                      <span>5-hour</span>
+                      <span class="widget-bar"><i class="is-normal" style="width:33%"></i></span>
+                      <strong>33%</strong>
+                    </div>
+                    <div class="widget-row">
+                      <span>Weekly</span>
+                      <span class="widget-bar"><i class="is-normal" style="width:58%"></i></span>
+                      <strong>58%</strong>
+                    </div>
+                  </div>
+                  <div class="widget-card-row">
+                    <div class="widget-provider-line">
+                      <span class="widget-dot is-blue"></span>
+                      <span class="widget-provider-name">DeepSeek API</span>
+                    </div>
+                    <div class="widget-balance-line">
+                      <span class="widget-coin">$12.50</span>
+                      <span class="widget-balance-copy">
+                        <strong>USD balance</strong>
+                        <small>Off-peak now · peak in 9h 22m</small>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="widget-tile">
+              <div class="widget-tile-title">
+                <span>Nenpi Focus</span>
+                <span class="widget-tile-badge">Focus</span>
+              </div>
+              <div class="widget-mock widget-mock-focus">
+                <div class="widget-top">
+                  <span class="widget-brand"><img src="/assets/nenpi-mark.svg" alt="" class="widget-mark"> Nenpi</span>
+                  <span class="widget-auto">Auto · Command Code</span>
+                </div>
+                <div class="widget-focus-main">
+                  <svg class="widget-ring" viewBox="0 0 60 60" width="56" height="56" aria-hidden="true">
+                    <circle cx="30" cy="30" r="27.5" class="widget-ring-track" stroke-width="5"/>
+                    <circle cx="30" cy="30" r="27.5" class="widget-ring-fill widget-ring-warning" stroke-width="5" stroke-dasharray="172.79 172.79" stroke-dashoffset="13.82" transform="rotate(-90 30 30)"/>
+                    <text x="30" y="31" class="widget-ring-num" text-anchor="middle">92%</text>
+                    <text x="30" y="38" class="widget-ring-unit" text-anchor="middle">used</text>
+                  </svg>
+                  <div>
+                    <p class="widget-focus-kicker">Command Code · GOAT</p>
+                    <p class="widget-focus-title">Almost at limit</p>
+                    <p class="widget-focus-sub">5-hour · 92% · resets 17:00</p>
+                  </div>
+                </div>
+                <div class="widget-focus-extras">
+                  <div class="widget-extra-row">
+                    <span class="widget-dot is-normal"></span>
+                    <span>OpenCode Go</span>
+                    <span>5-hour 33%</span>
+                    <span class="widget-bar"><i class="is-normal" style="width:33%"></i></span>
+                  </div>
+                  <div class="widget-extra-row">
+                    <span class="widget-dot is-blue"></span>
+                    <span>DeepSeek API</span>
+                    <span>USD balance</span>
+                    <span class="widget-coin-sm">$12.50</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="widget-tile">
+              <div class="widget-tile-title">
+                <span>Nenpi Rings</span>
+                <span class="widget-tile-badge">Rings</span>
+              </div>
+              <div class="widget-mock widget-mock-rings">
+                <div class="widget-top">
+                  <span class="widget-brand"><img src="/assets/nenpi-mark.svg" alt="" class="widget-mark"> Nenpi</span>
+                  <span class="widget-updated">Updated 15:38</span>
+                </div>
+                <div class="widget-rings">
+                  <div class="widget-ring-item">
+                    <svg class="widget-ring" viewBox="0 0 60 60" width="58" height="58" aria-hidden="true">
+                      <circle cx="30" cy="30" r="27.5" class="widget-ring-track" stroke-width="5"/>
+                      <circle cx="30" cy="30" r="27.5" class="widget-ring-fill widget-ring-warning" stroke-width="5" stroke-dasharray="172.79 172.79" stroke-dashoffset="13.82" transform="rotate(-90 30 30)"/>
+                      <text x="30" y="31" class="widget-ring-num" text-anchor="middle">92%</text>
+                      <text x="30" y="38" class="widget-ring-unit" text-anchor="middle">used</text>
+                    </svg>
+                    <p class="widget-ring-label">5-hour</p>
+                    <p class="widget-ring-provider">Command Code</p>
+                  </div>
+                  <div class="widget-ring-item">
+                    <svg class="widget-ring" viewBox="0 0 60 60" width="58" height="58" aria-hidden="true">
+                      <circle cx="30" cy="30" r="27.5" class="widget-ring-track" stroke-width="5"/>
+                      <circle cx="30" cy="30" r="27.5" class="widget-ring-fill widget-ring-normal" stroke-width="5" stroke-dasharray="172.79 172.79" stroke-dashoffset="72.57" transform="rotate(-90 30 30)"/>
+                      <text x="30" y="31" class="widget-ring-num" text-anchor="middle">58%</text>
+                      <text x="30" y="38" class="widget-ring-unit" text-anchor="middle">used</text>
+                    </svg>
+                    <p class="widget-ring-label">Weekly</p>
+                    <p class="widget-ring-provider">OpenCode Go</p>
+                  </div>
+                  <div class="widget-ring-item">
+                    <svg class="widget-ring" viewBox="0 0 60 60" width="58" height="58" aria-hidden="true">
+                      <circle cx="30" cy="30" r="30" class="widget-ring-coin"/>
+                      <text x="30" y="33.5" class="widget-ring-coin-num" text-anchor="middle">$12.50</text>
+                    </svg>
+                    <p class="widget-ring-label">USD balance</p>
+                    <p class="widget-ring-provider">DeepSeek API</p>
+                    <p class="widget-ring-note">Off-peak · peak in 9h 22m</p>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="widget-tile">
+              <div class="widget-tile-title">
+                <span>Nenpi Dense</span>
+                <span class="widget-tile-badge">Dense</span>
+              </div>
+              <div class="widget-mock widget-mock-dense">
+                <div class="widget-top">
+                  <span class="widget-brand"><img src="/assets/nenpi-mark.svg" alt="" class="widget-mark"> Nenpi</span>
+                  <span class="widget-updated">Updated 15:38</span>
+                </div>
+                <div class="widget-dense-provider">
+                  <div class="widget-provider-line">
+                    <span class="widget-dot is-warning"></span>
+                    <span class="widget-provider-name">Command Code</span>
+                    <span class="widget-pill">GOAT</span>
+                  </div>
+                  <div class="widget-dense-row">
+                    <span>5-hour</span>
+                    <span class="widget-bar"><i class="is-warning" style="width:92%"></i></span>
+                    <strong>92%</strong>
+                  </div>
+                  <div class="widget-dense-row">
+                    <span>Monthly</span>
+                    <span class="widget-bar"><i class="is-normal" style="width:64%"></i></span>
+                    <strong>64%</strong>
+                  </div>
+                </div>
+                <div class="widget-dense-divider"></div>
+                <div class="widget-dense-provider">
+                  <div class="widget-provider-line">
+                    <span class="widget-dot is-normal"></span>
+                    <span class="widget-provider-name">OpenCode Go</span>
+                    <span class="widget-pill">Go</span>
+                  </div>
+                  <div class="widget-dense-row">
+                    <span>5-hour</span>
+                    <span class="widget-bar"><i class="is-normal" style="width:33%"></i></span>
+                    <strong>33%</strong>
+                  </div>
+                  <div class="widget-dense-row">
+                    <span>Weekly</span>
+                    <span class="widget-bar"><i class="is-normal" style="width:58%"></i></span>
+                    <strong>58%</strong>
+                  </div>
+                </div>
+                <div class="widget-dense-divider"></div>
+                <div class="widget-dense-provider">
+                  <div class="widget-provider-line">
+                    <span class="widget-dot is-blue"></span>
+                    <span class="widget-provider-name">DeepSeek API</span>
+                  </div>
+                  <div class="widget-balance-line">
+                    <span class="widget-coin">$12.50</span>
+                    <span class="widget-balance-copy">
+                      <strong>USD balance</strong>
+                      <small>Off-peak now · peak in 9h 22m</small>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="widget-notes">
+          <article class="widget-note">
+            <h3>Cuatro widgets de galería</h3>
+            <p>Buscar por <strong>Nenpi Cards</strong>, <strong>Nenpi Focus</strong>, <strong>Nenpi Rings</strong>, or <strong>Nenpi Dense</strong>. Cada widget colocado elige su propio estilo, por lo que tu escritorio puede combinarlos.</p>
+          </article>
+          <article class="widget-note">
+            <h3>Chica, mediana o grande</h3>
+            <p>Los widgets de tarjetas pequeñas y densos resumen todos los proveedores habilitados. Los widgets pequeños de Enfoque y Anillos muestran un proveedor: la opción automática elige el más urgente, o bien puedes fijar un proveedor específico en cada widget. Los widgets medianos y grandes muestran todos los proveedores habilitados.</p>
+          </article>
+          <article class="widget-note">
+            <h3>Tus ajustes, tus límites</h3>
+            <p>Los widgets siguen el idioma de la aplicación, los proveedores habilitados, el conmutador de código de comando solo en porcentaje, las previsiones y la cuenta atrás de la tarifa de DeepSeek. Haga clic en cualquier widget para abrir la ventana emergente de Nenpi.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="android" class="section android-section">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Android</p>
+          <h2>La misma mirada, en tu bolsillo.</h2>
+          <p class="section-sub">Una aplicación complementaria nativa de Kotlin con los mismos tres proveedores, cuatro estilos de visualización, cuatro widgets de Glance, actualización automática configurable y notificaciones de límite de suscripción. Las claves se introducen en el dispositivo y se almacenan en Android Keystore; nunca se sincronizan con macOS.</p>
+        </div>
+        <div class="android-grid">
+          <figure class="android-shot">
+            <img src="/assets/android-dashboard.png" alt="Panel de Nenpi para Android con estilo de tarjetas que muestra el código de comando, OpenCode Go y la API de DeepSeek con las fechas de restablecimiento" loading="lazy">
+          </figure>
+          <figure class="android-shot">
+            <img src="/assets/android-settings.png" alt="Ajustes de Nenpi para Android con actualización automática, limitación de notificaciones y enlaces «Acerca de»" loading="lazy">
+          </figure>
+          <figure class="android-shot">
+            <img src="/assets/android-widgets.png" alt="Widget de vista general de las tarjetas Nenpi en Android que muestra el código de comando, OpenCode Go y la API de DeepSeek" loading="lazy">
+          </figure>
+        </div>
+        <div class="feature-grid android-notes">
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 18.5h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <h3>Aplicación nativa para Android</h3>
+            <p>Kotlin, Jetpack Compose y Material 3 con compatibilidad con Command Code, OpenCode Go y la API de DeepSeek. Los estilos Tarjetas, Enfoque, Anillos y Denso utilizan fechas ISO, formato de hora de 24 horas y los mismos ocho idiomas que macOS. Elige verde petróleo, morado, amarillo, azul, rojo o negro para el icono de la aplicación de inicio.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="4" width="8" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="8" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            </span>
+            <h3>Widgets de Glance y actualización</h3>
+            <p>Añade tarjetas Nenpi, Focus, Rings o Dense desde el selector de widgets de Android. La actualización automática se ejecuta cada 15, 30 o 60 minutos (o está desactivada), con actualización opcional al abrir la aplicación, actualización al deslizar hacia abajo, fondos de widget sólidos o transparentes y actualizaciones inmediatas del widget tras la actualización manual.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3 5 6v5c0 4.5 3 8.1 7 10 4-1.9 7-5.5 7-10V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <h3>Alertas y almacén de claves de Android</h3>
+            <p>Las notificaciones de límite de suscripción avisan al 90 %, notifican al 100 % y programan alertas de restablecimiento. Las claves del proveedor permanecen en el dispositivo en Android Keystore; el APK firmado para depuración está disponible en GitHub Releases para su instalación externa.</p>
+          </article>
+        </div>
+        <div class="cta-row android-cta">
+          <a class="btn btn-primary" data-download="android" href="https://github.com/mojoaar/nenpi/releases/download/android-v0.4.0/Nenpi-android-0.4.0-debug.apk" rel="noopener">Descargar el APK de depuración para Android</a>
+          <span class="hero-note">Android 8.0+ · Firmado para depuración · Sin sincronización de credenciales de macOS</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Por qué Nenpi</p>
+          <h2>Una app pequeña. Respuestas directas.</h2>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3v4m0 10v4M3 12h4m10 0h4M5.6 5.6l2.8 2.8m7.2 7.2 2.8 2.8m0-12.8-2.8 2.8m-7.2 7.2-2.8 2.8"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            </span>
+            <h3>API remotas directas</h3>
+            <p>Lee el uso de Command Code y OpenCode Go, así como el saldo prepagado de la API de DeepSeek directamente desde sus puntos de conexión, incluidos los resúmenes de uso, los créditos adicionales, el estado de MOAT, los límites de gasto de la organización, los desgloses del saldo y las cuentas atrás de DeepSeek para las horas pico y no pico. Funciona tanto si tu herramienta de programación está en ejecución como si no.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8v-6"/></svg>
+            </span>
+            <h3>Historial de uso y alertas</h3>
+            <p>Haga clic con el botón derecho en «Uso» para ver los gráficos de gasto diario, los desgloses de los modelos OpenCode, los totales del período actual y el historial local de 90 días. Las funciones de restablecimiento de las cuentas atrás, las previsiones de consumo y las notificaciones de activación de límites están integradas.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3 5 6v5c0 4.5 3 8.1 7 10 4-1.9 7-5.5 7-10V6l-7-3Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="m9 12 2 2 4-4"/></svg>
+            </span>
+            <h3>Llavero primero</h3>
+            <p>Las claves API permanecen en el llavero de macOS o en el propio archivo de autenticación de la CLI de Command Code. El uso almacenado en caché y el historial guardan únicamente números, nunca credenciales.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
+            </span>
+            <h3>APLICACIÓN NATIVA</h3>
+            <p>Swift + SwiftUI nativos sin paquetes de terceros. Una solución universal <!-- app-size:start -->3.3 MB<!-- app-size:end --> Descarga para Apple Silicon e Intel, en 8 idiomas, con fechas ISO y formato de 24 horas. Código abierto del MIT.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="install" class="section install-section">
+      <div class="wrap install-grid">
+        <div>
+          <p class="eyebrow">Instalar</p>
+          <h2>En funcionamiento en menos de un minuto.</h2>
+          <p class="section-sub">Las descargas permanecen en GitHub Releases. macOS incluye un archivo zip universal; Android incluye un APK firmado para depuración.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" data-download="macos" href="https://github.com/mojoaar/nenpi/releases/download/macos-v0.15.1/Nenpi-0.15.1.zip" rel="noopener">[<g id="2">Descargar para macOS</g>]</a>
+            <a class="btn btn-secondary" data-download="android" href="https://github.com/mojoaar/nenpi/releases/download/android-v0.4.0/Nenpi-android-0.4.0-debug.apk" rel="noopener">Descargar para Android</a>
+          </div>
+          <p class="hero-note">macOS 14 Sonoma o posterior · Android 8.0 o posterior. El APK de Android está firmado para depuración; permite la instalación desde tu navegador.</p>
+        </div>
+        <ol class="install-steps">
+          <li>
+            <span class="step-num">1</span>
+            <div>
+              <h3>Descargar y descomprimir</h3>
+              <p>Obtener <code>Nenpi-&lt;version&gt;.zip</code> desde GitHub Releases y mover <code>Nenpi.app</code> to <code>/Applications</code>.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <div>
+              <h3>Primer lanzamiento</h3>
+              <p>La aplicación está firmada ad hoc, por lo que macOS lo pregunta una vez. Abrir <strong>Ajustes del sistema → Privacidad y seguridad → Abrir de todos modos</strong>O corre.</p>
+              <pre><code>xattr -d com.apple.quarantine /Applications/Nenpi.app</code></pre>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <div>
+              <h3>Haz clic en la llama</h3>
+              <p>Haga clic con el botón izquierdo para ver el uso y con el botón derecho para ver Uso…, Configuración… y Salir. Añada sus claves en Ajustes o deje que Nenpi recoja automáticamente los datos de inicio de sesión de la CLI del código de comando.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <img src="/assets/nenpi-mark.svg" width="28" height="28" alt="" class="brand-mark">
+        <div>
+          <p class="footer-name">Nenpi</p>
+          <p class="footer-tag">«Eficiencia del combustible/tasa de consumo».</p>
+        </div>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="https://github.com/mojoaar/nenpi" rel="noopener">GitHub</a>
+        <a href="https://github.com/mojoaar/nenpi/releases" rel="noopener">Liberaciones</a>
+        <a href="https://github.com/mojoaar/nenpi/blob/main/LICENSE" rel="noopener">Licencia MIT</a>
+        <a href="https://www.buymeacoffee.com/mojoaar" rel="noopener">Buy me a coffee</a>
+      </nav>
+      <div class="footer-meta">
+        <p>Creado con ❤️ y 🤖 por <a href="https://johansen.foo" target="_blank" rel="noopener noreferrer">Morten Johansen</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

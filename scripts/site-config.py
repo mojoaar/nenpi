@@ -18,10 +18,10 @@ INDEX = SITE / "index.html"
 SITEMAP = SITE / "sitemap.xml"
 ROBOTS = SITE / "robots.txt"
 
-CANONICAL_RE = re.compile(r'<link rel="canonical" href="(https?://[^/"]+)/?">')
+CANONICAL_RE = re.compile(r'<link rel="canonical" href="(https?://[^"]+)">')
 UMAMI_RE = re.compile(r"\n?[ \t]*<!-- umami:start -->.*?<!-- umami:end -->", re.S)
 SOFTWARE_VERSION_RE = re.compile(r'("softwareVersion":\s*")[^"]*(")')
-VERSION_PILL_RE = re.compile(r'(<span class="version-pill"[^>]*>)v?[^<]*(</span>)')
+VERSION_LABEL_RE = re.compile(r'(<a\b[^>]*data-version-label="(macos|android)"[^>]*>)[^<]*(</a>)')
 DOWNLOAD_URL_RE = re.compile(r'("downloadUrl":\s*")[^"]*(")')
 DOWNLOAD_TAG_RE = re.compile(r'<a\b[^>]*data-download="(macos|android)"[^>]*>')
 
@@ -87,19 +87,24 @@ def render_umami(umami: dict) -> str:
     )
 
 
-def sync_html(config: dict, macos_version: str, android_version: str) -> bool:
-    original = INDEX.read_text()
+def sync_page(path: Path, config: dict, macos_version: str, android_version: str) -> bool:
+    original = path.read_text()
     match = CANONICAL_RE.search(original)
     if not match:
-        raise SystemExit("Missing canonical link in site/index.html")
-    if not SOFTWARE_VERSION_RE.search(original) or not VERSION_PILL_RE.search(original):
-        raise SystemExit("Missing site version markers in site/index.html")
+        raise SystemExit(f"Missing canonical link in {path.relative_to(ROOT)}")
+    if not SOFTWARE_VERSION_RE.search(original) or not VERSION_LABEL_RE.search(original):
+        raise SystemExit(f"Missing site version markers in {path.relative_to(ROOT)}")
     if not DOWNLOAD_URL_RE.search(original) or not DOWNLOAD_TAG_RE.search(original):
-        raise SystemExit("Missing download markers in site/index.html")
-    old = match.group(1)
-    text = original.replace(old, config["url"]) if old != config["url"] else original
+        raise SystemExit(f"Missing download markers in {path.relative_to(ROOT)}")
+    lang = "en" if path == INDEX else path.parent.name
+    canonical = f"{config['url']}/" if lang == "en" else f"{config['url']}/{lang}/"
+    text = CANONICAL_RE.sub(lambda _: f'<link rel="canonical" href="{canonical}">', original, count=1)
     text = SOFTWARE_VERSION_RE.sub(rf"\g<1>{macos_version}\g<2>", text)
-    text = VERSION_PILL_RE.sub(rf"\g<1>v{macos_version}\g<2>", text)
+    def update_version_label(match: re.Match[str]) -> str:
+        platform = match.group(2)
+        label = f"macOS v{macos_version}" if platform == "macos" else f"Android v{android_version}"
+        return f"{match.group(1)}{label}{match.group(3)}"
+    text = VERSION_LABEL_RE.sub(update_version_label, text)
     text = DOWNLOAD_URL_RE.sub(
         lambda m: m.group(1) + release_download_url("macos", macos_version, android_version) + m.group(2),
         text,
@@ -114,10 +119,10 @@ def sync_html(config: dict, macos_version: str, android_version: str) -> bool:
     tracker = render_umami(config.get("umami", {}))
     if tracker:
         if "</head>" not in text:
-            raise SystemExit("Missing </head> in site/index.html")
+            raise SystemExit(f"Missing </head> in {path.relative_to(ROOT)}")
         text = text.replace("</head>", tracker + "</head>", 1)
     if text != original:
-        INDEX.write_text(text)
+        path.write_text(text)
         return True
     return False
 
@@ -126,13 +131,16 @@ def main() -> None:
     config = load_config()
     macos_version = load_version(MACOS_VERSION)
     android_version = load_version(ANDROID_VERSION)
-    old_url = CANONICAL_RE.search(INDEX.read_text())
+    root_text = INDEX.read_text()
+    old_url = CANONICAL_RE.search(root_text)
     if not old_url:
         raise SystemExit("Missing canonical link in site/index.html")
-    old = old_url.group(1)
+    old = old_url.group(1).rstrip("/")
     changed = []
-    if sync_html(config, macos_version, android_version):
-        changed.append(INDEX)
+    pages = [INDEX] + sorted(path for path in SITE.glob("*/index.html"))
+    for path in pages:
+        if sync_page(path, config, macos_version, android_version):
+            changed.append(path)
     for path in (SITEMAP, ROBOTS):
         if sync_origin(path, old, config["url"]):
             changed.append(path)
