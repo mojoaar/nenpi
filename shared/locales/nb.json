@@ -156,5 +156,9 @@
   "settings.autoRefresh": "Automatisk oppdatering",
   "settings.autoRefreshOff": "Av",
   "settings.autoRefreshEvery": "Hvert {0} min",
-  "settings.autoRefreshNotifications": "Varsler holder bakgrunnsoppdatering på hvert 15. min."
+  "settings.autoRefreshNotifications": "Varsler holder bakgrunnsoppdatering på hvert 15. min.",
+  "settings.aboutAuthorName": "Morten Johansen",
+  "settings.aboutHomepage": "Hjemmeside",
+  "settings.aboutGitHub": "GitHub",
+  "settings.aboutMit": "MIT"
 }

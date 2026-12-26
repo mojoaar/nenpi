@@ -156,5 +156,9 @@
   "settings.autoRefresh": "Actualización automática",
   "settings.autoRefreshOff": "Desactivado",
   "settings.autoRefreshEvery": "Cada {0} min",
-  "settings.autoRefreshNotifications": "Las notificaciones mantienen la actualización cada 15 min."
+  "settings.autoRefreshNotifications": "Las notificaciones mantienen la actualización cada 15 min.",
+  "settings.aboutAuthorName": "Morten Johansen",
+  "settings.aboutHomepage": "Página de inicio",
+  "settings.aboutGitHub": "GitHub",
+  "settings.aboutMit": "MIT"
 }

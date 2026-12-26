@@ -1,7 +1,6 @@
 package dev.mojoaar.nenpi.ui
 
 import android.content.Intent
-import android.net.Uri
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -17,6 +16,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -464,7 +464,7 @@ private fun SnapshotBody(
             val focus = snapshot.focusWindow ?: windows.first()
             val others = windows.filter { it.id != focus.id }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                WindowRing(window = focus, loc = loc, showDollars = showDollars)
+                WindowRing(window = focus, loc = loc, now = now, showDollars = showDollars)
                 Column(Modifier.weight(1f)) {
                     Text(
                         loc.t(focus.id.labelKey).uppercase(),
@@ -498,7 +498,7 @@ private fun SnapshotBody(
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             windows.forEach { window ->
-                WindowRing(window = window, loc = loc, showDollars = showDollars)
+                WindowRing(window = window, loc = loc, now = now, showDollars = showDollars)
             }
         }
         DisplayStyle.DENSE -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -510,7 +510,7 @@ private fun SnapshotBody(
 }
 
 @Composable
-private fun WindowRing(window: UsageWindow, loc: Localization, showDollars: Boolean) {
+private fun WindowRing(window: UsageWindow, loc: Localization, now: Instant, showDollars: Boolean) {
     val colors = LocalNenpi.current
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val value = ringValue(window, loc, showDollars)
@@ -525,7 +525,7 @@ private fun WindowRing(window: UsageWindow, loc: Localization, showDollars: Bool
             Ring(fraction = window.barFraction ?: 0.0, color = color, value = value)
         }
         Text(loc.t(window.id.labelKey), fontSize = 11.sp, fontWeight = FontWeight.Medium, color = colors.muted)
-        val detail = footerText(window, loc, window.resetAt ?: Instant.now(), showDollars, true)
+        val detail = footerText(window, loc, now, showDollars, true)
         if (detail.isNotBlank()) Text(detail, fontSize = 9.sp, color = colors.muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -1028,19 +1028,39 @@ private fun SettingsScreen(graph: AppGraph, settings: AppSettings, loc: Localiza
 
         SettingsSection(loc.t("settings.about")) {
             Text("Nenpi ${BuildConfig.VERSION_NAME}", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
-            Text(
-                "Morten Johansen",
-                fontSize = 12.sp,
-                color = colors.blue,
-                modifier = Modifier.clickable { uriHandler.openUri("https://johansen.foo") }
-            )
-            TextButton(onClick = {
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/mojoaar/nenpi"))
-                runCatching { context.startActivity(intent) }
-            }) { Text("GitHub") }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                AboutLink(loc.t("settings.aboutAuthorName")) { uriHandler.openUri("https://johansen.foo") }
+                AboutBullet()
+                AboutLink(loc.t("settings.aboutHomepage")) { uriHandler.openUri("https://johansen.foo") }
+                AboutBullet()
+                AboutLink(loc.t("settings.aboutGitHub")) { uriHandler.openUri("https://github.com/mojoaar/nenpi") }
+                AboutBullet()
+                AboutLink(loc.t("settings.aboutMit")) { uriHandler.openUri("https://github.com/mojoaar/nenpi/blob/main/LICENSE") }
+            }
         }
         Spacer(Modifier.height(12.dp))
     }
+}
+
+@Composable
+private fun AboutLink(label: String, onClick: () -> Unit) {
+    val colors = LocalNenpi.current
+    Text(
+        label,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Normal,
+        color = colors.blue,
+        modifier = Modifier.clickable(onClick = onClick)
+    )
+}
+
+@Composable
+private fun AboutBullet() {
+    val colors = LocalNenpi.current
+    Text("•", fontSize = 12.sp, fontWeight = FontWeight.Normal, color = colors.muted)
 }
 
 @Composable
@@ -1120,6 +1140,13 @@ private fun formatDate(instant: Instant): String {
     return DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneId.systemDefault()).format(instant)
 }
 
+internal fun formatResetTime(reset: Instant, now: Instant, zone: ZoneId = ZoneId.systemDefault()): String {
+    val resetZoned = reset.atZone(zone)
+    val sameDay = resetZoned.toLocalDate() == now.atZone(zone).toLocalDate()
+    val pattern = if (sameDay) "HH:mm" else "yyyy-MM-dd HH:mm"
+    return DateTimeFormatter.ofPattern(pattern).format(resetZoned)
+}
+
 private fun durationText(seconds: Long, loc: Localization): String {
     val totalMinutes = maxOf(1, ceil(seconds / 60.0).toLong())
     val days = totalMinutes / 1440
@@ -1171,7 +1198,7 @@ private fun footerText(window: UsageWindow, loc: Localization, now: Instant, sho
         if (remaining != null) pieces += loc.t("window.left", formatMoney(Money(remaining, value.currency)))
     }
     window.resetAt?.let { reset ->
-        val base = loc.t("window.reset", formatTime(reset))
+        val base = loc.t("window.reset", formatResetTime(reset, now))
         if (showCountdown && reset.isAfter(now)) {
             pieces += "$base (${loc.t("window.resetIn", durationText(reset.epochSecond - now.epochSecond, loc))})"
         } else {

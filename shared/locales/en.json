@@ -156,5 +156,9 @@
   "settings.autoRefresh": "Auto refresh",
   "settings.autoRefreshOff": "Off",
   "settings.autoRefreshEvery": "Every {0} min",
-  "settings.autoRefreshNotifications": "Notifications keep background refresh on every 15 min."
+  "settings.autoRefreshNotifications": "Notifications keep background refresh on every 15 min.",
+  "settings.aboutAuthorName": "Morten Johansen",
+  "settings.aboutHomepage": "Homepage",
+  "settings.aboutGitHub": "GitHub",
+  "settings.aboutMit": "MIT"
 }

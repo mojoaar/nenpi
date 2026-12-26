@@ -119,7 +119,6 @@ suspend fun updateGlanceWidgets(context: Context) {
 @Composable
 private fun NenpiWidgetContent(data: WidgetData, style: DisplayStyle) {
     val background = if (data.dark) Color(0xFF081E28) else Color(0xFFEEF5F7)
-    val surface = if (data.dark) Color(0xFF0F3645) else Color(0xFFFFFFFF)
     val textColor = if (data.dark) Color(0xFFF1F7FA) else Color(0xFF0B2530)
     val muted = if (data.dark) Color(0xFF9DB6C2) else Color(0xFF45606D)
     val accent = Color(0xFFFFB02E)
@@ -149,14 +148,14 @@ private fun NenpiWidgetContent(data: WidgetData, style: DisplayStyle) {
             Spacer(GlanceModifier.height(4.dp))
             when (style) {
                 DisplayStyle.CARDS -> data.cards.forEach { card ->
-                    WidgetProviderBlock(card, data.localization, data.settings, surface, textColor, muted, compact = false)
+                    WidgetProviderBlock(card, data.localization, data.settings, textColor, muted, compact = false)
                 }
                 DisplayStyle.DENSE -> data.cards.forEach { card ->
-                    WidgetProviderBlock(card, data.localization, data.settings, surface, textColor, muted, compact = true)
+                    WidgetProviderBlock(card, data.localization, data.settings, textColor, muted, compact = true)
                 }
                 DisplayStyle.FOCUS -> {
                     val card = data.cards.maxByOrNull { urgency(it.snapshot) } ?: data.cards.first()
-                    WidgetFocusBlock(card, data.localization, data.settings, surface, textColor, muted, accent)
+                    WidgetFocusBlock(card, data.localization, data.settings, textColor, muted, accent)
                 }
                 DisplayStyle.RINGS -> {
                     Row(modifier = GlanceModifier.fillMaxWidth()) {
@@ -185,7 +184,6 @@ private fun WidgetProviderBlock(
     card: ProviderCardState,
     localization: Localization,
     settings: AppSettings,
-    surface: Color,
     textColor: Color,
     muted: Color,
     compact: Boolean
@@ -193,7 +191,6 @@ private fun WidgetProviderBlock(
     Column(
         modifier = GlanceModifier
             .fillMaxWidth()
-            .background(ColorProvider(surface))
             .padding(6.dp)
     ) {
         Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -243,7 +240,6 @@ private fun WidgetFocusBlock(
     card: ProviderCardState,
     localization: Localization,
     settings: AppSettings,
-    surface: Color,
     textColor: Color,
     muted: Color,
     accent: Color
@@ -251,7 +247,6 @@ private fun WidgetFocusBlock(
     Column(
         modifier = GlanceModifier
             .fillMaxWidth()
-            .background(ColorProvider(surface))
             .padding(8.dp)
     ) {
         Text(

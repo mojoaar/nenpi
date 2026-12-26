@@ -3,7 +3,7 @@
     android:type="radial"
     android:centerX="0.3"
     android:centerY="0.12"
-    android:gradientRadius="120%p"
+    android:gradientRadius="160%p"
     android:startColor="#1d5f73"
     android:centerColor="#0f3645"
     android:endColor="#081e28" />

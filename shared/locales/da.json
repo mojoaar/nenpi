@@ -156,5 +156,9 @@
   "settings.autoRefresh": "Automatisk opdatering",
   "settings.autoRefreshOff": "Fra",
   "settings.autoRefreshEvery": "Hver {0} min",
-  "settings.autoRefreshNotifications": "Notifikationer holder baggrundsopdatering kørende hvert 15. min."
+  "settings.autoRefreshNotifications": "Notifikationer holder baggrundsopdatering kørende hvert 15. min.",
+  "settings.aboutAuthorName": "Morten Johansen",
+  "settings.aboutHomepage": "Hjemmeside",
+  "settings.aboutGitHub": "GitHub",
+  "settings.aboutMit": "MIT"
 }
