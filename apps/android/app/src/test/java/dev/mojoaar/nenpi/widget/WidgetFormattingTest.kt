@@ -1,5 +1,6 @@
 package dev.mojoaar.nenpi.widget
 
+import androidx.compose.ui.graphics.Color
 import dev.mojoaar.nenpi.domain.WidgetBackground
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -12,9 +13,8 @@ class WidgetFormattingTest {
     }
 
     @Test fun widgetBackgroundColorUsesTranslucentScrimWhenSeeThrough() {
-        assertEquals(1f, widgetBackgroundColor(true, WidgetBackground.SOLID).alpha, 0.001f)
-        assertEquals(1f, widgetBackgroundColor(false, WidgetBackground.SOLID).alpha, 0.001f)
-        assertEquals(0.62f, widgetBackgroundColor(true, WidgetBackground.SEE_THROUGH).alpha, 0.001f)
-        assertEquals(0.62f, widgetBackgroundColor(false, WidgetBackground.SEE_THROUGH).alpha, 0.001f)
+        val base = Color(0xFF1A0F2E)
+        assertEquals(1f, widgetBackgroundColor(base, WidgetBackground.SOLID).alpha, 0.001f)
+        assertEquals(0.62f, widgetBackgroundColor(base, WidgetBackground.SEE_THROUGH).alpha, 0.001f)
     }
 }

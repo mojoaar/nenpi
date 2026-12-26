@@ -8,14 +8,14 @@ import dev.mojoaar.nenpi.domain.AppIconVariant
 fun applyAppIcon(context: Context, variant: AppIconVariant) {
     val pm = context.packageManager
     val chosen = aliasFor(context, variant)
-    val other = aliasFor(context, if (variant == AppIconVariant.TEAL) AppIconVariant.HEADER else AppIconVariant.TEAL)
+    val other = aliasFor(context, if (variant == AppIconVariant.TEAL) AppIconVariant.YELLOW else AppIconVariant.TEAL)
     setEnabled(pm, chosen, true)
     setEnabled(pm, other, false)
 }
 
 private fun aliasFor(context: Context, variant: AppIconVariant): ComponentName = when (variant) {
     AppIconVariant.TEAL -> ComponentName(context.packageName, "${context.packageName}.MainActivityTeal")
-    AppIconVariant.HEADER -> ComponentName(context.packageName, "${context.packageName}.MainActivityHeader")
+    AppIconVariant.YELLOW -> ComponentName(context.packageName, "${context.packageName}.MainActivityYellow")
 }
 
 private fun setEnabled(pm: PackageManager, component: ComponentName, enabled: Boolean) {

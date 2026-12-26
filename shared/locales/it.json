@@ -152,7 +152,6 @@
   "action.cancel": "Annulla",
   "action.show": "Mostra",
   "action.hide": "Nascondi",
-  "details.extraCreditsAvailable": "Crediti extra disponibili",
   "settings.autoRefresh": "Aggiornamento automatico",
   "settings.autoRefreshOff": "Disattivato",
   "settings.autoRefreshEvery": "Ogni {0} min",
@@ -167,5 +166,12 @@
   "settings.widgetBackgroundSeeThrough": "Trasparente",
   "settings.appIcon": "Icona dell’app",
   "settings.appIconTeal": "Verde petrolio",
-  "settings.appIconHeader": "Header"
+  "settings.themeColor": "Colore del tema",
+  "theme.color.petrol": "Verde petrolio",
+  "theme.color.purple": "Viola",
+  "theme.color.yellow": "Giallo",
+  "theme.color.blue": "Blu",
+  "theme.color.red": "Rosso",
+  "theme.color.black": "Nero",
+  "settings.appIconYellow": "Giallo"
 }

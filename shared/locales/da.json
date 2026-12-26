@@ -152,7 +152,6 @@
   "action.cancel": "Annuller",
   "action.show": "Vis",
   "action.hide": "Skjul",
-  "details.extraCreditsAvailable": "Ekstra kreditter tilgængelige",
   "settings.autoRefresh": "Automatisk opdatering",
   "settings.autoRefreshOff": "Fra",
   "settings.autoRefreshEvery": "Hver {0} min",
@@ -167,5 +166,12 @@
   "settings.widgetBackgroundSeeThrough": "Gennemsigtig",
   "settings.appIcon": "App-ikon",
   "settings.appIconTeal": "Petrol",
-  "settings.appIconHeader": "Header"
+  "settings.themeColor": "Temafarve",
+  "theme.color.petrol": "Petrol",
+  "theme.color.purple": "Lilla",
+  "theme.color.yellow": "Gul",
+  "theme.color.blue": "Blå",
+  "theme.color.red": "Rød",
+  "theme.color.black": "Sort",
+  "settings.appIconYellow": "Gul"
 }

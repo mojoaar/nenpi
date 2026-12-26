@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import dev.mojoaar.nenpi.domain.ThemeColor
 import dev.mojoaar.nenpi.domain.ThemeMode
 
 data class NenpiColors(
@@ -27,57 +28,130 @@ data class NenpiColors(
     val red: Color
 )
 
-private val DarkColors = NenpiColors(
-    background = Color(0xFF081E28),
-    surface = Color(0xFF0F3645),
-    elevated = Color(0xFF132631),
-    text = Color(0xFFF1F7FA),
-    muted = Color(0xFF9DB6C2),
-    faint = Color(0xFF7792A0),
-    outline = Color(0x33FFFFFF),
-    accentStart = Color(0xFFFFE9A8),
-    accentMid = Color(0xFFFFB02E),
-    accentEnd = Color(0xFFFF6A00),
+private fun palette(
+    background: Long,
+    surface: Long,
+    elevated: Long,
+    text: Long,
+    muted: Long,
+    faint: Long,
+    outline: Long,
+    accentStart: Long,
+    accentMid: Long,
+    accentEnd: Long
+) = NenpiColors(
+    background = Color(background),
+    surface = Color(surface),
+    elevated = Color(elevated),
+    text = Color(text),
+    muted = Color(muted),
+    faint = Color(faint),
+    outline = Color(outline),
+    accentStart = Color(accentStart),
+    accentMid = Color(accentMid),
+    accentEnd = Color(accentEnd),
     blue = Color(0xFF0A84FF),
     green = Color(0xFF34C759),
     orange = Color(0xFFFF9F0A),
     red = Color(0xFFFF453A)
 )
 
-private val LightColors = NenpiColors(
-    background = Color(0xFFEEF5F7),
-    surface = Color(0xFFFFFFFF),
-    elevated = Color(0xFFF7FBFC),
-    text = Color(0xFF0B2530),
-    muted = Color(0xFF45606D),
-    faint = Color(0xFF68808C),
-    outline = Color(0xFFCFDFE5),
-    accentStart = Color(0xFFFFE9A8),
-    accentMid = Color(0xFFFFB02E),
-    accentEnd = Color(0xFFFF6A00),
-    blue = Color(0xFF0A84FF),
-    green = Color(0xFF34C759),
-    orange = Color(0xFFFF9F0A),
-    red = Color(0xFFFF453A)
+private val PetrolDark = palette(
+    background = 0xFF081E28, surface = 0xFF0F3645, elevated = 0xFF132631,
+    text = 0xFFF1F7FA, muted = 0xFF9DB6C2, faint = 0xFF7792A0, outline = 0x33FFFFFF,
+    accentStart = 0xFFFFE9A8, accentMid = 0xFFFFB02E, accentEnd = 0xFFFF6A00
+)
+private val PetrolLight = palette(
+    background = 0xFFEEF5F7, surface = 0xFFFFFFFF, elevated = 0xFFF7FBFC,
+    text = 0xFF0B2530, muted = 0xFF45606D, faint = 0xFF68808C, outline = 0xFFCFDFE5,
+    accentStart = 0xFFFFE9A8, accentMid = 0xFFFFB02E, accentEnd = 0xFFFF6A00
+)
+private val PurpleDark = palette(
+    background = 0xFF1A0F2E, surface = 0xFF2A1B45, elevated = 0xFF352455,
+    text = 0xFFF5EEFF, muted = 0xFFB9A9D6, faint = 0xFF9382B3, outline = 0x33FFFFFF,
+    accentStart = 0xFFF0D9FF, accentMid = 0xFFC77DFF, accentEnd = 0xFF8E3FE0
+)
+private val PurpleLight = palette(
+    background = 0xFFF7F0FF, surface = 0xFFFFFFFF, elevated = 0xFFF0E6FA,
+    text = 0xFF241438, muted = 0xFF5E4E78, faint = 0xFF786991, outline = 0xFFDCCFE8,
+    accentStart = 0xFFE0C2FF, accentMid = 0xFF9D4EDD, accentEnd = 0xFF7B2CBF
+)
+private val YellowDark = palette(
+    background = 0xFF201A05, surface = 0xFF332B0F, elevated = 0xFF403614,
+    text = 0xFFFFF7D6, muted = 0xFFD6C68F, faint = 0xFFB0A06B, outline = 0x33FFFFFF,
+    accentStart = 0xFFFFF3B0, accentMid = 0xFFFFD43B, accentEnd = 0xFFE6A700
+)
+private val YellowLight = palette(
+    background = 0xFFFFF9DB, surface = 0xFFFFFFFF, elevated = 0xFFFFF3C4,
+    text = 0xFF2B2100, muted = 0xFF6B5A16, faint = 0xFF8A7728, outline = 0xFFE8D9A5,
+    accentStart = 0xFFFFE066, accentMid = 0xFFF5B700, accentEnd = 0xFFD99A00
+)
+private val BlueDark = palette(
+    background = 0xFF081426, surface = 0xFF10233F, elevated = 0xFF163052,
+    text = 0xFFEEF5FF, muted = 0xFF9DB8DA, faint = 0xFF7A97BE, outline = 0x33FFFFFF,
+    accentStart = 0xFFCFE5FF, accentMid = 0xFF5AA9FF, accentEnd = 0xFF1D6FE0
+)
+private val BlueLight = palette(
+    background = 0xFFEEF5FF, surface = 0xFFFFFFFF, elevated = 0xFFE0EDFF,
+    text = 0xFF0A1C33, muted = 0xFF435E80, faint = 0xFF627C9E, outline = 0xFFC7D9F2,
+    accentStart = 0xFFA8D0FF, accentMid = 0xFF3B8BEB, accentEnd = 0xFF1D6FE0
+)
+private val RedDark = palette(
+    background = 0xFF25090D, surface = 0xFF3B1118, elevated = 0xFF4A1720,
+    text = 0xFFFFF1F2, muted = 0xFFD9A3A8, faint = 0xFFB07B80, outline = 0x33FFFFFF,
+    accentStart = 0xFFFFD1D4, accentMid = 0xFFFF6B6B, accentEnd = 0xFFD64545
+)
+private val RedLight = palette(
+    background = 0xFFFFF1F2, surface = 0xFFFFFFFF, elevated = 0xFFFFE1E3,
+    text = 0xFF33060B, muted = 0xFF7A4A50, faint = 0xFF98666C, outline = 0xFFF2C6CA,
+    accentStart = 0xFFFFB3B8, accentMid = 0xFFE85D65, accentEnd = 0xFFC93C45
+)
+private val BlackColors = palette(
+    background = 0xFF000000, surface = 0xFF0B0B0B, elevated = 0xFF141414,
+    text = 0xFFF7F7F7, muted = 0xFFA8A8A8, faint = 0xFF808080, outline = 0x33FFFFFF,
+    accentStart = 0xFFFFE9A8, accentMid = 0xFFFFB02E, accentEnd = 0xFFFF6A00
 )
 
-val LocalNenpi = staticCompositionLocalOf { DarkColors }
-
-@Composable
-fun NenpiTheme(mode: ThemeMode, content: @Composable () -> Unit) {
+fun themePalette(mode: ThemeMode, themeColor: ThemeColor, systemDark: Boolean): NenpiColors {
+    if (themeColor == ThemeColor.BLACK) return BlackColors
     val dark = when (mode) {
-        ThemeMode.AUTO -> isSystemInDarkTheme()
+        ThemeMode.AUTO -> systemDark
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    val c = if (dark) DarkColors else LightColors
+    return when (themeColor) {
+        ThemeColor.PETROL -> if (dark) PetrolDark else PetrolLight
+        ThemeColor.PURPLE -> if (dark) PurpleDark else PurpleLight
+        ThemeColor.YELLOW -> if (dark) YellowDark else YellowLight
+        ThemeColor.BLUE -> if (dark) BlueDark else BlueLight
+        ThemeColor.RED -> if (dark) RedDark else RedLight
+        ThemeColor.BLACK -> BlackColors
+    }
+}
+
+val LocalNenpi = staticCompositionLocalOf { PetrolDark }
+
+@Composable
+fun NenpiTheme(
+    mode: ThemeMode,
+    themeColor: ThemeColor = ThemeColor.PETROL,
+    content: @Composable () -> Unit
+) {
+    val systemDark = isSystemInDarkTheme()
+    val c = themePalette(mode, themeColor, systemDark)
+    val dark = themeColor == ThemeColor.BLACK || when (mode) {
+        ThemeMode.AUTO -> systemDark
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+    }
+    val onPrimary = if (themeColor == ThemeColor.YELLOW && !dark) Color(0xFF2B2100) else if (dark) Color(0xFF081E28) else Color.White
     val scheme = if (dark) {
         darkColorScheme(
             primary = c.accentMid,
             secondary = c.blue,
             background = c.background,
             surface = c.surface,
-            onPrimary = Color(0xFF081E28),
+            onPrimary = onPrimary,
             onSecondary = Color.White,
             onBackground = c.text,
             onSurface = c.text,
@@ -92,7 +166,7 @@ fun NenpiTheme(mode: ThemeMode, content: @Composable () -> Unit) {
             secondary = c.blue,
             background = c.background,
             surface = c.surface,
-            onPrimary = Color.White,
+            onPrimary = onPrimary,
             onSecondary = Color.White,
             onBackground = c.text,
             onSurface = c.text,

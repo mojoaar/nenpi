@@ -34,12 +34,12 @@
     </activity-alias>
 
     <activity-alias
-      android:name=".MainActivityHeader"
+      android:name=".MainActivityYellow"
       android:enabled="false"
       android:exported="true"
-      android:icon="@mipmap/ic_launcher_header"
+      android:icon="@mipmap/ic_launcher_yellow"
       android:label="@string/app_name"
-      android:roundIcon="@mipmap/ic_launcher_header"
+      android:roundIcon="@mipmap/ic_launcher_yellow"
       android:targetActivity=".MainActivity">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />

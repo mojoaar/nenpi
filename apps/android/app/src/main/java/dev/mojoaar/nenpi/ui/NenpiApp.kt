@@ -96,6 +96,7 @@ import dev.mojoaar.nenpi.domain.ProviderCredential
 import dev.mojoaar.nenpi.domain.ProviderDetails
 import dev.mojoaar.nenpi.domain.ProviderId
 import dev.mojoaar.nenpi.domain.ProviderSnapshot
+import dev.mojoaar.nenpi.domain.ThemeColor
 import dev.mojoaar.nenpi.domain.ThemeMode
 import dev.mojoaar.nenpi.domain.UsageLevel
 import dev.mojoaar.nenpi.domain.UsageWindow
@@ -128,7 +129,7 @@ fun NenpiApp(graph: AppGraph, initialSettings: AppSettings) {
     val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
     val settings by graph.settings.settings.collectAsState(initial = initialSettings)
     val loc = remember(settings.language) { Localization.load(context, settings.language) }
-    NenpiTheme(settings.themeMode) {
+    NenpiTheme(settings.themeMode, settings.themeColor) {
         val colors = LocalNenpi.current
         var tab by rememberSaveable { mutableIntStateOf(0) }
         var cards by remember { mutableStateOf(graph.usage.initialCards(settings.enabledProviders)) }
@@ -749,11 +750,7 @@ private fun ProviderDetailsContent(
     if (settings.showExtraCredits) {
         val extra = details.extraCredits
         if (extra != null) {
-          if (provider != ProviderId.COMMAND_CODE || showDollars) {
-              lines += loc.t("details.extraCredits", formatMoney(extra))
-          } else {
-            lines += loc.t("details.extraCreditsAvailable")
-          }
+            lines += loc.t("details.extraCredits", formatMoney(extra))
         }
         if (details.belowThreshold) lines += loc.t("details.lowCredits")
     }
@@ -952,6 +949,17 @@ private fun SettingsScreen(graph: AppGraph, settings: AppSettings, loc: Localiza
                     )
                 }
             }
+            Text(loc.t("settings.themeColor"), fontSize = 12.sp, color = colors.muted, modifier = Modifier.padding(top = 4.dp))
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ThemeColor.entries.forEach { color ->
+                    ThemeColorChip(
+                        label = loc.t("theme.color.${color.key}"),
+                        swatch = themeColorSwatch(color),
+                        selected = settings.themeColor == color,
+                        onClick = { scope.launch { graph.settings.setThemeColor(color) } }
+                    )
+                }
+            }
         }
 
         SettingsSection(loc.t("settings.language")) {
@@ -1035,7 +1043,7 @@ private fun SettingsScreen(graph: AppGraph, settings: AppSettings, loc: Localiza
                         label = loc.t(
                             when (variant) {
                                 AppIconVariant.TEAL -> "settings.appIconTeal"
-                                AppIconVariant.HEADER -> "settings.appIconHeader"
+                                AppIconVariant.YELLOW -> "settings.appIconYellow"
                             }
                         ),
                         selected = settings.appIconVariant == variant,
@@ -1141,6 +1149,43 @@ private fun SettingsSection(title: String, content: @Composable () -> Unit) {
             Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.muted)
             content()
         }
+    }
+}
+
+private fun themeColorSwatch(color: ThemeColor): Color = when (color) {
+    ThemeColor.PETROL -> Color(0xFF1D5F73)
+    ThemeColor.PURPLE -> Color(0xFF9D4EDD)
+    ThemeColor.YELLOW -> Color(0xFFF5B700)
+    ThemeColor.BLUE -> Color(0xFF3B8BEB)
+    ThemeColor.RED -> Color(0xFFE85D65)
+    ThemeColor.BLACK -> Color(0xFF111111)
+}
+
+@Composable
+private fun ThemeColorChip(label: String, swatch: Color, selected: Boolean, onClick: () -> Unit) {
+    val colors = LocalNenpi.current
+    val shape = RoundedCornerShape(12.dp)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .clip(shape)
+            .background(if (selected) colors.accentMid.copy(alpha = 0.2f) else colors.elevated)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 8.dp)
+    ) {
+        Box(
+            Modifier
+                .size(12.dp)
+                .clip(CircleShape)
+                .background(swatch)
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            label,
+            fontSize = 12.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            color = if (selected) colors.text else colors.muted
+        )
     }
 }
 

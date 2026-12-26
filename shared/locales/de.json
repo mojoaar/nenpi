@@ -152,7 +152,6 @@
   "action.cancel": "Abbrechen",
   "action.show": "Anzeigen",
   "action.hide": "Ausblenden",
-  "details.extraCreditsAvailable": "Zusätzliche Credits verfügbar",
   "settings.autoRefresh": "Automatisch aktualisieren",
   "settings.autoRefreshOff": "Aus",
   "settings.autoRefreshEvery": "Alle {0} Min.",
@@ -167,5 +166,12 @@
   "settings.widgetBackgroundSeeThrough": "Durchscheinend",
   "settings.appIcon": "App-Symbol",
   "settings.appIconTeal": "Petrol",
-  "settings.appIconHeader": "Header"
+  "settings.themeColor": "Themenfarbe",
+  "theme.color.petrol": "Petrol",
+  "theme.color.purple": "Lila",
+  "theme.color.yellow": "Gelb",
+  "theme.color.blue": "Blau",
+  "theme.color.red": "Rot",
+  "theme.color.black": "Schwarz",
+  "settings.appIconYellow": "Gelb"
 }

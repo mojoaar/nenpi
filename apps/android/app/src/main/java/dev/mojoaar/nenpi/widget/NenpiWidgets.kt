@@ -37,13 +37,14 @@ import dev.mojoaar.nenpi.domain.Money
 import dev.mojoaar.nenpi.domain.ProviderCardState
 import dev.mojoaar.nenpi.domain.ProviderId
 import dev.mojoaar.nenpi.domain.ProviderSnapshot
-import dev.mojoaar.nenpi.domain.ThemeMode
 import dev.mojoaar.nenpi.domain.UsageLevel
 import dev.mojoaar.nenpi.domain.UsageWindow
 import dev.mojoaar.nenpi.domain.WindowValue
 import dev.mojoaar.nenpi.domain.WidgetBackground
 import dev.mojoaar.nenpi.domain.openCodePlanBadgeText
 import dev.mojoaar.nenpi.localization.Localization
+import dev.mojoaar.nenpi.ui.theme.NenpiColors
+import dev.mojoaar.nenpi.ui.theme.themePalette
 import kotlinx.coroutines.flow.first
 import java.math.BigDecimal
 import java.text.NumberFormat
@@ -54,7 +55,7 @@ data class WidgetData(
     val localization: Localization,
     val settings: AppSettings,
     val cards: List<ProviderCardState>,
-    val dark: Boolean
+    val colors: NenpiColors
 )
 
 private suspend fun loadWidgetData(context: Context): WidgetData {
@@ -74,12 +75,8 @@ private suspend fun loadWidgetData(context: Context): WidgetData {
             )
         }
     val systemDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-    val dark = when (settings.themeMode) {
-        ThemeMode.AUTO -> systemDark
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK -> true
-    }
-    return WidgetData(localization, settings, cards, dark)
+    val colors = themePalette(settings.themeMode, settings.themeColor, systemDark)
+    return WidgetData(localization, settings, cards, colors)
 }
 
 abstract class NenpiBaseWidget(private val style: DisplayStyle) : GlanceAppWidget() {
@@ -117,17 +114,17 @@ suspend fun updateGlanceWidgets(context: Context) {
     }
 }
 
-internal fun widgetBackgroundColor(dark: Boolean, background: WidgetBackground): Color {
-    val base = if (dark) Color(0xFF081E28) else Color(0xFFEEF5F7)
+internal fun widgetBackgroundColor(base: Color, background: WidgetBackground): Color {
     return if (background == WidgetBackground.SEE_THROUGH) base.copy(alpha = 0.62f) else base
 }
 
 @Composable
 private fun NenpiWidgetContent(data: WidgetData, style: DisplayStyle) {
-    val background = widgetBackgroundColor(data.dark, data.settings.widgetBackground)
-    val textColor = if (data.dark) Color(0xFFF1F7FA) else Color(0xFF0B2530)
-    val muted = if (data.dark) Color(0xFF9DB6C2) else Color(0xFF45606D)
-    val accent = Color(0xFFFFB02E)
+    val colors = data.colors
+    val background = widgetBackgroundColor(colors.background, data.settings.widgetBackground)
+    val textColor = colors.text
+    val muted = colors.muted
+    val accent = colors.accentMid
 
     Column(
         modifier = GlanceModifier

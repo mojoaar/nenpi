@@ -10,6 +10,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import dev.mojoaar.nenpi.domain.AppIconVariant
 import dev.mojoaar.nenpi.domain.DisplayStyle
 import dev.mojoaar.nenpi.domain.ProviderId
+import dev.mojoaar.nenpi.domain.ThemeColor
 import dev.mojoaar.nenpi.domain.ThemeMode
 import dev.mojoaar.nenpi.domain.WidgetBackground
 import kotlinx.coroutines.flow.Flow
@@ -30,7 +31,8 @@ data class AppSettings(
     val limitNotificationsEnabled: Boolean = false,
     val refreshOnOpen: Boolean = true,
     val widgetBackground: WidgetBackground = WidgetBackground.SOLID,
-    val appIconVariant: AppIconVariant = AppIconVariant.TEAL
+    val appIconVariant: AppIconVariant = AppIconVariant.TEAL,
+    val themeColor: ThemeColor = ThemeColor.PETROL
 )
 
 class SettingsRepository(private val context: Context) {
@@ -48,6 +50,7 @@ class SettingsRepository(private val context: Context) {
         val refreshOnOpen = booleanPreferencesKey("refresh_on_open")
         val widgetBackground = stringPreferencesKey("widget_background")
         val appIconVariant = stringPreferencesKey("app_icon_variant")
+        val themeColor = stringPreferencesKey("theme_color")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { prefs ->
@@ -77,7 +80,10 @@ class SettingsRepository(private val context: Context) {
                 ?: WidgetBackground.SOLID,
             appIconVariant = prefs[Keys.appIconVariant]
                 ?.let(AppIconVariant::fromKey)
-                ?: AppIconVariant.TEAL
+                ?: AppIconVariant.TEAL,
+            themeColor = prefs[Keys.themeColor]
+                ?.let(ThemeColor::fromKey)
+                ?: ThemeColor.PETROL
         )
     }
 
@@ -139,5 +145,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setAppIconVariant(variant: AppIconVariant) {
         context.dataStore.edit { it[Keys.appIconVariant] = variant.key }
+    }
+
+    suspend fun setThemeColor(color: ThemeColor) {
+        context.dataStore.edit { it[Keys.themeColor] = color.key }
     }
 }
