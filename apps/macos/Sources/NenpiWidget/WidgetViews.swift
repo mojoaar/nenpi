@@ -295,11 +295,7 @@ struct WidgetProviderDetailsView: View {
 
     if entry.settings.showExtraCredits {
       if let extra = details.extraCredits {
-        if showDollars {
-          append(localization.t("details.extraCredits", [money.string(from: extra)]))
-        } else {
-          append(localization.t("details.extraCreditsAvailable"))
-        }
+        append(localization.t("details.extraCredits", [money.string(from: extra)]))
       }
       if details.belowThreshold {
         append(localization.t("details.lowCredits"), orange: true)

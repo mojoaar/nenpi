@@ -42,16 +42,10 @@ struct ProviderDetailsView: View {
         }
         if showExtraCredits {
           if let extra = details.extraCredits {
-            if showDollarAmounts {
-              Text(localization.t("details.extraCredits", [moneyFormatter.string(from: extra)]))
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
-            } else {
-              Text(localization.t("details.extraCreditsAvailable"))
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-            }
+            Text(localization.t("details.extraCredits", [moneyFormatter.string(from: extra)]))
+              .font(.caption2)
+              .foregroundStyle(.secondary)
+              .monospacedDigit()
           }
           if details.belowThreshold {
             Text(localization.t("details.lowCredits"))
