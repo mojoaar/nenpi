@@ -31,6 +31,22 @@ enum class DisplayStyle(val key: String) {
   CARDS("cards"), FOCUS("focus"), RINGS("rings"), DENSE("dense")
 }
 
+enum class AppIconVariant(val key: String) {
+  TEAL("teal"), HEADER("header");
+
+  companion object {
+    fun fromKey(key: String): AppIconVariant? = entries.firstOrNull { it.key == key }
+  }
+}
+
+enum class WidgetBackground(val key: String) {
+  SOLID("solid"), SEE_THROUGH("seeThrough");
+
+  companion object {
+    fun fromKey(key: String): WidgetBackground? = entries.firstOrNull { it.key == key }
+  }
+}
+
 fun openCodePlanBadgeText(plan: String): String? = when (plan) {
   "go" -> "Go"
   "goPlus" -> "Go Plus"

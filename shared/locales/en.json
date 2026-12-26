@@ -160,5 +160,12 @@
   "settings.aboutAuthorName": "Morten Johansen",
   "settings.aboutHomepage": "Homepage",
   "settings.aboutGitHub": "GitHub",
-  "settings.aboutMit": "MIT"
+  "settings.aboutMit": "MIT",
+  "settings.refreshOnOpen": "Refresh on app open",
+  "settings.widgetBackground": "Widget background",
+  "settings.widgetBackgroundSolid": "Solid",
+  "settings.widgetBackgroundSeeThrough": "See-through",
+  "settings.appIcon": "App icon",
+  "settings.appIconTeal": "Teal",
+  "settings.appIconHeader": "Header"
 }

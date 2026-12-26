@@ -22,6 +22,15 @@ class RateAndModelTest {
         assertEquals(DeepSeekTier.OFF_PEAK, DeepSeekRateSchedule.tier(utc(2026, 12, 27, 6)))
     }
 
+    @Test fun appIconAndWidgetBackgroundSettingsParse() {
+        assertEquals(AppIconVariant.TEAL, AppIconVariant.fromKey("teal"))
+        assertEquals(AppIconVariant.HEADER, AppIconVariant.fromKey("header"))
+        assertEquals(WidgetBackground.SOLID, WidgetBackground.fromKey("solid"))
+        assertEquals(WidgetBackground.SEE_THROUGH, WidgetBackground.fromKey("seeThrough"))
+        assertEquals(null, AppIconVariant.fromKey("unknown"))
+        assertEquals(null, WidgetBackground.fromKey("unknown"))
+    }
+
     @Test fun openCodePlanBadgeMapsSelection() {
         assertEquals(null, openCodePlanBadgeText("auto"))
         assertEquals("Go", openCodePlanBadgeText("go"))

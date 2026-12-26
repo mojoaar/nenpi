@@ -160,5 +160,12 @@
   "settings.aboutAuthorName": "Morten Johansen",
   "settings.aboutHomepage": "Hemsida",
   "settings.aboutGitHub": "GitHub",
-  "settings.aboutMit": "MIT"
+  "settings.aboutMit": "MIT",
+  "settings.refreshOnOpen": "Uppdatera vid öppning",
+  "settings.widgetBackground": "Widgetbakgrund",
+  "settings.widgetBackgroundSolid": "Täckande",
+  "settings.widgetBackgroundSeeThrough": "Genomskinlig",
+  "settings.appIcon": "Appikon",
+  "settings.appIconTeal": "Petrol",
+  "settings.appIconHeader": "Header"
 }

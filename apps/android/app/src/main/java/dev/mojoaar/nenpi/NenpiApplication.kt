@@ -28,6 +28,7 @@ class NenpiApplication : Application() {
         LimitNotificationManager.createChannel(this)
         appScope.launch {
             val settings = graph.settings.settings.first()
+            applyAppIcon(this@NenpiApplication, settings.appIconVariant)
             scheduleRefresh(settings.autoRefreshMinutes, settings.limitNotificationsEnabled)
         }
     }

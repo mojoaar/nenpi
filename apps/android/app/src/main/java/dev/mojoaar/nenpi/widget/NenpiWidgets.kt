@@ -41,6 +41,7 @@ import dev.mojoaar.nenpi.domain.ThemeMode
 import dev.mojoaar.nenpi.domain.UsageLevel
 import dev.mojoaar.nenpi.domain.UsageWindow
 import dev.mojoaar.nenpi.domain.WindowValue
+import dev.mojoaar.nenpi.domain.WidgetBackground
 import dev.mojoaar.nenpi.domain.openCodePlanBadgeText
 import dev.mojoaar.nenpi.localization.Localization
 import kotlinx.coroutines.flow.first
@@ -116,9 +117,14 @@ suspend fun updateGlanceWidgets(context: Context) {
     }
 }
 
+internal fun widgetBackgroundColor(dark: Boolean, background: WidgetBackground): Color {
+    val base = if (dark) Color(0xFF081E28) else Color(0xFFEEF5F7)
+    return if (background == WidgetBackground.SEE_THROUGH) base.copy(alpha = 0.62f) else base
+}
+
 @Composable
 private fun NenpiWidgetContent(data: WidgetData, style: DisplayStyle) {
-    val background = if (data.dark) Color(0xFF081E28) else Color(0xFFEEF5F7)
+    val background = widgetBackgroundColor(data.dark, data.settings.widgetBackground)
     val textColor = if (data.dark) Color(0xFFF1F7FA) else Color(0xFF0B2530)
     val muted = if (data.dark) Color(0xFF9DB6C2) else Color(0xFF45606D)
     val accent = Color(0xFFFFB02E)

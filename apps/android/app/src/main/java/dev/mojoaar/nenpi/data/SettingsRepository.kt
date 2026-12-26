@@ -7,9 +7,11 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import dev.mojoaar.nenpi.domain.AppIconVariant
 import dev.mojoaar.nenpi.domain.DisplayStyle
 import dev.mojoaar.nenpi.domain.ProviderId
 import dev.mojoaar.nenpi.domain.ThemeMode
+import dev.mojoaar.nenpi.domain.WidgetBackground
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -25,7 +27,10 @@ data class AppSettings(
     val openCodePlan: String = "auto",
     val displayStyle: DisplayStyle = DisplayStyle.CARDS,
     val autoRefreshMinutes: Int = 15,
-    val limitNotificationsEnabled: Boolean = false
+    val limitNotificationsEnabled: Boolean = false,
+    val refreshOnOpen: Boolean = true,
+    val widgetBackground: WidgetBackground = WidgetBackground.SOLID,
+    val appIconVariant: AppIconVariant = AppIconVariant.TEAL
 )
 
 class SettingsRepository(private val context: Context) {
@@ -40,6 +45,9 @@ class SettingsRepository(private val context: Context) {
         val displayStyle = stringPreferencesKey("display_style")
         val autoRefresh = intPreferencesKey("auto_refresh_minutes")
         val limitNotifications = booleanPreferencesKey("limit_notifications_enabled")
+        val refreshOnOpen = booleanPreferencesKey("refresh_on_open")
+        val widgetBackground = stringPreferencesKey("widget_background")
+        val appIconVariant = stringPreferencesKey("app_icon_variant")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { prefs ->
@@ -62,7 +70,14 @@ class SettingsRepository(private val context: Context) {
                 ?: DisplayStyle.CARDS,
             autoRefreshMinutes = (prefs[Keys.autoRefresh] ?: 15)
                 .takeIf { it == 0 || it == 15 || it == 30 || it == 60 } ?: 15,
-            limitNotificationsEnabled = prefs[Keys.limitNotifications] ?: false
+            limitNotificationsEnabled = prefs[Keys.limitNotifications] ?: false,
+            refreshOnOpen = prefs[Keys.refreshOnOpen] ?: true,
+            widgetBackground = prefs[Keys.widgetBackground]
+                ?.let(WidgetBackground::fromKey)
+                ?: WidgetBackground.SOLID,
+            appIconVariant = prefs[Keys.appIconVariant]
+                ?.let(AppIconVariant::fromKey)
+                ?: AppIconVariant.TEAL
         )
     }
 
@@ -112,5 +127,17 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setLimitNotificationsEnabled(enabled: Boolean) {
         context.dataStore.edit { it[Keys.limitNotifications] = enabled }
+    }
+
+    suspend fun setRefreshOnOpen(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.refreshOnOpen] = enabled }
+    }
+
+    suspend fun setWidgetBackground(background: WidgetBackground) {
+        context.dataStore.edit { it[Keys.widgetBackground] = background.key }
+    }
+
+    suspend fun setAppIconVariant(variant: AppIconVariant) {
+        context.dataStore.edit { it[Keys.appIconVariant] = variant.key }
     }
 }

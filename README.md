@@ -55,7 +55,9 @@ Material 3, Glance widgets, WorkManager, Android Keystore). It supports
 Command Code, OpenCode Go, and DeepSeek API with the same Cards, Focus, Rings,
 and Dense display styles, four Glance widgets (Nenpi Cards, Nenpi Focus, Nenpi
 Rings, Nenpi Dense), configurable auto refresh (Off, 15, 30, or 60 minutes),
-and opt-in limit notifications at 90%, 100%, and reset. Keys are entered
+and opt-in limit notifications at 90%, 100%, and reset. Pull to refresh and
+an optional refresh-on-open setting, a selectable teal or header app icon, and
+solid or see-through widget backgrounds are included. Keys are entered
 on-device and stored with Android Keystore; there is no macOS-to-Android
 credential sync. Phase 1 covers usage and widgets, and a daily DeepSeek chat
 with local history, archive, and delete is planned for Phase 2.

@@ -33,6 +33,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +44,7 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -58,6 +60,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -78,11 +82,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.mojoaar.nenpi.BuildConfig
+import dev.mojoaar.nenpi.applyAppIcon
 import dev.mojoaar.nenpi.NenpiApplication
 import dev.mojoaar.nenpi.R
 import dev.mojoaar.nenpi.data.AppGraph
 import dev.mojoaar.nenpi.data.AppSettings
 import dev.mojoaar.nenpi.data.SecretAccounts
+import dev.mojoaar.nenpi.domain.AppIconVariant
 import dev.mojoaar.nenpi.domain.CardState
 import dev.mojoaar.nenpi.domain.DisplayStyle
 import dev.mojoaar.nenpi.domain.ProviderCardState
@@ -98,6 +104,7 @@ import dev.mojoaar.nenpi.domain.DeepSeekTier
 import dev.mojoaar.nenpi.domain.Money
 import dev.mojoaar.nenpi.domain.WindowId
 import dev.mojoaar.nenpi.domain.WindowValue
+import dev.mojoaar.nenpi.domain.WidgetBackground
 import dev.mojoaar.nenpi.domain.openCodePlanBadgeText
 import dev.mojoaar.nenpi.localization.Localization
 import dev.mojoaar.nenpi.ui.theme.LocalNenpi
@@ -153,9 +160,20 @@ fun NenpiApp(graph: AppGraph, initialSettings: AppSettings) {
             }
         }
 
+        var didInitialRefresh by remember { mutableStateOf(false) }
         LaunchedEffect(settings.enabledProviders, credentialRevision) {
             cards = graph.usage.initialCards(settings.enabledProviders)
-            refresh()
+            if (didInitialRefresh || settings.refreshOnOpen) refresh()
+            didInitialRefresh = true
+        }
+
+        var firstResume by remember { mutableStateOf(true) }
+        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+            if (firstResume) {
+                firstResume = false
+            } else if (settings.refreshOnOpen) {
+                refresh()
+            }
         }
 
         LaunchedEffect(settings) {
@@ -279,6 +297,7 @@ private fun BrandMark(size: Dp = 34.dp) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DashboardScreen(
     cards: Map<ProviderId, ProviderCardState>,
@@ -292,13 +311,18 @@ private fun DashboardScreen(
 ) {
     val colors = LocalNenpi.current
     val providers = ProviderId.ordered.filter { it in settings.enabledProviders }
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 18.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+    PullToRefreshBox(
+        isRefreshing = refreshing,
+        onRefresh = onRefresh,
+        modifier = Modifier.fillMaxSize()
     ) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 18.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             BrandMark(38.dp)
             Spacer(Modifier.width(12.dp))
@@ -337,7 +361,8 @@ private fun DashboardScreen(
                 onRefresh = onRefresh
             )
         }
-        Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(12.dp))
+        }
     }
 }
 
@@ -980,6 +1005,46 @@ private fun SettingsScreen(graph: AppGraph, settings: AppSettings, loc: Localiza
                     fontSize = 11.sp,
                     color = colors.muted
                 )
+            }
+            ToggleRow(loc.t("settings.refreshOnOpen"), settings.refreshOnOpen) { enabled ->
+                scope.launch { graph.settings.setRefreshOnOpen(enabled) }
+            }
+        }
+
+        SettingsSection(loc.t("settings.widgetBackground")) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                WidgetBackground.entries.forEach { background ->
+                    ChoiceChip(
+                        label = loc.t(
+                            when (background) {
+                                WidgetBackground.SOLID -> "settings.widgetBackgroundSolid"
+                                WidgetBackground.SEE_THROUGH -> "settings.widgetBackgroundSeeThrough"
+                            }
+                        ),
+                        selected = settings.widgetBackground == background,
+                        onClick = { scope.launch { graph.settings.setWidgetBackground(background) } }
+                    )
+                }
+            }
+        }
+
+        SettingsSection(loc.t("settings.appIcon")) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AppIconVariant.entries.forEach { variant ->
+                    ChoiceChip(
+                        label = loc.t(
+                            when (variant) {
+                                AppIconVariant.TEAL -> "settings.appIconTeal"
+                                AppIconVariant.HEADER -> "settings.appIconHeader"
+                            }
+                        ),
+                        selected = settings.appIconVariant == variant,
+                        onClick = {
+                            scope.launch { graph.settings.setAppIconVariant(variant) }
+                            applyAppIcon(context, variant)
+                        }
+                    )
+                }
             }
         }
 
