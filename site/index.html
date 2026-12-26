@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nenpi - AI plan burn rate in your macOS menu bar</title>
-  <meta name="description" content="Nenpi is a tiny macOS menu-bar app and desktop widget set showing Command Code and OpenCode Go usage and DeepSeek API balance at a glance. Usage history, forecasts, 8 languages, Keychain-stored keys.">
+  <title>Nenpi - AI plan burn rate in your menu bar and pocket</title>
+  <meta name="description" content="Nenpi is a tiny macOS menu-bar app and Android companion showing Command Code and OpenCode Go usage and DeepSeek API balance at a glance. Usage history, forecasts, widgets, limit notifications, 8 languages.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#081e28">
   <link rel="canonical" href="https://nenpi.johansen.foo/">
@@ -17,16 +17,16 @@
   <meta property="og:site_name" content="Nenpi">
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://nenpi.johansen.foo/">
-  <meta property="og:title" content="Nenpi - AI plan burn rate in your macOS menu bar">
-  <meta property="og:description" content="A tiny macOS menu-bar app and desktop widgets for your Command Code, OpenCode Go, and DeepSeek API limits and balances. Usage history, forecasts, 8 languages, native SwiftUI, MIT open source.">
+  <meta property="og:title" content="Nenpi - AI plan burn rate in your menu bar and pocket">
+  <meta property="og:description" content="A tiny macOS menu-bar app and Android companion for your Command Code, OpenCode Go, and DeepSeek API limits and balances. Widgets, limit notifications, usage history, forecasts, 8 languages, MIT open source.">
   <meta property="og:image" content="https://nenpi.johansen.foo/assets/social-preview.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
   <meta property="og:image:alt" content="Nenpi macOS menu-bar app showing Command Code and OpenCode Go usage plus DeepSeek API balance in Cards, Focus, Rings and Dense styles.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Nenpi - AI plan burn rate in your macOS menu bar">
-  <meta name="twitter:description" content="A tiny macOS menu-bar app and desktop widgets for your Command Code, OpenCode Go, and DeepSeek API limits and balances.">
+  <meta name="twitter:title" content="Nenpi - AI plan burn rate in your menu bar and pocket">
+  <meta name="twitter:description" content="A tiny macOS menu-bar app and Android companion for your Command Code, OpenCode Go, and DeepSeek API limits and balances.">
   <meta name="twitter:image" content="https://nenpi.johansen.foo/assets/social-preview.png">
   <meta name="twitter:image:alt" content="Nenpi macOS menu-bar app showing Command Code and OpenCode Go usage plus DeepSeek API balance in Cards, Focus, Rings and Dense styles.">
   <link rel="stylesheet" href="styles.css">
@@ -36,12 +36,12 @@
     "@type": "SoftwareApplication",
     "name": "Nenpi",
     "url": "https://nenpi.johansen.foo/",
-    "description": "A tiny macOS menu-bar app showing Command Code and OpenCode Go usage and DeepSeek API balance at a glance. Usage history, forecasts, 8 languages, Keychain-stored keys, four display styles, desktop widgets, MIT open source.",
+    "description": "A tiny macOS menu-bar app and Android companion showing Command Code and OpenCode Go usage and DeepSeek API balance at a glance. Usage history, forecasts, 8 languages, four display styles, widgets, limit notifications, MIT open source.",
     "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "macOS 14.0 or later",
-    "softwareVersion": "0.14.1",
+    "operatingSystem": "macOS 14.0 or later, Android 8.0 or later",
+    "softwareVersion": "0.15.0",
     "inLanguage": "en",
-    "downloadUrl": "https://github.com/mojoaar/nenpi/releases/latest",
+    "downloadUrl": "https://github.com/mojoaar/nenpi/releases/download/macos-v0.15.0/Nenpi-0.15.0.zip",
     "codeRepository": "https://github.com/mojoaar/nenpi",
     "license": "https://opensource.org/license/mit",
     "image": "https://nenpi.johansen.foo/assets/social-preview.png",
@@ -69,11 +69,12 @@
       <a class="brand" href="#" aria-label="Nenpi home">
         <img src="assets/nenpi-mark.svg" width="32" height="32" alt="" class="brand-mark">
         <span class="brand-name">Nenpi</span>
-        <span class="version-pill" title="Current release">v0.14.1</span>
+        <span class="version-pill" title="Current release">v0.15.0</span>
       </a>
       <nav class="header-nav" aria-label="Primary">
         <a href="#styles">Styles</a>
         <a href="#widgets">Widgets</a>
+        <a href="#android">Android</a>
         <a href="#features">Features</a>
         <a href="#install">Install</a>
         <a class="nav-github" href="https://github.com/mojoaar/nenpi" rel="noopener">
@@ -91,18 +92,20 @@
           <p class="descriptor"><span>Nenpi</span> - “fuel efficiency / burn rate.”</p>
           <h1>Know how fast your AI coding plans burn.</h1>
           <p class="lede">
-            A tiny macOS menu-bar app that keeps your Command Code, OpenCode Go, and
-            DeepSeek API limits and balances one left-click away. Direct remote APIs.
-            Keychain-stored keys. Usage history, opt-in limit alerts, and desktop widgets.
+            A tiny macOS menu-bar app and native Android companion that keep your
+            Command Code, OpenCode Go, and DeepSeek API limits and balances one glance
+            away. Direct remote APIs. Keychain and Android Keystore storage. Usage
+            history, opt-in limit alerts, and widgets on both platforms.
           </p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="https://github.com/mojoaar/nenpi/releases/latest" rel="noopener">
+            <a class="btn btn-primary" data-download="macos" href="https://github.com/mojoaar/nenpi/releases/download/macos-v0.15.0/Nenpi-0.15.0.zip" rel="noopener">
               <svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M11.18 8.55c.01 1.7 1.49 2.26 1.51 2.27-.01.04-.24.82-.79 1.62-.47.7-.97 1.39-1.74 1.4-.76.02-1.01-.45-1.88-.45-.87 0-1.14.44-1.86.47-.74.03-1.31-.75-1.79-1.44-.97-1.41-1.71-3.98-.72-5.72.5-.86 1.37-1.41 2.33-1.42.72-.01 1.41.49 1.86.49.44 0 1.28-.6 2.15-.51.37.02 1.4.15 2.06 1.13-.05.03-1.23.72-1.22 2.15M9.52 3.66c.39-.47.65-1.13.58-1.78-.56.02-1.24.37-1.64.84-.36.42-.68 1.09-.6 1.73.63.05 1.27-.32 1.66-.79"/></svg>
               Download for macOS
             </a>
+            <a class="btn btn-secondary" data-download="android" href="https://github.com/mojoaar/nenpi/releases/download/android-v0.1.0/Nenpi-android-0.1.0-debug.apk" rel="noopener">Download for Android</a>
             <a class="btn btn-secondary" href="https://github.com/mojoaar/nenpi" rel="noopener">View on GitHub</a>
           </div>
-          <p class="hero-note">Latest release on GitHub · macOS 14 Sonoma+ · Universal · <!-- app-size:start -->3.3 MB<!-- app-size:end --> download</p>
+          <p class="hero-note">Latest releases on GitHub · macOS 14 Sonoma+ · Android 8.0+ · Universal <!-- app-size:start -->3.3 MB<!-- app-size:end --> macOS download · Debug-signed Android APK</p>
         </div>
 
         <div class="hero-visual" aria-label="Nenpi menu-bar preview">
@@ -798,6 +801,54 @@
       </div>
     </section>
 
+    <section id="android" class="section android-section">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Android</p>
+          <h2>The same glance, in your pocket.</h2>
+          <p class="section-sub">A native Kotlin companion with the same three providers, four display styles, four Glance widgets, configurable auto refresh, and opt-in limit notifications. Keys are entered on-device and stored in Android Keystore - never synced with macOS.</p>
+        </div>
+        <div class="android-grid">
+          <figure class="android-shot">
+            <img src="assets/android-dashboard.png" alt="Nenpi Android dashboard in Cards style showing Command Code, OpenCode Go, and DeepSeek API with reset dates" loading="lazy">
+          </figure>
+          <figure class="android-shot">
+            <img src="assets/android-settings.png" alt="Nenpi Android settings with auto refresh, limit notifications, and About links" loading="lazy">
+          </figure>
+          <figure class="android-shot">
+            <img src="assets/android-widgets.png" alt="Nenpi Cards Glance widget on Android showing Command Code, OpenCode Go, and DeepSeek API" loading="lazy">
+          </figure>
+        </div>
+        <div class="feature-grid android-notes">
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 18.5h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <h3>Native Android app</h3>
+            <p>Kotlin, Jetpack Compose, and Material 3 with Command Code, OpenCode Go, and DeepSeek API support. Cards, Focus, Rings, and Dense styles use ISO dates, 24-hour times, and the same eight languages as macOS.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="4" width="8" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="8" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            </span>
+            <h3>Glance widgets &amp; refresh</h3>
+            <p>Add Nenpi Cards, Focus, Rings, or Dense from the Android widget picker. Auto refresh runs every 15, 30, or 60 minutes - or Off - and manual refresh updates widgets right away.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3 5 6v5c0 4.5 3 8.1 7 10 4-1.9 7-5.5 7-10V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <h3>Alerts &amp; Android Keystore</h3>
+            <p>Opt-in limit notifications warn at 90%, notify at 100%, and schedule reset alerts. Provider keys stay on-device in Android Keystore; the debug-signed APK is available from GitHub Releases for sideloading.</p>
+          </article>
+        </div>
+        <div class="cta-row android-cta">
+          <a class="btn btn-primary" data-download="android" href="https://github.com/mojoaar/nenpi/releases/download/android-v0.1.0/Nenpi-android-0.1.0-debug.apk" rel="noopener">Download Android debug APK</a>
+          <span class="hero-note">Android 8.0+ · Debug-signed · No macOS credential sync</span>
+        </div>
+      </div>
+    </section>
+
     <section id="features" class="section">
       <div class="wrap">
         <div class="section-head">
@@ -842,9 +893,12 @@
         <div>
           <p class="eyebrow">Install</p>
           <h2>Running in under a minute.</h2>
-          <p class="section-sub">The download stays on GitHub Releases - grab the latest universal zip from there.</p>
-          <a class="btn btn-primary" href="https://github.com/mojoaar/nenpi/releases/latest" rel="noopener">Download latest release</a>
-          <p class="hero-note">Requires macOS 14 Sonoma or later.</p>
+          <p class="section-sub">Downloads stay on GitHub Releases. macOS ships a universal zip; Android ships a debug-signed APK.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" data-download="macos" href="https://github.com/mojoaar/nenpi/releases/download/macos-v0.15.0/Nenpi-0.15.0.zip" rel="noopener">Download for macOS</a>
+            <a class="btn btn-secondary" data-download="android" href="https://github.com/mojoaar/nenpi/releases/download/android-v0.1.0/Nenpi-android-0.1.0-debug.apk" rel="noopener">Download for Android</a>
+          </div>
+          <p class="hero-note">macOS 14 Sonoma or later · Android 8.0 or later. Android APK is debug-signed; allow install from your browser.</p>
         </div>
         <ol class="install-steps">
           <li>

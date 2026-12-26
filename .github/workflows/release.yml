@@ -2,11 +2,11 @@ name: Release
 
 on:
   push:
-    tags: ['v*']
+    tags: ['macos-v*']
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag to build (e.g. v0.1.0)
+        description: macOS release tag to build (e.g. macos-v0.15.0)
         required: true
 
 permissions:

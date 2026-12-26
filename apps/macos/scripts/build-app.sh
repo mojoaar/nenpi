@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 cd "$ROOT"
 
-VERSION="$(tr -d '[:space:]' < version.txt)"
+VERSION="$(tr -d '[:space:]' < apps/macos/version.txt)"
 APP="dist/Nenpi.app"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT

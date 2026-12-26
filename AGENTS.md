@@ -77,21 +77,31 @@ the Android resource parser.
 
 - Conventional Commits with a scope, for example `feat(popover): ...`,
   `fix(opencode): ...`, `docs: ...`, `ci(release): ...`.
-- Semantic Versioning. Single version source: `version.txt`.
-- release-please (`release-type: simple`) on pushes to `main` opens the release
-  PR, updates `version.txt` and `CHANGELOG.md`, tags `vX.Y.Z`, and dispatches
-  the Release workflow, which builds the macOS zip and attaches it.
-- Never hand-edit `CHANGELOG.md`. Tags are `vX.Y.Z`.
-- After a version bump, run `python3 scripts/site-config.py` so the static site
-  header version and JSON-LD `softwareVersion` follow `version.txt`.
+- Semantic Versioning with independent platform versions: macOS
+  `apps/macos/version.txt` and Android `apps/android/version.txt`.
+- release-please (`release-type: simple`) tracks `apps/macos` and
+  `apps/android` separately, opens per-platform release PRs, updates each
+  platform's `version.txt` and `CHANGELOG.md`, and tags `macos-vX.Y.Z` or
+  `android-vX.Y.Z` with separate GitHub Releases.
+- Never hand-edit `CHANGELOG.md`. Do not reuse a platform tag format for the
+  other platform.
+- After a macOS version bump, run `python3 scripts/site-config.py` so the static
+  site header version, JSON-LD `softwareVersion`, and platform download links
+  follow `apps/macos/version.txt` and `apps/android/version.txt`.
 - After building the release zip, run `python3 scripts/app-size.py` to sync the
   download-size claim in `site/index.html` and `README.md`, then verify with
   `python3 scripts/app-size.py --check`.
 - Release artifacts come from GitHub Releases only: no App Store, no Sparkle.
-- GitHub-hosted macOS runners can queue indefinitely. If the `Release` workflow
-  does not attach the zip, build locally with `bash apps/macos/scripts/build-app.sh`,
+- macOS release asset: `Nenpi-<macos-version>.zip` on `macos-v<version>`.
+  Android release asset: `Nenpi-android-<android-version>-debug.apk` on
+  `android-v<version>`.
+- GitHub-hosted runners can queue indefinitely. If `release.yml` does not
+  attach the macOS zip, build locally with `bash apps/macos/scripts/build-app.sh`,
   verify it, and upload `dist/Nenpi-X.Y.Z.zip` with
-  `gh release upload vX.Y.Z dist/Nenpi-X.Y.Z.zip --clobber`.
+  `gh release upload macos-vX.Y.Z dist/Nenpi-X.Y.Z.zip --clobber`. If
+  `android-release.yml` does not attach the APK, build locally with
+  `./gradlew :app:assembleDebug` under `apps/android`, copy the APK to
+  `dist/Nenpi-android-<version>-debug.apk`, and upload it to the Android release.
 
 ## Secrets
 

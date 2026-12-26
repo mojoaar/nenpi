@@ -1,6 +1,17 @@
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
   "release-type": "simple",
-  "packages": { ".": {} },
-  "include-component-in-tag": false
+  "separate-pull-requests": true,
+  "packages": {
+    "apps/macos": {
+      "component": "macos",
+      "include-component-in-tag": true,
+      "tag-separator": "-"
+    },
+    "apps/android": {
+      "component": "android",
+      "include-component-in-tag": true,
+      "tag-separator": "-"
+    }
+  }
 }

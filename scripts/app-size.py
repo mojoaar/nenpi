@@ -12,14 +12,14 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site" / "index.html"
 README = ROOT / "README.md"
-VERSION = ROOT / "version.txt"
+VERSION = ROOT / "apps/macos/version.txt"
 SIZE_RE = re.compile(r"<!-- app-size:start -->(.+?)<!-- app-size:end -->", re.S)
 
 
 def release_zip(override: Path | None) -> Path:
     version = VERSION.read_text().strip()
     if not version:
-        raise SystemExit("version.txt is empty")
+        raise SystemExit("apps/macos/version.txt is empty")
     path = override if override else ROOT / "dist" / f"Nenpi-{version}.zip"
     if not path.is_file():
         raise SystemExit(f"Missing release zip: {path}")

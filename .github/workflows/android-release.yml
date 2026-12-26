@@ -1,0 +1,45 @@
+name: Android Release
+
+on:
+  push:
+    tags: ['android-v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Android release tag to build (e.g. android-v0.1.0)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build debug APK
+        run: |
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          sdkmanager "platforms;android-37.2" "build-tools;37.0.0"
+          cd apps/android
+          ./gradlew :app:testDebugUnitTest :app:assembleDebug
+          cd ../..
+          mkdir -p dist
+          APK="$(find apps/android -name app-debug.apk -print -quit)"
+          VERSION="$(tr -d '[:space:]' < apps/android/version.txt)"
+          cp "$APK" "dist/Nenpi-android-$VERSION-debug.apk"
+
+      - name: Upload release APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ inputs.tag || github.ref_name }}" dist/Nenpi-android-*.apk --clobber

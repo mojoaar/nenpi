@@ -6,7 +6,7 @@ plugins {
   alias(libs.plugins.kotlin.serialization)
 }
 
-val appVersionName = rootProject.file("../../version.txt").readText().trim()
+val appVersionName = rootProject.file("version.txt").readText().trim()
 val versionParts = appVersionName.split(".").map { it.toIntOrNull() ?: 0 }
 val appVersionCode = versionParts.getOrElse(0) { 0 } * 10000 +
   versionParts.getOrElse(1) { 0 } * 100 +
