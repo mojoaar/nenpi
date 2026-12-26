@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.15.0](https://github.com/mojoaar/nenpi/compare/v0.14.1...v0.15.0) (2026-12-26)
+
+
+### Features
+
+* **android:** add auto refresh, limit notifications, and widget fixes ([24b1508](https://github.com/mojoaar/nenpi/commit/24b1508acdb9264e3edf608accb25b90f3876488))
+
+
+### Bug Fixes
+
+* **android:** register widgets and show OpenCode plan badge ([5bde372](https://github.com/mojoaar/nenpi/commit/5bde372faafb723e20908238b865b2ab1df98e0e))
+* **android:** show reset dates, link about items, and flatten widgets ([40a8ebd](https://github.com/mojoaar/nenpi/commit/40a8ebde2998b987b4b0664fc7dc2edd72d03edb))
+
 ## [0.14.1](https://github.com/mojoaar/nenpi/compare/v0.14.0...v0.14.1) (2026-12-25)
 
 
