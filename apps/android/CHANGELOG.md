@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/mojoaar/nenpi/compare/android-v0.4.0...android-v0.5.0) (2026-12-26)
+
+
+### Features
+
+* **android:** add widget gallery previews ([12d5819](https://github.com/mojoaar/nenpi/commit/12d58198b116c5db5c2480bd2c2a06ef5eaffce1))
+
 ## [0.4.0](https://github.com/mojoaar/nenpi/compare/android-v0.3.0...android-v0.4.0) (2026-12-26)
 
 
