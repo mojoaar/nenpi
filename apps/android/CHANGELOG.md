@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/mojoaar/nenpi/compare/android-v0.3.0...android-v0.4.0) (2026-12-26)
+
+
+### Features
+
+* **android:** add widget gauges and theme-color app icons ([a4d5a96](https://github.com/mojoaar/nenpi/commit/a4d5a966720b19103f077fa6406e5cb9238ede31))
+
 ## [0.3.0](https://github.com/mojoaar/nenpi/compare/android-v0.2.0...android-v0.3.0) (2026-12-26)
 
 
