@@ -68,9 +68,9 @@ with local history, archive, and delete is planned for Phase 2.
 
 ![Nenpi Cards Glance widget on Android showing all three providers](docs/screenshots/android-widgets.png)
 
-Install the debug-signed APK from [GitHub Releases](https://github.com/mojoaar/nenpi/releases/tag/android-v0.5.0):
+Install the debug-signed APK from [GitHub Releases](https://github.com/mojoaar/nenpi/releases/tag/android-v0.6.0):
 
-1. Download `Nenpi-android-0.5.0-debug.apk`.
+1. Download `Nenpi-android-0.6.0-debug.apk`.
 2. Allow installs from your browser, open the APK, and confirm installation.
 3. Open Nenpi, enable providers in **Providers**, and enter your API keys in
    **Settings**.
@@ -97,7 +97,7 @@ temp build root at `app/outputs/apk/debug/app-debug.apk`.
 ### Android
 
 Download `Nenpi-android-<version>-debug.apk` from the
-[Android release](https://github.com/mojoaar/nenpi/releases/tag/android-v0.5.0),
+[Android release](https://github.com/mojoaar/nenpi/releases/tag/android-v0.6.0),
 allow installs from your browser, and open it. The APK is debug-signed; keys
 stay on-device in Android Keystore and are not synced with macOS.
 
