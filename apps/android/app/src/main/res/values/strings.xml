@@ -1,3 +1,7 @@
 <resources>
   <string name="app_name">Nenpi</string>
+  <string name="widget_cards_label">Nenpi Cards</string>
+  <string name="widget_focus_label">Nenpi Focus</string>
+  <string name="widget_rings_label">Nenpi Rings</string>
+  <string name="widget_dense_label">Nenpi Dense</string>
 </resources>

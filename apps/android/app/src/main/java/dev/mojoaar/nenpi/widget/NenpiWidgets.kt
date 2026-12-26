@@ -40,6 +40,7 @@ import dev.mojoaar.nenpi.domain.ThemeMode
 import dev.mojoaar.nenpi.domain.UsageLevel
 import dev.mojoaar.nenpi.domain.UsageWindow
 import dev.mojoaar.nenpi.domain.WindowValue
+import dev.mojoaar.nenpi.domain.openCodePlanBadgeText
 import dev.mojoaar.nenpi.localization.Localization
 import kotlinx.coroutines.flow.first
 import java.math.BigDecimal
@@ -200,7 +201,11 @@ private fun WidgetProviderBlock(
                 text = localization.t(card.provider.labelKey),
                 style = TextStyle(color = ColorProvider(textColor), fontSize = 12.sp, fontWeight = FontWeight.Bold)
             )
-            val plan = card.snapshot?.planName
+            val plan = if (card.provider == ProviderId.OPEN_CODE_GO) {
+                openCodePlanBadgeText(settings.openCodePlan) ?: card.snapshot?.planName
+            } else {
+                card.snapshot?.planName
+            }
             if (!plan.isNullOrBlank()) {
                 Text(
                     text = "  $plan",

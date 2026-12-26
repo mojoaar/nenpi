@@ -31,6 +31,13 @@ enum class DisplayStyle(val key: String) {
   CARDS("cards"), FOCUS("focus"), RINGS("rings"), DENSE("dense")
 }
 
+fun openCodePlanBadgeText(plan: String): String? = when (plan) {
+  "go" -> "Go"
+  "goPlus" -> "Go Plus"
+  "goTeams" -> "Go Teams"
+  else -> null
+}
+
 data class Money(val amount: BigDecimal, val currency: String)
 
 sealed interface WindowValue {

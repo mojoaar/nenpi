@@ -90,9 +90,11 @@ import dev.mojoaar.nenpi.domain.DeepSeekTier
 import dev.mojoaar.nenpi.domain.Money
 import dev.mojoaar.nenpi.domain.WindowId
 import dev.mojoaar.nenpi.domain.WindowValue
+import dev.mojoaar.nenpi.domain.openCodePlanBadgeText
 import dev.mojoaar.nenpi.localization.Localization
 import dev.mojoaar.nenpi.ui.theme.LocalNenpi
 import dev.mojoaar.nenpi.ui.theme.NenpiTheme
+import dev.mojoaar.nenpi.widget.updateGlanceWidgets
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -127,6 +129,7 @@ fun NenpiApp(graph: AppGraph, initialSettings: AppSettings) {
             scope.launch {
                 try {
                     cards = graph.usage.refreshAll()
+                    updateGlanceWidgets(context)
                 } catch (e: Exception) {
                     refreshError = e.message ?: loc.t("error.unknown")
                 }
@@ -138,6 +141,10 @@ fun NenpiApp(graph: AppGraph, initialSettings: AppSettings) {
         LaunchedEffect(settings.enabledProviders, credentialRevision) {
             cards = graph.usage.initialCards(settings.enabledProviders)
             refresh()
+        }
+
+        LaunchedEffect(settings) {
+            updateGlanceWidgets(context)
         }
 
         val navLabels = remember(loc) {
@@ -325,6 +332,11 @@ private fun ProviderCard(
     val snapshot = card?.snapshot
     val state = card?.state ?: if (snapshot != null) CardState.OK else CardState.MISSING_KEY
     val showDollars = provider != ProviderId.COMMAND_CODE || settings.showCommandCodeDollars
+    val planName = if (provider == ProviderId.OPEN_CODE_GO) {
+        openCodePlanBadgeText(settings.openCodePlan) ?: snapshot?.planName
+    } else {
+        snapshot?.planName
+    }
     Surface(
         shape = RoundedCornerShape(24.dp),
         color = colors.surface.copy(alpha = 0.9f),
@@ -347,8 +359,8 @@ private fun ProviderCard(
                     fontWeight = FontWeight.SemiBold,
                     color = colors.text
                 )
-                if (!snapshot?.planName.isNullOrBlank()) {
-                    PlanPill(snapshot?.planName ?: "")
+                if (!planName.isNullOrBlank()) {
+                    PlanPill(planName)
                 }
                 Spacer(Modifier.weight(1f))
                 if (!snapshot?.accountName.isNullOrBlank()) {

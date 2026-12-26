@@ -22,5 +22,53 @@
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
     </activity>
+
+    <receiver
+      android:name=".widget.CardsWidgetReceiver"
+      android:exported="true"
+      android:label="@string/widget_cards_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/widget_cards_info" />
+    </receiver>
+
+    <receiver
+      android:name=".widget.FocusWidgetReceiver"
+      android:exported="true"
+      android:label="@string/widget_focus_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/widget_focus_info" />
+    </receiver>
+
+    <receiver
+      android:name=".widget.RingsWidgetReceiver"
+      android:exported="true"
+      android:label="@string/widget_rings_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/widget_rings_info" />
+    </receiver>
+
+    <receiver
+      android:name=".widget.DenseWidgetReceiver"
+      android:exported="true"
+      android:label="@string/widget_dense_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/widget_dense_info" />
+    </receiver>
   </application>
 </manifest>

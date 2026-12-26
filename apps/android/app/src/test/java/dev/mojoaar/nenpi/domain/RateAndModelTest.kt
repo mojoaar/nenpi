@@ -22,6 +22,14 @@ class RateAndModelTest {
         assertEquals(DeepSeekTier.OFF_PEAK, DeepSeekRateSchedule.tier(utc(2026, 12, 27, 6)))
     }
 
+    @Test fun openCodePlanBadgeMapsSelection() {
+        assertEquals(null, openCodePlanBadgeText("auto"))
+        assertEquals("Go", openCodePlanBadgeText("go"))
+        assertEquals("Go Plus", openCodePlanBadgeText("goPlus"))
+        assertEquals("Go Teams", openCodePlanBadgeText("goTeams"))
+        assertEquals(null, openCodePlanBadgeText("unknown"))
+    }
+
     @Test fun nextTransitionJumpsAcrossOffPeakAndWeekend() {
         assertEquals(utc(2026, 12, 21, 4), DeepSeekRateSchedule.nextTransition(utc(2026, 12, 21, 1)))
         assertEquals(utc(2026, 12, 21, 6), DeepSeekRateSchedule.nextTransition(utc(2026, 12, 21, 4)))
