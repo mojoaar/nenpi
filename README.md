@@ -54,10 +54,13 @@ A native Android companion lives under `apps/android` (Kotlin, Jetpack Compose,
 Material 3, Glance widgets, WorkManager, Android Keystore). It supports
 Command Code, OpenCode Go, and DeepSeek API with the same Cards, Focus, Rings,
 and Dense display styles, four Glance widgets (Nenpi Cards, Nenpi Focus, Nenpi
-Rings, Nenpi Dense), configurable auto refresh (Off, 15, 30, or 60 minutes),
-and opt-in limit notifications at 90%, 100%, and reset. Pull to refresh and
-an optional refresh-on-open setting, a selectable app icon palette (Petrol, Purple, Yellow, Blue, Red, or Black), and
-solid or see-through widget backgrounds are included. Keys are entered
+Rings, Nenpi Dense), burn-rate forecasts, a status summary footer,
+OpenCode org spend limits, provider dashboard links, configurable auto refresh
+(Off, 15, 30, or 60 minutes), and opt-in limit notifications at 90%, 100%, and
+reset. Pull to refresh, an optional refresh-on-open setting, Auto/Light/Dark
+theme mode, 8 languages, a selectable theme and app icon palette (Petrol,
+Purple, Yellow, Blue, Red, or Black), and solid or see-through widget
+backgrounds are included. Keys are entered on-device and stored with Android
 on-device and stored with Android Keystore; there is no macOS-to-Android
 credential sync. Phase 1 covers usage and widgets, and a daily DeepSeek chat
 with local history, archive, and delete is planned for Phase 2.
@@ -66,14 +69,13 @@ with local history, archive, and delete is planned for Phase 2.
 
 ![Nenpi Android limit notifications and settings](docs/screenshots/android-settings.png)
 
-![Nenpi Cards Glance widget on Android showing all three providers](docs/screenshots/android-widgets.png)
+![Nenpi Focus Glance widget on Android showing Command Code, OpenCode Go, and DeepSeek API](docs/screenshots/android-widgets.png)
 
 Install the debug-signed APK from [GitHub Releases](https://github.com/mojoaar/nenpi/releases/tag/android-v0.6.0):
 
-1. Download `Nenpi-android-0.6.0-debug.apk`.
+1. Download `Nenpi-android-<version>-debug.apk`.
 2. Allow installs from your browser, open the APK, and confirm installation.
-3. Open Nenpi, enable providers in **Providers**, and enter your API keys in
-   **Settings**.
+3. Open Nenpi, enable providers and enter your API keys in **Providers**.
 
 Build and test from `apps/android` with Android Studio's bundled JBR and an
 Android SDK (on this machine Homebrew's command-line tools live at
@@ -205,6 +207,7 @@ from `apps/macos/version.txt` and `apps/android/version.txt`. Leave `umami.websi
 
 ```text
 apps/macos/        SwiftPM package, tests, app bundle script, resources
+apps/android/      Kotlin, Jetpack Compose, Glance widgets, WorkManager, Keystore
 apps/linux/        placeholder for the later tray app
 shared/locales/    UI strings per locale (parity-tested)
 shared/branding/   SVG masters, PNG exports, favicon, social preview

@@ -84,7 +84,7 @@
         </a>
         <span class="version-links">
           <a class="version-pill" data-version-label="macos" data-download="macos" href="https://github.com/mojoaar/nenpi/releases/download/macos-v0.15.1/Nenpi-0.15.1.zip" title="Download macOS 0.15.1">macOS v0.15.1</a>
-          <a class="version-pill" data-version-label="android" data-download="android" href="https://github.com/mojoaar/nenpi/releases/download/android-v0.6.0/Nenpi-android-0.6.0-debug.apk" title="Download Android 0.4.0">Android v0.6.0</a>
+          <a class="version-pill" data-version-label="android" data-download="android" href="https://github.com/mojoaar/nenpi/releases/download/android-v0.6.0/Nenpi-android-0.6.0-debug.apk" title="Download Android 0.6.0">Android v0.6.0</a>
         </span>
       </div>
       <nav class="header-nav" aria-label="Primary">
@@ -109,7 +109,7 @@
           <p class="descriptor"><span>Nenpi</span> - «Eficiencia del combustible/tasa de consumo».</p>
           <h1>Descubre a qué velocidad se consumen tus planes de programación con IA.</h1>
           <p class="lede">
-            Una pequeña aplicación para la barra de menú de macOS y una aplicación complementaria nativa para Android que te permiten consultar de un vistazo los límites y los saldos de tus API de Command Code, OpenCode Go y DeepSeek. API remotas directas. Almacenamiento en Keychain y Android Keystore. Historial de uso, alertas de límite opcionales y widgets en ambas plataformas.
+            Una pequeña app para la barra de menús de macOS y su compañera nativa para Android que muestran tus límites y saldos de Command Code, OpenCode Go y DeepSeek API de un vistazo. APIs remotas directas. Almacenamiento en Keychain y Android Keystore. Alertas opcionales, previsiones de consumo y widgets en ambas plataformas, además de historial de uso local en macOS.
           </p>
           <div class="cta-row">
             <a class="btn btn-primary" data-download="macos" href="https://github.com/mojoaar/nenpi/releases/download/macos-v0.15.1/Nenpi-0.15.1.zip" rel="noopener">
@@ -828,7 +828,7 @@
             <img src="/assets/android-settings.png" alt="Ajustes de Nenpi para Android con actualización automática, limitación de notificaciones y enlaces «Acerca de»" loading="lazy">
           </figure>
           <figure class="android-shot">
-            <img src="/assets/android-widgets.png" alt="Widget de vista general de las tarjetas Nenpi en Android que muestra el código de comando, OpenCode Go y la API de DeepSeek" loading="lazy">
+            <img src="/assets/android-widgets.png" alt="Widget Glance Nenpi Focus en Android con Command Code, OpenCode Go y DeepSeek API" loading="lazy">
           </figure>
         </div>
         <div class="feature-grid android-notes">
@@ -837,14 +837,14 @@
               <svg viewBox="0 0 24 24" width="22" height="22"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 18.5h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
             </span>
             <h3>Aplicación nativa para Android</h3>
-            <p>Kotlin, Jetpack Compose y Material 3 con compatibilidad con Command Code, OpenCode Go y la API de DeepSeek. Los estilos Tarjetas, Enfoque, Anillos y Denso utilizan fechas ISO, formato de hora de 24 horas y los mismos ocho idiomas que macOS. Elige verde petróleo, morado, amarillo, azul, rojo o negro para el icono de la aplicación de inicio.</p>
+            <p>Kotlin, Jetpack Compose y Material 3 con soporte para Command Code, OpenCode Go y DeepSeek API. Los estilos Cards, Focus, Rings y Dense usan fechas ISO, reloj de 24 horas y los mismos ocho idiomas que macOS, con modo Auto, Claro u Oscuro y Petrol, Morado, Amarillo, Azul, Rojo o Negro para el tema y el icono.</p>
           </article>
           <article class="feature-card">
             <span class="feature-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="4" width="8" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="8" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
             </span>
             <h3>Widgets de Glance y actualización</h3>
-            <p>Añade tarjetas Nenpi, Focus, Rings o Dense desde el selector de widgets de Android. La actualización automática se ejecuta cada 15, 30 o 60 minutos (o está desactivada), con actualización opcional al abrir la aplicación, actualización al deslizar hacia abajo, fondos de widget sólidos o transparentes y actualizaciones inmediatas del widget tras la actualización manual.</p>
+            <p>Añade Nenpi Cards, Focus, Rings o Dense desde el selector de widgets de Android. Incluye previsiones de consumo, resumen de estado en el pie, límites de gasto por organización de OpenCode, enlaces directos a paneles, actualización automática cada 15, 30 o 60 minutos (o Desactivada), actualización al abrir, deslizar para actualizar y fondo sólido o translúcido.</p>
           </article>
           <article class="feature-card">
             <span class="feature-icon" aria-hidden="true">
@@ -887,7 +887,7 @@
               <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3 5 6v5c0 4.5 3 8.1 7 10 4-1.9 7-5.5 7-10V6l-7-3Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="m9 12 2 2 4-4"/></svg>
             </span>
             <h3>Llavero primero</h3>
-            <p>Las claves API permanecen en el llavero de macOS o en el propio archivo de autenticación de la CLI de Command Code. El uso almacenado en caché y el historial guardan únicamente números, nunca credenciales.</p>
+            <p>Las claves API permanecen en el Llavero de macOS, Android Keystore o el archivo de autenticación propio de Command Code CLI. El uso y el historial en caché solo guardan números, nunca credenciales.</p>
           </article>
           <article class="feature-card">
             <span class="feature-icon" aria-hidden="true">
@@ -933,6 +933,13 @@
             <div>
               <h3>Haz clic en la llama</h3>
               <p>Haga clic con el botón izquierdo para ver el uso y con el botón derecho para ver Uso…, Configuración… y Salir. Añada sus claves en Ajustes o deje que Nenpi recoja automáticamente los datos de inicio de sesión de la CLI del código de comando.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">4</span>
+            <div>
+              <h3>APK de Android</h3>
+              <p>Descarga <code>Nenpi-android-&lt;version&gt;-debug.apk</code> desde GitHub Releases, permite las instalaciones desde tu navegador y ábrelo. Añade tus claves en <strong>Proveedores</strong>.</p>
             </div>
           </li>
         </ol>

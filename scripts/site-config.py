@@ -21,7 +21,9 @@ ROBOTS = SITE / "robots.txt"
 CANONICAL_RE = re.compile(r'<link rel="canonical" href="(https?://[^"]+)">')
 UMAMI_RE = re.compile(r"\n?[ \t]*<!-- umami:start -->.*?<!-- umami:end -->", re.S)
 SOFTWARE_VERSION_RE = re.compile(r'("softwareVersion":\s*")[^"]*(")')
-VERSION_LABEL_RE = re.compile(r'(<a\b[^>]*data-version-label="(macos|android)"[^>]*>)[^<]*(</a>)')
+VERSION_LABEL_RE = re.compile(
+    r'(<a\b[^>]*data-version-label="(macos|android)"[^>]*>)[^<]*(</a>)'
+)
 DOWNLOAD_URL_RE = re.compile(r'("downloadUrl":\s*")[^"]*(")')
 DOWNLOAD_TAG_RE = re.compile(r'<a\b[^>]*data-download="(macos|android)"[^>]*>')
 
@@ -41,7 +43,9 @@ def load_version(path: Path) -> str:
     return version
 
 
-def release_download_url(platform: str, macos_version: str, android_version: str) -> str:
+def release_download_url(
+    platform: str, macos_version: str, android_version: str
+) -> str:
     if platform == "macos":
         return f"https://github.com/mojoaar/nenpi/releases/download/macos-v{macos_version}/Nenpi-{macos_version}.zip"
     return (
@@ -87,28 +91,47 @@ def render_umami(umami: dict) -> str:
     )
 
 
-def sync_page(path: Path, config: dict, macos_version: str, android_version: str) -> bool:
+def sync_page(
+    path: Path, config: dict, macos_version: str, android_version: str
+) -> bool:
     original = path.read_text()
     match = CANONICAL_RE.search(original)
     if not match:
         raise SystemExit(f"Missing canonical link in {path.relative_to(ROOT)}")
-    if not SOFTWARE_VERSION_RE.search(original) or not VERSION_LABEL_RE.search(original):
+    if not SOFTWARE_VERSION_RE.search(original) or not VERSION_LABEL_RE.search(
+        original
+    ):
         raise SystemExit(f"Missing site version markers in {path.relative_to(ROOT)}")
     if not DOWNLOAD_URL_RE.search(original) or not DOWNLOAD_TAG_RE.search(original):
         raise SystemExit(f"Missing download markers in {path.relative_to(ROOT)}")
     lang = "en" if path == INDEX else path.parent.name
     canonical = f"{config['url']}/" if lang == "en" else f"{config['url']}/{lang}/"
-    text = CANONICAL_RE.sub(lambda _: f'<link rel="canonical" href="{canonical}">', original, count=1)
+    text = CANONICAL_RE.sub(
+        lambda _: f'<link rel="canonical" href="{canonical}">', original, count=1
+    )
     text = SOFTWARE_VERSION_RE.sub(rf"\g<1>{macos_version}\g<2>", text)
+
     def update_version_label(match: re.Match[str]) -> str:
-        platform = match.group(2)
-        label = f"macOS v{macos_version}" if platform == "macos" else f"Android v{android_version}"
-        return f"{match.group(1)}{label}{match.group(3)}"
+        tag_open, platform, tag_close = match.group(1), match.group(2), match.group(3)
+        if platform == "macos":
+            label = f"macOS v{macos_version}"
+            title = f"Download macOS {macos_version}"
+        else:
+            label = f"Android v{android_version}"
+            title = f"Download Android {android_version}"
+        tag_open = re.sub(r'title="[^"]*"', f'title="{title}"', tag_open)
+        return f"{tag_open}{label}{tag_close}"
+
     text = VERSION_LABEL_RE.sub(update_version_label, text)
     text = DOWNLOAD_URL_RE.sub(
-        lambda m: m.group(1) + release_download_url("macos", macos_version, android_version) + m.group(2),
+        lambda m: (
+            m.group(1)
+            + release_download_url("macos", macos_version, android_version)
+            + m.group(2)
+        ),
         text,
     )
+
     def update_download_tag(match: re.Match[str]) -> str:
         tag = match.group(0)
         url = release_download_url(match.group(1), macos_version, android_version)

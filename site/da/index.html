@@ -84,7 +84,7 @@
         </a>
         <span class="version-links">
           <a class="version-pill" data-version-label="macos" data-download="macos" href="https://github.com/mojoaar/nenpi/releases/download/macos-v0.15.1/Nenpi-0.15.1.zip" title="Download macOS 0.15.1">macOS v0.15.1</a>
-          <a class="version-pill" data-version-label="android" data-download="android" href="https://github.com/mojoaar/nenpi/releases/download/android-v0.6.0/Nenpi-android-0.6.0-debug.apk" title="Download Android 0.4.0">Android v0.6.0</a>
+          <a class="version-pill" data-version-label="android" data-download="android" href="https://github.com/mojoaar/nenpi/releases/download/android-v0.6.0/Nenpi-android-0.6.0-debug.apk" title="Download Android 0.6.0">Android v0.6.0</a>
         </span>
       </div>
       <nav class="header-nav" aria-label="Primary">
@@ -109,7 +109,7 @@
           <p class="descriptor"><span>Nenpi</span> - “brændstofforbrug / forbrug.”</p>
           <h1>Se hvor hurtigt dine AI-kodeplaner brænder.</h1>
           <p class="lede">
-            En lille macOS-menulinjeapp og ledsager til Android, der holder dine grænser og saldi for Command Code, OpenCode Go og DeepSeek API ét blik væk. Direkte API'er. Lagring i Keychain og Android Keystore. Forbrugshistorik, valgfri grænseadvarsler og widgets på begge platforme.
+            En lille macOS-menulinjeapp og native Android-ledsager, der holder dine grænser og saldi for Command Code, OpenCode Go og DeepSeek API ét blik væk. Direkte fjern-API'er. Lagring i Keychain og Android Keystore. Valgfrie grænseadvarsler, forbrugsprognoser og widgets på begge platforme - samt lokal forbrugshistorik på macOS.
           </p>
           <div class="cta-row">
             <a class="btn btn-primary" data-download="macos" href="https://github.com/mojoaar/nenpi/releases/download/macos-v0.15.1/Nenpi-0.15.1.zip" rel="noopener">
@@ -828,7 +828,7 @@
             <img src="/assets/android-settings.png" alt="Nenpi Android-indstillinger med automatisk opdatering, grænseadvarsler og Om-links" loading="lazy">
           </figure>
           <figure class="android-shot">
-            <img src="/assets/android-widgets.png" alt="Nenpi Cards Glance-widget på Android med Command Code, OpenCode Go og DeepSeek API" loading="lazy">
+            <img src="/assets/android-widgets.png" alt="Nenpi Focus Glance-widget på Android med Command Code, OpenCode Go og DeepSeek API" loading="lazy">
           </figure>
         </div>
         <div class="feature-grid android-notes">
@@ -837,14 +837,14 @@
               <svg viewBox="0 0 24 24" width="22" height="22"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 18.5h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
             </span>
             <h3>Native Android-app</h3>
-            <p>Kotlin, Jetpack Compose og Material 3 med støtte for Command Code, OpenCode Go og DeepSeek API. Cards-, Focus-, Rings- og Dense-stile bruger ISO-datoer, 24-timers tid og de samme otte sprog som macOS. Vælg Petrol, Lilla, Gul, Blå, Rød eller Sort til appikonet.</p>
+            <p>Kotlin, Jetpack Compose og Material 3 med støtte for Command Code, OpenCode Go og DeepSeek API. Cards-, Focus-, Rings- og Dense-stile bruger ISO-datoer, 24-timers tid og de samme otte sprog som macOS, med Auto, Lyst eller Mørkt tema samt Petrol, Lilla, Gul, Blå, Rød eller Sort til tema og appikon.</p>
           </article>
           <article class="feature-card">
             <span class="feature-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="4" width="8" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="8" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
             </span>
             <h3>Glance-widgets &amp; opdatering</h3>
-            <p>Tilføj Nenpi Cards, Focus, Rings eller Dense fra Androids widget-vælger. Automatisk opdatering kører hvert 15., 30. eller 60. minut - eller Fra - med valgfri opdatering ved åbning, træk for at opdatere, ensfarvet eller gennemsigtig widgetbaggrund og øjeblikkelig widgetopdatering ved manuel opdatering.</p>
+            <p>Tilføj Nenpi Cards, Focus, Rings eller Dense fra Androids widget-vælger. Indeholder forbrugsprognoser, statusoversigt i bunden, OpenCode-organisationsgrænser, hurtige udbyderlinks, automatisk opdatering hvert 15., 30. eller 60. minut (eller Fra), opdatering ved åbning, træk for at opdatere samt ensfarvet eller gennemsigtig widgetbaggrund.</p>
           </article>
           <article class="feature-card">
             <span class="feature-icon" aria-hidden="true">
@@ -887,7 +887,7 @@
               <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3 5 6v5c0 4.5 3 8.1 7 10 4-1.9 7-5.5 7-10V6l-7-3Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="m9 12 2 2 4-4"/></svg>
             </span>
             <h3>Keychain først</h3>
-            <p>API-nøgler forbliver i macOS Keychain eller Command Code CLI's egen godkendelsesfil. Cachet forbrug og historik gemmer kun tal - aldrig legitimationsoplysninger.</p>
+            <p>API-nøgler forbliver i macOS Keychain, Android Keystore eller Command Code CLI's egen godkendelsesfil. Cachet forbrug og historik gemmer kun tal - aldrig legitimationsoplysninger.</p>
           </article>
           <article class="feature-card">
             <span class="feature-icon" aria-hidden="true">
@@ -933,6 +933,13 @@
             <div>
               <h3>Klik på flammen</h3>
               <p>Venstreklik for forbrug, højreklik for Forbrug…, Indstillinger… og Afslut. Tilføj dine nøgler i Indstillinger - eller lad Nenpi automatisk bruge Command Code CLI-loginet.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">4</span>
+            <div>
+              <h3>Android-APK</h3>
+              <p>Download <code>Nenpi-android-&lt;version&gt;-debug.apk</code> fra GitHub Releases, tillad installation fra din browser, og åbn den. Tilføj dine nøgler under <strong>Udbydere</strong>.</p>
             </div>
           </li>
         </ol>

@@ -84,7 +84,7 @@
         </a>
         <span class="version-links">
           <a class="version-pill" data-version-label="macos" data-download="macos" href="https://github.com/mojoaar/nenpi/releases/download/macos-v0.15.1/Nenpi-0.15.1.zip" title="Download macOS 0.15.1">macOS v0.15.1</a>
-          <a class="version-pill" data-version-label="android" data-download="android" href="https://github.com/mojoaar/nenpi/releases/download/android-v0.6.0/Nenpi-android-0.6.0-debug.apk" title="Download Android 0.4.0">Android v0.6.0</a>
+          <a class="version-pill" data-version-label="android" data-download="android" href="https://github.com/mojoaar/nenpi/releases/download/android-v0.6.0/Nenpi-android-0.6.0-debug.apk" title="Download Android 0.6.0">Android v0.6.0</a>
         </span>
       </div>
       <nav class="header-nav" aria-label="Primary">
@@ -111,8 +111,9 @@
           <p class="lede">
             A tiny macOS menu-bar app and native Android companion that keep your
             Command Code, OpenCode Go, and DeepSeek API limits and balances one glance
-            away. Direct remote APIs. Keychain and Android Keystore storage. Usage
-            history, opt-in limit alerts, and widgets on both platforms.
+            away. Direct remote APIs. Keychain and Android Keystore storage. Opt-in
+            limit alerts, burn forecasts, and widgets on both platforms - plus local
+            usage history on macOS.
           </p>
           <div class="cta-row">
             <a class="btn btn-primary" data-download="macos" href="https://github.com/mojoaar/nenpi/releases/download/macos-v0.15.1/Nenpi-0.15.1.zip" rel="noopener">
@@ -833,7 +834,7 @@
             <img src="assets/android-settings.png" alt="Nenpi Android settings with auto refresh, limit notifications, and About links" loading="lazy">
           </figure>
           <figure class="android-shot">
-            <img src="assets/android-widgets.png" alt="Nenpi Cards Glance widget on Android showing Command Code, OpenCode Go, and DeepSeek API" loading="lazy">
+            <img src="assets/android-widgets.png" alt="Nenpi Focus Glance widget on Android showing Command Code, OpenCode Go, and DeepSeek API" loading="lazy">
           </figure>
         </div>
         <div class="feature-grid android-notes">
@@ -842,14 +843,14 @@
               <svg viewBox="0 0 24 24" width="22" height="22"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 18.5h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
             </span>
             <h3>Native Android app</h3>
-            <p>Kotlin, Jetpack Compose, and Material 3 with Command Code, OpenCode Go, and DeepSeek API support. Cards, Focus, Rings, and Dense styles use ISO dates, 24-hour times, and the same eight languages as macOS. Choose Petrol, Purple, Yellow, Blue, Red, or Black for the launcher app icon.</p>
+            <p>Kotlin, Jetpack Compose, and Material 3 with Command Code, OpenCode Go, and DeepSeek API support. Cards, Focus, Rings, and Dense styles use ISO dates, 24-hour times, and the same eight languages as macOS, with Auto, Light, or Dark mode and Petrol, Purple, Yellow, Blue, Red, or Black for the theme and launcher icon.</p>
           </article>
           <article class="feature-card">
             <span class="feature-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="4" width="8" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="8" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
             </span>
             <h3>Glance widgets &amp; refresh</h3>
-            <p>Add Nenpi Cards, Focus, Rings, or Dense from the Android widget picker. Auto refresh runs every 15, 30, or 60 minutes - or Off - with optional refresh on app open, pull-to-refresh, solid or see-through widget backgrounds, and immediate widget updates after manual refresh.</p>
+            <p>Add Nenpi Cards, Focus, Rings, or Dense from the Android widget picker. Includes burn forecasts, a status summary footer, OpenCode org spend limits, provider dashboard links, 15/30/60-minute auto refresh (or Off), refresh on open, pull-to-refresh, and solid or see-through widget backgrounds.</p>
           </article>
           <article class="feature-card">
             <span class="feature-icon" aria-hidden="true">
@@ -892,7 +893,7 @@
               <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3 5 6v5c0 4.5 3 8.1 7 10 4-1.9 7-5.5 7-10V6l-7-3Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="m9 12 2 2 4-4"/></svg>
             </span>
             <h3>Keychain first</h3>
-            <p>API keys stay in the macOS Keychain or the Command Code CLI's own auth file. Cached usage and history store numbers only - never credentials.</p>
+            <p>API keys stay in the macOS Keychain, Android Keystore, or the Command Code CLI's own auth file. Cached usage and history store numbers only - never credentials.</p>
           </article>
           <article class="feature-card">
             <span class="feature-icon" aria-hidden="true">
@@ -938,6 +939,13 @@
             <div>
               <h3>Click the flame</h3>
               <p>Left-click for usage, right-click for Usage…, Settings…, and Quit. Add your keys in Settings - or let Nenpi pick up the Command Code CLI login automatically.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">4</span>
+            <div>
+              <h3>Android APK</h3>
+              <p>Download <code>Nenpi-android-&lt;version&gt;-debug.apk</code> from GitHub Releases, allow installs from your browser, and open it. Add your keys in <strong>Providers</strong>.</p>
             </div>
           </li>
         </ol>
