@@ -160,7 +160,11 @@ def main() -> None:
         raise SystemExit("Missing canonical link in site/index.html")
     old = old_url.group(1).rstrip("/")
     changed = []
-    pages = [INDEX] + sorted(path for path in SITE.glob("*/index.html"))
+    pages = [INDEX] + sorted(
+        path
+        for path in SITE.glob("*/index.html")
+        if path.parent.name in {"da", "de", "es", "fr", "it", "sv", "nb"}
+    )
     for path in pages:
         if sync_page(path, config, macos_version, android_version):
             changed.append(path)

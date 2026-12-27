@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy - Nenpi</title>
+  <meta name="description" content="Privacy Policy for the Nenpi macOS app, Android app, widgets, and website. Local-first storage, direct provider requests, and no app analytics.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#081e28">
+  <link rel="canonical" href="https://nenpi.johansen.foo/privacy/">
+  <link rel="sitemap" type="application/xml" href="https://nenpi.johansen.foo/sitemap.xml">
+  <link rel="icon" type="image/svg+xml" href="/assets/nenpi-mark.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/nenpi-mark-32.png">
+  <link rel="icon" type="image/x-icon" href="/assets/favicon.ico" sizes="16x16 32x32">
+  <link rel="apple-touch-icon" href="/assets/nenpi-mark-512.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Nenpi">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://nenpi.johansen.foo/privacy/">
+  <meta property="og:title" content="Privacy Policy - Nenpi">
+  <meta property="og:description" content="Privacy Policy for the Nenpi macOS app, Android app, widgets, and website.">
+  <link rel="stylesheet" href="/styles.css">
+  <!-- umami:start -->
+  <script defer src="https://umami.johansen.foo/script.js" data-website-id="26a9dd77-eced-4a61-9800-840ed2bed284" data-domains="nenpi.johansen.foo" data-do-not-track="true"></script>
+  <!-- umami:end -->
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand-group">
+        <a class="brand" href="/" aria-label="Nenpi home">
+          <img src="/assets/nenpi-mark.svg" width="32" height="32" alt="" class="brand-mark">
+          <span class="brand-name">Nenpi</span>
+        </a>
+      </div>
+      <nav class="header-nav" aria-label="Primary">
+        <a href="/">Home</a>
+        <a class="nav-github" href="https://github.com/mojoaar/nenpi" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section legal-page">
+      <div class="wrap legal">
+        <p class="eyebrow">Privacy</p>
+        <h1>Privacy Policy</h1>
+        <p class="section-sub">Effective date: 2026-12-27</p>
+
+        <p>This Privacy Policy explains how Nenpi ("Nenpi", "we", "us") handles information when you use the Nenpi macOS app, Android app, widgets, and website at <a href="https://nenpi.johansen.foo/">https://nenpi.johansen.foo/</a> (the "Service"). The developer is <strong>Morten Johansen</strong>, and the privacy contact is <a href="https://github.com/mojoaar/nenpi/issues">https://github.com/mojoaar/nenpi/issues</a>.</p>
+
+        <h2>Summary</h2>
+        <p>Nenpi is a local-first dashboard for showing AI coding plan usage, limits, and balances. Nenpi does not have user accounts and does not operate a server that receives your provider API keys or dashboard data. The apps send requests directly to the providers you configure. The Nenpi website uses Umami analytics, described below.</p>
+
+        <h2>Information the apps access and store</h2>
+        <ul>
+          <li><strong>Provider API keys.</strong> You can enter API keys for Command Code, OpenCode Go, and DeepSeek. Keys are stored locally on your device. On Android, keys are encrypted with AES-GCM using a key held by Android Keystore in private app storage. On macOS, keys stay in the macOS Keychain, or Nenpi reads the Command Code CLI login from its local auth file when available. Keys are never sent to us.</li>
+          <li><strong>Usage, billing, and balance data.</strong> The apps request plan usage, limits, spend, credits, organization spend limits, workspace details, balances, reset times, and related rate information from the providers you enable. That data is used only to show the dashboard, widgets, and notifications on your device.</li>
+          <li><strong>Settings and local cache.</strong> The apps store settings such as theme, language, enabled providers, display style, refresh options, notification preferences, and widget options. They also keep a local cache of the latest usage snapshot and local limit-alert state. On macOS, local usage history is stored on the device. This local data is not sent to us.</li>
+          <li><strong>Notification permission.</strong> On Android, the app may ask for notification permission for opt-in limit alerts. On macOS, alerts use system notifications when enabled.</li>
+        </ul>
+
+        <h2>How information is shared</h2>
+        <p>We do not collect, sell, rent, or share personal data through a Nenpi backend. The apps transmit your provider API key and requests only to the provider you have enabled, so that provider can authenticate you and return your data:</p>
+        <ul>
+          <li><strong>Command Code</strong> (<code>api.commandcode.ai</code>) for Command Code account, usage, plan, credit, subscription, and organization data.</li>
+          <li><strong>OpenCode</strong> (<code>opencode.ai</code>) for OpenCode Go usage, workspace details, and organization spend limits.</li>
+          <li><strong>DeepSeek</strong> (<code>api.deepseek.com</code>) for DeepSeek API prepaid balance and rate information.</li>
+        </ul>
+        <p>These third parties process data under their own privacy policies and terms. When you enable auto refresh or limit notifications on Android, background refresh calls the same provider endpoints. The apps have no analytics, advertising, or crash-reporting SDK.</p>
+
+        <h2>Security</h2>
+        <p>Provider API keys are stored in Android Keystore or the macOS Keychain and are sent over HTTPS directly to provider endpoints. Android app data is excluded from cloud backup and device transfer. No method of transmission or storage is completely secure, so protect your device and API keys.</p>
+
+        <h2>Data retention and deletion</h2>
+        <p>We do not retain your provider keys or usage data on our servers because we do not provide an account or sync service. Local app data remains on your device until you remove it. On Android, uninstalling the app or clearing its storage removes stored API keys, settings, cached usage, and alert state. On macOS, remove keys in the app or Keychain, clear local usage history and cache from the app, and uninstall the app to remove its local files. The apps do not create user accounts, so there is no account-deletion request flow.</p>
+
+        <h2>Website analytics</h2>
+        <p>The Nenpi website loads Umami analytics from <code>umami.johansen.foo</code> to measure aggregate page traffic. Umami is configured with Do Not Track, and the script respects the browser's Do Not Track setting. We do not use advertising trackers or sell website data. Hosting providers may process standard technical logs, such as IP address, user agent, and requested URL, for security and operation of the website.</p>
+
+        <h2>Children's privacy</h2>
+        <p>Nenpi is a developer tool and is not directed to children. We do not knowingly collect personal information from children.</p>
+
+        <h2>Changes</h2>
+        <p>We may update this Privacy Policy from time to time. When we do, we will post the revised policy on this page with a new effective date.</p>
+
+        <h2>Contact</h2>
+        <p>Questions about this Privacy Policy or your data can be sent by opening an issue at <a href="https://github.com/mojoaar/nenpi/issues">https://github.com/mojoaar/nenpi/issues</a> or through the developer's website at <a href="https://johansen.foo">https://johansen.foo</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <img src="/assets/nenpi-mark.svg" width="28" height="28" alt="" class="brand-mark">
+        <div>
+          <p class="footer-name">Nenpi</p>
+          <p class="footer-tag">“fuel efficiency / burn rate.”</p>
+        </div>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/">Home</a>
+        <a href="https://github.com/mojoaar/nenpi" rel="noopener">GitHub</a>
+        <a href="https://github.com/mojoaar/nenpi/releases" rel="noopener">Releases</a>
+        <a href="https://github.com/mojoaar/nenpi/blob/main/LICENSE" rel="noopener">MIT License</a>
+        <a href="/privacy/" aria-current="page">Privacy</a>
+      </nav>
+      <div class="footer-meta">
+        <p>Built with ❤️ &amp; 🤖 by <a href="https://johansen.foo" target="_blank" rel="noopener noreferrer">Morten Johansen</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -141,6 +141,8 @@ a { color: inherit; }
   border-radius: 999px;
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.04);
+  line-height: 1.3;
+  white-space: nowrap;
 }
 
 .nav-github:hover { border-color: rgba(255, 255, 255, 0.25); }
@@ -1628,20 +1630,27 @@ a.version-pill:hover {
 .lang-menu {
   position: relative;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 0.9rem;
 }
 .lang-menu summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   cursor: pointer;
   list-style: none;
-  padding: 6px 11px;
+  padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.04);
   color: var(--ink);
+  font-size: 0.9rem;
   font-weight: 650;
   line-height: 1.3;
+  white-space: nowrap;
 }
+.lang-menu summary:hover { border-color: rgba(255, 255, 255, 0.25); }
 .lang-menu summary::-webkit-details-marker { display: none; }
+.lang-menu summary svg { flex-shrink: 0; }
 .lang-menu-list {
   position: absolute;
   right: 0;
@@ -1668,6 +1677,40 @@ a.version-pill:hover {
   color: var(--ink);
   background: rgba(255, 255, 255, 0.08);
 }
+/* Legal pages */
+.legal-page { padding: 64px 0 80px; }
+.legal { max-width: 760px; }
+.legal h1 {
+  margin: 0 0 12px;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  font-weight: 760;
+}
+.legal h2 {
+  margin: 34px 0 10px;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+.legal p { margin: 0 0 12px; color: var(--muted); }
+.legal ul { margin: 0 0 14px; padding-left: 20px; color: var(--muted); }
+.legal li + li { margin-top: 8px; }
+.legal strong { color: var(--ink); }
+.legal a {
+  color: var(--flame-highlight);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.legal code {
+  font-size: 0.88em;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.08);
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+
 @media (max-width: 960px) {
   .header-inner { height: auto; min-height: 64px; padding-top: 8px; padding-bottom: 8px; flex-wrap: wrap; }
   .header-nav { flex-wrap: wrap; gap: 14px; }
