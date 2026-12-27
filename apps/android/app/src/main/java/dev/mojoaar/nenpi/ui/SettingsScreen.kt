@@ -262,6 +262,8 @@ internal fun SettingsScreen(graph: AppGraph, settings: AppSettings, loc: Localiz
                 AboutBullet()
                 AboutLink(loc.t("settings.aboutGitHub")) { uriHandler.openUri("https://github.com/mojoaar/nenpi") }
                 AboutBullet()
+                AboutLink(loc.t("settings.aboutPrivacy")) { uriHandler.openUri("https://nenpi.johansen.foo/privacy/") }
+                AboutBullet()
                 AboutLink(loc.t("settings.aboutMit")) { uriHandler.openUri("https://github.com/mojoaar/nenpi/blob/main/LICENSE") }
             }
         }
