@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/mojoaar/nenpi/compare/android-v0.6.0...android-v0.6.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **android:** floor displayed usage percentages ([f11b058](https://github.com/mojoaar/nenpi/commit/f11b058a480b1efa1eae6e309be77a41fcf320c7))
+
 ## [0.6.0](https://github.com/mojoaar/nenpi/compare/android-v0.5.0...android-v0.6.0) (2026-12-26)
 
 
