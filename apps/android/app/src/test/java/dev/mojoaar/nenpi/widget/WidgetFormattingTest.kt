@@ -2,6 +2,7 @@ package dev.mojoaar.nenpi.widget
 
 import androidx.compose.ui.graphics.Color
 import dev.mojoaar.nenpi.domain.Money
+import dev.mojoaar.nenpi.domain.UsageLevel
 import dev.mojoaar.nenpi.domain.UsageWindow
 import dev.mojoaar.nenpi.domain.WidgetBackground
 import dev.mojoaar.nenpi.domain.WindowId
@@ -12,10 +13,21 @@ import org.junit.Test
 import java.math.BigDecimal
 
 class WidgetFormattingTest {
-    @Test fun formatPercentRoundsAndFormatsDouble() {
+    @Test fun formatPercentFloorsUsageAndFormatsDouble() {
         assertEquals("0%", formatPercent(0.0))
         assertEquals("50%", formatPercent(50.0))
-        assertEquals("100%", formatPercent(99.6))
+        assertEquals("89%", formatPercent(89.9))
+        assertEquals("90%", formatPercent(90.0))
+        assertEquals("99%", formatPercent(99.6))
+        assertEquals("100%", formatPercent(100.0))
+        assertEquals("150%", formatPercent(150.9))
+    }
+
+    @Test fun statusThresholdsAlignWithDisplayedPercent() {
+        assertEquals(UsageLevel.NORMAL, UsageWindow(WindowId.WEEKLY, WindowValue.Percent(89.9), null, false).level)
+        assertEquals(UsageLevel.WARNING, UsageWindow(WindowId.WEEKLY, WindowValue.Percent(90.0), null, false).level)
+        assertEquals(UsageLevel.WARNING, UsageWindow(WindowId.WEEKLY, WindowValue.Percent(99.9), null, false).level)
+        assertEquals(UsageLevel.REACHED, UsageWindow(WindowId.WEEKLY, WindowValue.Percent(100.0), null, false).level)
     }
 
     @Test fun widgetBackgroundColorUsesTranslucentScrimWhenSeeThrough() {

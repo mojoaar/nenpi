@@ -29,9 +29,9 @@ import dev.mojoaar.nenpi.domain.ProviderSnapshot
 import dev.mojoaar.nenpi.domain.UsageLevel
 import dev.mojoaar.nenpi.domain.WindowId
 import dev.mojoaar.nenpi.localization.Localization
+import dev.mojoaar.nenpi.ui.formatPercent
 import dev.mojoaar.nenpi.work.LimitResetWorker
 import java.time.Instant
-import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 class LimitNotificationManager(context: Context, private val usage: UsageRepository) {
@@ -86,7 +86,7 @@ class LimitNotificationManager(context: Context, private val usage: UsageReposit
         val body = when (alert.kind) {
             LimitAlertKind.WARNING -> localization.t(
                 "notifications.warning",
-                String.format(Locale.US, "%.0f%%", alert.percent ?: 0.0)
+                formatPercent(alert.percent ?: 0.0)
             )
             LimitAlertKind.REACHED -> localization.t("window.limitReached")
         }

@@ -17,6 +17,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Currency
 import java.util.Locale
 import kotlin.math.ceil
+import kotlin.math.floor
 
 internal fun formatMoney(money: Money): String {
     return try {
@@ -30,7 +31,7 @@ internal fun formatMoney(money: Money): String {
     }
 }
 
-internal fun formatPercent(points: Double): String = String.format(Locale.US, "%.0f%%", points)
+internal fun formatPercent(points: Double): String = String.format(Locale.US, "%.0f%%", floor(points))
 
 internal fun formatTime(instant: Instant): String =
     DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault()).format(instant)
