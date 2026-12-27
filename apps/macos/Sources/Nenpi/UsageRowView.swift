@@ -33,7 +33,7 @@ struct UsageRowView: View {
         .accessibilityLabel(presentation.accessibilityLabel(window))
         .accessibilityValue(localization.t("accessibility.usageBar", [
           presentation.label(window),
-          formatters.percent(fraction * 100)
+          formatters.usagePercent(fraction * 100)
         ]))
     } else {
       content

@@ -36,6 +36,8 @@ struct ModelsTests {
     #expect(window(.percent(90)).level == .warning)
     #expect(window(.percent(99)).level == .warning)
     #expect(!window(.percent(99)).isExceeded)
+    #expect(window(.percent(99.9)).level == .warning)
+    #expect(window(.percent(100)).level == .reached)
     #expect(window(.percent(10), limited: true).level == .reached)
     #expect(window(.percent(10), limited: true).isExceeded)
   }

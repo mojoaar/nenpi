@@ -38,7 +38,7 @@ public struct UsagePresentation {
     case .money(let used, let cap, _):
       if !showDollarAmounts {
         guard cap != nil, let fraction = window.fraction, fraction.isFinite else { return "-" }
-        return formatters.percent(fraction * 100)
+        return formatters.usagePercent(fraction * 100)
       }
       let usedText = moneyFormatter.string(from: used)
       if let cap {
@@ -46,7 +46,7 @@ public struct UsagePresentation {
       }
       return usedText
     case .percent(let points):
-      return formatters.percent(points)
+      return formatters.usagePercent(points)
     case .remainingCredits(let remaining):
       if !showDollarAmounts { return "-" }
       return localization.t("window.left", [moneyFormatter.string(from: remaining)])
@@ -60,7 +60,7 @@ public struct UsagePresentation {
         guard cap != nil, let fraction = window.fraction, fraction.isFinite else {
           return Text("-").fontWeight(.semibold)
         }
-        return Text(formatters.percent(fraction * 100)).fontWeight(.semibold)
+        return Text(formatters.usagePercent(fraction * 100)).fontWeight(.semibold)
       }
       let usedText = Text(moneyFormatter.string(from: used)).fontWeight(.semibold)
       if let cap {
@@ -69,7 +69,7 @@ public struct UsagePresentation {
       }
       return usedText
     case .percent(let points):
-      return Text(formatters.percent(points)).fontWeight(.semibold)
+      return Text(formatters.usagePercent(points)).fontWeight(.semibold)
     case .remainingCredits(let remaining):
       if !showDollarAmounts {
         return Text("-").fontWeight(.semibold)
@@ -97,7 +97,7 @@ public struct UsagePresentation {
     }
     if showDollarAmounts, case .money(_, let cap, let remaining) = window.value {
       if includePercent, cap != nil, let fraction = window.fraction, fraction.isFinite {
-        pieces.append(formatters.percent(fraction * 100))
+        pieces.append(formatters.usagePercent(fraction * 100))
       }
       if let remaining {
         pieces.append(localization.t("window.left", [moneyFormatter.string(from: remaining)]))
@@ -186,12 +186,12 @@ public struct UsagePresentation {
       case .money(_, let cap, _) = window.value, cap != nil,
       let fraction = window.fraction, fraction.isFinite
     else { return nil }
-    return formatters.percent(fraction * 100)
+    return formatters.usagePercent(fraction * 100)
   }
 
   public func ringValue(_ window: UsageWindow) -> String {
     if let fraction = window.fraction, fraction.isFinite {
-      return formatters.percent(fraction * 100)
+      return formatters.usagePercent(fraction * 100)
     }
     switch window.value {
     case .money(let used, _, _):
@@ -199,7 +199,7 @@ public struct UsagePresentation {
     case .remainingCredits(let remaining):
       return showDollarAmounts ? moneyFormatter.string(from: remaining) : "-"
     case .percent(let points):
-      return formatters.percent(points)
+      return formatters.usagePercent(points)
     }
   }
 
@@ -226,7 +226,7 @@ public struct UsagePresentation {
     guard let fraction = window.barFraction else { return nil }
     return localization.t("accessibility.usageBar", [
       label(window),
-      formatters.percent(fraction * 100)
+      formatters.usagePercent(fraction * 100)
     ])
   }
 }

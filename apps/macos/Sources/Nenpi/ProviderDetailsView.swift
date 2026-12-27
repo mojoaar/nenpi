@@ -126,7 +126,7 @@ struct ProviderDetailsView: View {
       ])
     } else if limit.limit.amount > 0 {
       let fraction = NSDecimalNumber(decimal: limit.spent.amount / limit.limit.amount).doubleValue
-      value = formatters.percent(fraction * 100)
+      value = formatters.usagePercent(fraction * 100)
     } else {
       value = "-"
     }

@@ -27,6 +27,14 @@ struct FormattersTests {
     #expect(fmt.percent(99.6) == "100%")
     #expect(fmt.percent(0) == "0%")
   }
+  @Test func usagePercentFloorsToWholeNumbers() {
+    #expect(fmt.usagePercent(0) == "0%")
+    #expect(fmt.usagePercent(89.9) == "89%")
+    #expect(fmt.usagePercent(90) == "90%")
+    #expect(fmt.usagePercent(99.6) == "99%")
+    #expect(fmt.usagePercent(100) == "100%")
+    #expect(fmt.usagePercent(150.9) == "150%")
+  }
   @Test func moneyFormattingAndConverterSeam() {
     #expect(MoneyFormatter().string(from: money("14.19")) == "$14.19")
     let doubled = MoneyFormatter(converter: CurrencyConverter { m in

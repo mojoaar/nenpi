@@ -147,7 +147,7 @@ final class NotificationController: NSObject, ObservableObject, UNUserNotificati
     content.subtitle = localization.t(alert.windowID.labelKey)
     switch alert.kind {
     case .warning:
-      let percent = Formatters().percent(alert.percent ?? 0)
+      let percent = Formatters().usagePercent(alert.percent ?? 0)
       content.body = localization.t("notifications.warning", [percent])
     case .reached:
       content.body = localization.t("window.limitReached")

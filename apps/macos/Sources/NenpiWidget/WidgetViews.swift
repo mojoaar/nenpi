@@ -332,7 +332,7 @@ struct WidgetProviderDetailsView: View {
       } else if limit.limit.amount > 0 {
         let spent = NSDecimalNumber(decimal: limit.spent.amount).doubleValue
         let cap = NSDecimalNumber(decimal: limit.limit.amount).doubleValue
-        value = formatters.percent((spent / cap) * 100)
+        value = formatters.usagePercent((spent / cap) * 100)
       } else {
         value = "-"
       }

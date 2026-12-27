@@ -63,6 +63,10 @@ public struct Formatters: Sendable {
     String(format: "%.0f%%", locale: Locale(identifier: "en_US_POSIX"), points)
   }
 
+  public func usagePercent(_ points: Double) -> String {
+    String(format: "%.0f%%", locale: Locale(identifier: "en_US_POSIX"), floor(points))
+  }
+
   public func resetDate(_ resetAt: Date, now: Date) -> String {
     sharedDateFormatCache.isSameDay(resetAt, now, timeZone: timeZone)
       ? time(resetAt)
