@@ -1,8 +1,8 @@
 <p align="center">
   <img src="shared/branding/nenpi-mark-512.png" width="112" height="112" alt="Nenpi mark">
   <br>
-  <a href='https://nenpi.en.uptodown.com/mac' title='Download Nenpi'>
-    <img src='https://stc.utdstc.com/img/mediakit/download-gio-small.png' alt='Download Nenpi'>
+  <a href='https://nenpi.en.uptodown.com/mac' title='Download Nenpi for macOS'>
+    <img src='https://stc.utdstc.com/img/mediakit/download-gio-small.png' alt='Download Nenpi for macOS'>
   </a>
 </p>
 
