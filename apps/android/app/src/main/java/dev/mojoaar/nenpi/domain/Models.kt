@@ -47,7 +47,7 @@ fun appIconThemeColor(key: String?): ThemeColor = when (key) {
 }
 
 enum class WidgetBackground(val key: String) {
-  SOLID("solid"), SEE_THROUGH("seeThrough");
+  SOLID("solid"), SEE_THROUGH("seeThrough"), TRANSPARENT("transparent");
 
   companion object {
     fun fromKey(key: String): WidgetBackground? = entries.firstOrNull { it.key == key }

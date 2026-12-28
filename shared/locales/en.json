@@ -165,6 +165,7 @@
   "settings.widgetBackground": "Widget background",
   "settings.widgetBackgroundSolid": "Solid",
   "settings.widgetBackgroundSeeThrough": "See-through",
+  "settings.widgetBackgroundTransparent": "No background",
   "settings.appIcon": "App icon",
   "settings.themeColor": "Theme colour",
   "theme.color.petrol": "Petrol",

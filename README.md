@@ -63,8 +63,8 @@ OpenCode org spend limits, provider dashboard links, configurable auto refresh
 (Off, 15, 30, or 60 minutes), and opt-in limit notifications at 90%, 100%, and
 reset. Pull to refresh, an optional refresh-on-open setting, Auto/Light/Dark
 theme mode, 8 languages, a selectable theme and app icon palette (Petrol,
-Purple, Yellow, Blue, Red, or Black), and solid or see-through widget
-backgrounds are included. Keys are entered in **Providers** and stored
+Purple, Yellow, Blue, Red, or Black), and solid, see-through, or no-background
+widget backgrounds are included. Keys are entered in **Providers** and stored
 on-device with Android Keystore; there is no macOS-to-Android credential sync.
 Phase 1 covers usage and widgets, and a daily DeepSeek chat
 with local history, archive, and delete is planned for Phase 2.

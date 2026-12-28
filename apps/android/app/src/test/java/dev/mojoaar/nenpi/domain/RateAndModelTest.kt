@@ -35,6 +35,7 @@ class RateAndModelTest {
         assertEquals(ThemeColor.PETROL, appIconThemeColor(null))
         assertEquals(WidgetBackground.SOLID, WidgetBackground.fromKey("solid"))
         assertEquals(WidgetBackground.SEE_THROUGH, WidgetBackground.fromKey("seeThrough"))
+        assertEquals(WidgetBackground.TRANSPARENT, WidgetBackground.fromKey("transparent"))
         assertEquals(null, WidgetBackground.fromKey("unknown"))
     }
 

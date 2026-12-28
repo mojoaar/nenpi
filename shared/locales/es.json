@@ -165,6 +165,7 @@
   "settings.widgetBackground": "Fondo de widgets",
   "settings.widgetBackgroundSolid": "Sólido",
   "settings.widgetBackgroundSeeThrough": "Transparente",
+  "settings.widgetBackgroundTransparent": "Sin fondo",
   "settings.appIcon": "Icono de la app",
   "settings.themeColor": "Color del tema",
   "theme.color.petrol": "Verde azulado",

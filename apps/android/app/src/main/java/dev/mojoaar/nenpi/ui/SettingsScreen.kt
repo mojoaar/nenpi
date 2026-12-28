@@ -182,6 +182,7 @@ internal fun SettingsScreen(graph: AppGraph, settings: AppSettings, loc: Localiz
                             when (background) {
                                 WidgetBackground.SOLID -> "settings.widgetBackgroundSolid"
                                 WidgetBackground.SEE_THROUGH -> "settings.widgetBackgroundSeeThrough"
+                                WidgetBackground.TRANSPARENT -> "settings.widgetBackgroundTransparent"
                             }
                         ),
                         selected = settings.widgetBackground == background,

@@ -124,8 +124,10 @@ suspend fun updateGlanceWidgets(context: Context) {
     }
 }
 
-internal fun widgetBackgroundColor(base: Color, background: WidgetBackground): Color {
-    return if (background == WidgetBackground.SEE_THROUGH) base.copy(alpha = 0.62f) else base
+internal fun widgetBackgroundColor(base: Color, background: WidgetBackground): Color = when (background) {
+    WidgetBackground.SOLID -> base
+    WidgetBackground.SEE_THROUGH -> base.copy(alpha = 0.62f)
+    WidgetBackground.TRANSPARENT -> Color.Transparent
 }
 
 @Composable

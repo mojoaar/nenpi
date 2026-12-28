@@ -36,6 +36,12 @@ class WidgetFormattingTest {
         assertEquals(0.62f, widgetBackgroundColor(base, WidgetBackground.SEE_THROUGH).alpha, 0.001f)
     }
 
+    @Test fun widgetBackgroundColorIsTransparentForNoBackground() {
+        val base = Color(0xFF1A0F2E)
+        val transparent = WidgetBackground.fromKey("transparent")
+        assertEquals(0f, widgetBackgroundColor(base, transparent!!).alpha, 0.001f)
+    }
+
     @Test fun widgetProgressFractionClampsAndSkipsBalanceOnly() {
         val window = UsageWindow(WindowId.WEEKLY, WindowValue.Percent(95.0), null, false)
         assertEquals(0.95f, widgetProgressFraction(window) ?: 0f, 0.001f)
