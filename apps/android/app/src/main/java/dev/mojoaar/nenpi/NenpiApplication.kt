@@ -1,6 +1,7 @@
 package dev.mojoaar.nenpi
 
 import android.app.Application
+import android.util.Log
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -50,7 +51,8 @@ class NenpiApplication : Application() {
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
                 .build()
             manager.enqueueUniquePeriodicWork(REFRESH_WORK, ExistingPeriodicWorkPolicy.UPDATE, request)
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            Log.w("NenpiApplication", "Failed to schedule background refresh", error)
         }
     }
 

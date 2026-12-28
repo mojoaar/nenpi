@@ -18,11 +18,12 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import java.time.Instant
 
 class CredentialsResolver(private val secrets: SecretStore) {
     fun credentials(provider: ProviderId): ProviderCredential? {
-        val key = secrets.get(secretAccount(provider))?.trim().orEmpty()
+        val key = secrets.get(SecretAccounts.forProvider(provider))?.trim().orEmpty()
         if (key.isEmpty()) return null
         val orgID = if (provider == ProviderId.OPEN_CODE_GO) {
             secrets.get(SecretAccounts.OPEN_CODE_ORG_ID)?.trim()?.takeIf { it.isNotEmpty() }
@@ -32,46 +33,56 @@ class CredentialsResolver(private val secrets: SecretStore) {
         return ProviderCredential(apiKey = key, orgID = orgID)
     }
 
-    fun hasKey(provider: ProviderId): Boolean = !secrets.get(secretAccount(provider)).isNullOrBlank()
+    fun hasKey(provider: ProviderId): Boolean = !secrets.get(SecretAccounts.forProvider(provider)).isNullOrBlank()
+
+    fun hasReadError(provider: ProviderId): Boolean = secrets.hadReadError(SecretAccounts.forProvider(provider))
 
     fun organizationID(): String? =
         secrets.get(SecretAccounts.OPEN_CODE_ORG_ID)?.trim()?.takeIf { it.isNotEmpty() }
-
-    private fun secretAccount(provider: ProviderId): String = when (provider) {
-        ProviderId.COMMAND_CODE -> SecretAccounts.COMMAND_CODE
-        ProviderId.OPEN_CODE_GO -> SecretAccounts.OPEN_CODE_GO
-        ProviderId.DEEP_SEEK -> SecretAccounts.DEEP_SEEK
-    }
 }
 
 class UsageRepository(
-    private val settings: SettingsRepository,
+    private val enabledProviders: suspend () -> Set<ProviderId>,
     private val credentials: CredentialsResolver,
     private val cache: SnapshotCache,
     private val providers: Map<ProviderId, suspend (ProviderCredential, Instant) -> ProviderSnapshot>
 ) {
+    constructor(
+        settings: SettingsRepository,
+        credentials: CredentialsResolver,
+        cache: SnapshotCache,
+        providers: Map<ProviderId, suspend (ProviderCredential, Instant) -> ProviderSnapshot>
+    ) : this(
+        enabledProviders = { settings.settings.first().enabledProviders },
+        credentials = credentials,
+        cache = cache,
+        providers = providers
+    )
+
     fun cachedSnapshots(): Map<ProviderId, ProviderSnapshot> = cache.load()
 
-    fun removeCachedSnapshot(provider: ProviderId) {
+    suspend fun removeCachedSnapshot(provider: ProviderId) = withContext(Dispatchers.IO) {
         cache.remove(provider)
     }
 
-    fun initialCards(enabled: Set<ProviderId>): Map<ProviderId, ProviderCardState> {
-        val cached = cache.load()
-        return ProviderId.ordered.filter { it in enabled }.associateWith { id ->
-            val snapshot = if (credentials.hasKey(id)) cached[id] else null
-            if (snapshot != null) {
-                ProviderCardState(id, snapshot, CardState.OK)
-            } else {
-                ProviderCardState(id, null, CardState.MISSING_KEY, "state.missingKey")
+    suspend fun initialCards(enabled: Set<ProviderId>, now: Instant = Instant.now()): Map<ProviderId, ProviderCardState> =
+        withContext(Dispatchers.IO) {
+            val cached = cache.load()
+            ProviderId.ordered.filter { it in enabled }.associateWith { id ->
+                val hasKey = credentials.hasKey(id)
+                val readError = !hasKey && credentials.hasReadError(id)
+                val snapshot = if (hasKey) cached[id]?.normalizedAt(now) else null
+                when {
+                    snapshot != null -> ProviderCardState(id, snapshot, CardState.OK)
+                    readError -> ProviderCardState(id, null, CardState.ERROR, "error.keychainDenied")
+                    else -> ProviderCardState(id, null, CardState.MISSING_KEY, "state.missingKey")
+                }
             }
         }
-    }
 
     suspend fun refreshAll(now: Instant = Instant.now()): Map<ProviderId, ProviderCardState> {
-        val prefs = settings.settings.first()
-        val enabled = prefs.enabledProviders
-        val previous = cache.load()
+        val enabled = enabledProviders()
+        val previous = withContext(Dispatchers.IO) { cache.load() }
         val updatedCache = previous.filterKeys { it in enabled }.toMutableMap()
         val results = coroutineScope {
             ProviderId.ordered.filter { it in enabled }.map { id ->
@@ -86,7 +97,9 @@ class UsageRepository(
                 card.state == CardState.MISSING_KEY -> updatedCache.remove(card.provider)
             }
         }
-        cache.save(updatedCache)
+        withContext(Dispatchers.IO) {
+            cache.save(updatedCache)
+        }
         return results
     }
 
@@ -97,21 +110,26 @@ class UsageRepository(
         now: Instant
     ): ProviderCardState {
         if (credential == null) {
-            return ProviderCardState(provider, null, CardState.MISSING_KEY, "state.missingKey")
+            return if (credentials.hasReadError(provider)) {
+                ProviderCardState(provider, null, CardState.ERROR, "error.keychainDenied")
+            } else {
+                ProviderCardState(provider, null, CardState.MISSING_KEY, "state.missingKey")
+            }
         }
+        val normalizedCached = cached?.normalizedAt(now)
         return try {
             val snapshot = providers.getValue(provider)(credential, now)
             val forecasts = UsageForecastCalculator.forecasts(snapshot, cached)
             ProviderCardState(provider, snapshot, CardState.OK, forecasts = forecasts)
         } catch (error: ProviderException) {
-            if (cached != null) {
-                ProviderCardState(provider, cached, CardState.STALE, error.kind.messageKey, cached.updatedAt)
+            if (normalizedCached != null) {
+                ProviderCardState(provider, normalizedCached, CardState.STALE, error.kind.messageKey, normalizedCached.updatedAt)
             } else {
                 ProviderCardState(provider, null, CardState.ERROR, error.kind.messageKey)
             }
         } catch (_: Exception) {
-            if (cached != null) {
-                ProviderCardState(provider, cached, CardState.STALE, "error.unknown", cached.updatedAt)
+            if (normalizedCached != null) {
+                ProviderCardState(provider, normalizedCached, CardState.STALE, "error.unknown", normalizedCached.updatedAt)
             } else {
                 ProviderCardState(provider, null, CardState.ERROR, "error.unknown")
             }

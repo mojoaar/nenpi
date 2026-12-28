@@ -1,6 +1,6 @@
 # Nenpi Provider Spec
 
-Portable contract for every Nenpi client (macOS today, Linux tray app later).
+Portable contract for every Nenpi client (macOS and Android today, Linux tray app later).
 It describes plain HTTPS requests, JSON fields, credential sources, display
 rules and error categories. A Rust/GTK or Go port should be implementable from
 this file alone, plus `shared/locales/*.json`.
@@ -38,7 +38,7 @@ converted.
   `yyyy-MM-dd HH:mm`. Never locale-default date formats.
 - A reset time on the same local calendar day as now renders as `HH:mm`;
   otherwise as `yyyy-MM-dd HH:mm`.
-- Percent values render as rounded integers with `%` (for example `99%`).
+- Usage percent values floor to whole integers with `%` (for example `99.6%` renders as `99%`, never `100%` before the limit is reached); non-usage percentages such as usage-history success rate round normally.
 - Money renders with the currency symbol and two decimals (for example
   `$14.19`).
 - Money rows show `<used> of <cap>`; when a cap is absent, show remaining
@@ -52,7 +52,7 @@ converted.
   when fill is at least 0.9; otherwise `normal`. Bars are green for normal,
   amber for warning and red for reached. The footer begins with `Limit reached`
   for reached rows or `Almost at limit` for warning rows. Money rows with a cap
-  also include the rounded percent (for example `101%`) and, when known, the
+  also include the floored percent (for example `99%`, or `101%` when over cap) and, when known, the
   remaining amount (`$55.81 left`). Footer pieces are joined with ` · `.
 - Status summary counts exceeded windows (`limitsReached`) and cards that are
   stale, failed or missing credentials (`providersNotRefreshing`); the footer
@@ -107,8 +107,8 @@ credits request is required.
 
 ## Credentials
 
-Secrets live in the OS keychain (macOS service `dev.mojoaar.nenpi`), in an
-environment variable, or in an existing CLI auth file. Never write keys to
+Secrets live in the OS keychain (macOS service `dev.mojoaar.nenpi`; Android Keystore AES-GCM backed `nenpi_secrets`), in an
+environment variable on desktop, or in an existing CLI auth file on desktop. Android reads only keys entered in the app and never reads environment variables or CLI auth files. Never write keys to
 plain preferences, logs, fixtures, the repository, or chat.
 
 ### Command Code

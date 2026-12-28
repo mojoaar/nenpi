@@ -25,8 +25,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,89 +42,63 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.mojoaar.nenpi.NenpiApplication
 import dev.mojoaar.nenpi.R
 import dev.mojoaar.nenpi.data.AppGraph
 import dev.mojoaar.nenpi.data.AppSettings
 import dev.mojoaar.nenpi.localization.Localization
-import dev.mojoaar.nenpi.domain.ProviderCardState
 import dev.mojoaar.nenpi.domain.ProviderId
 import dev.mojoaar.nenpi.ui.theme.LocalNenpi
 import dev.mojoaar.nenpi.ui.theme.NenpiTheme
 import dev.mojoaar.nenpi.widget.updateGlanceWidgets
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import java.time.Instant
+import kotlinx.coroutines.withContext
 
 @Composable
 fun NenpiApp(graph: AppGraph) {
     val nullableSettings by graph.settings.settings.collectAsState(initial = null)
     val settings = nullableSettings ?: return
     val context = LocalContext.current.applicationContext
-    val loc = remember(settings.language) { Localization.load(context, settings.language) }
+    val loc by produceState<Localization?>(initialValue = null, settings.language) {
+        value = withContext(Dispatchers.IO) { Localization.load(context, settings.language) }
+    }
+    val currentLoc = loc ?: return
+    val viewModel: DashboardViewModel = viewModel(factory = DashboardViewModel.factory(graph))
 
     NenpiTheme(settings.themeMode, settings.themeColor) {
         val colors = LocalNenpi.current
         var tab by rememberSaveable { mutableIntStateOf(0) }
-        var cards by remember { mutableStateOf<Map<ProviderId, ProviderCardState>>(emptyMap()) }
-        var refreshing by remember { mutableStateOf(false) }
-        var refreshError by remember { mutableStateOf<String?>(null) }
-        var now by remember { mutableStateOf(Instant.now()) }
-        var credentialRevision by remember { mutableIntStateOf(0) }
-        val scope = rememberCoroutineScope()
+        val cards = viewModel.cards
+        val refreshing = viewModel.refreshing
+        val refreshError = viewModel.refreshError
+        val now = viewModel.now
+        val credentialRevision = viewModel.credentialRevision
+        val unknownError = remember(currentLoc) { currentLoc.t("error.unknown") }
 
         val updatedAt = remember(cards) {
             cards.values.mapNotNull { it.snapshot?.updatedAt }.maxOrNull()
         }
 
-        fun refresh() {
-            if (refreshing) return
-            refreshing = true
-            refreshError = null
-            scope.launch {
-                val currentNow = Instant.now()
-                now = currentNow
-                try {
-                    val refreshed = graph.usage.refreshAll(currentNow)
-                    cards = refreshed
-                    val latestSettings = graph.settings.settings.first()
-                    val latestLoc = Localization.load(context, latestSettings.language)
-                    graph.notifications.processSnapshots(
-                        refreshed.values.mapNotNull { it.snapshot },
-                        latestSettings,
-                        latestLoc
-                    )
-                    updateGlanceWidgets(context)
-                } catch (e: Exception) {
-                    refreshError = e.message ?: loc.t("error.unknown")
-                }
-                now = Instant.now()
-                refreshing = false
-            }
-        }
-
         LaunchedEffect(Unit) {
             while (true) {
                 delay(60_000L)
-                now = Instant.now()
+                viewModel.tickNow()
             }
         }
 
-        var didInitialRefresh by remember { mutableStateOf(false) }
         LaunchedEffect(settings.enabledProviders, credentialRevision) {
-            cards = graph.usage.initialCards(settings.enabledProviders)
-            if (didInitialRefresh || settings.refreshOnOpen) refresh()
-            didInitialRefresh = true
+            viewModel.syncForConfig(context, settings.enabledProviders, settings.refreshOnOpen, unknownError)
         }
 
         var firstResume by remember { mutableStateOf(true) }
         LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-            now = Instant.now()
+            viewModel.tickNow()
             if (firstResume) {
                 firstResume = false
             } else if (settings.refreshOnOpen) {
-                refresh()
+                viewModel.refresh(context, unknownError)
             }
         }
 
@@ -145,8 +119,8 @@ fun NenpiApp(graph: AppGraph) {
             )
         }
 
-        val navLabels = remember(loc) {
-            listOf(loc.t("nav.dashboard"), loc.t("settings.providers"), loc.t("nav.settings"))
+        val navLabels = remember(currentLoc) {
+            listOf(currentLoc.t("nav.dashboard"), currentLoc.t("settings.providers"), currentLoc.t("nav.settings"))
         }
 
         Box(
@@ -161,28 +135,25 @@ fun NenpiApp(graph: AppGraph) {
                         0 -> DashboardScreen(
                             cards = cards,
                             settings = settings,
-                            loc = loc,
+                            loc = currentLoc,
                             refreshing = refreshing,
                             updatedAt = updatedAt,
                             now = now,
                             refreshError = refreshError,
-                            onRefresh = { refresh() },
+                            onRefresh = { viewModel.refresh(context, unknownError) },
                             onOpenProviders = { tab = 1 }
                         )
                         1 -> ProvidersScreen(
                             graph = graph,
                             settings = settings,
-                            loc = loc,
+                            loc = currentLoc,
                             credentialRevision = credentialRevision,
-                            onCredentialsChanged = {
-                                credentialRevision++
-                                scope.launch { updateGlanceWidgets(context) }
-                            }
+                            onCredentialsChanged = { viewModel.onCredentialsChanged(context) }
                         )
                         else -> SettingsScreen(
                             graph = graph,
                             settings = settings,
-                            loc = loc
+                            loc = currentLoc
                         )
                     }
                 }
