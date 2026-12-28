@@ -192,6 +192,9 @@ private fun ProviderCard(
                 if (!planName.isNullOrBlank()) {
                     PlanPill(planName)
                 }
+                if (snapshot?.details?.moat != null) {
+                    PlanPill("MOAT", isMoat = true)
+                }
                 Spacer(Modifier.weight(1f))
                 if (!snapshot?.accountName.isNullOrBlank()) {
                     Text(
@@ -660,15 +663,16 @@ private fun footerColor(level: UsageLevel): Color {
 }
 
 @Composable
-private fun PlanPill(text: String) {
+private fun PlanPill(text: String, isMoat: Boolean = false) {
     val colors = LocalNenpi.current
+    val tint = if (isMoat) colors.orange else colors.accentStart
     Box(
         Modifier
             .padding(start = 8.dp)
             .clip(RoundedCornerShape(8.dp))
-            .background(colors.accentMid.copy(alpha = 0.18f))
+            .background(tint.copy(alpha = 0.18f))
             .padding(horizontal = 7.dp, vertical = 2.dp)
     ) {
-        Text(text.uppercase(), fontSize = 9.sp, fontWeight = FontWeight.SemiBold, color = colors.accentStart, letterSpacing = 0.4.sp)
+        Text(text.uppercase(), fontSize = 9.sp, fontWeight = FontWeight.SemiBold, color = tint, letterSpacing = 0.4.sp)
     }
 }

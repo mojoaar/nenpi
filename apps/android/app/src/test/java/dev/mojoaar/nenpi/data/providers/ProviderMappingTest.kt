@@ -11,6 +11,8 @@ import dev.mojoaar.nenpi.domain.WindowValue
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -101,8 +103,9 @@ class ProviderMappingTest {
                     assertTrue(url.contains("orgId=org-1"))
                     ApiResponse(200, """
                     {"credits":{"monthlyCredits":55,"purchasedCredits":10,"freeCredits":2,"belowThreshold":false,
-                      "creditThreshold":5,"moat":{"interval":"monthly","currentPeriodEnd":1800003600000,
-                      "cancelAtPeriodEnd":false,"savingsTotalUsd":12}},
+                      "creditThreshold":5},
+                     "moat":{"interval":"monthly","currentPeriodEnd":1800003600000,
+                      "cancelAtPeriodEnd":false,"savingsTotalUsd":12,"discounts":[{"percent":20}]},
                      "windowLimits":{
                        "fiveHour":{"used":14.19,"cap":14,"exceeded":true,"resetAt":1800007200000},
                        "weekly":{"used":14.19,"cap":35,"exceeded":false,"resetAt":1800100000000}}}
@@ -128,6 +131,12 @@ class ProviderMappingTest {
         assertEquals(0, BigDecimal("12").compareTo(snapshot.details!!.extraCredits!!.amount))
         assertEquals(1, snapshot.details!!.spendLimits.size)
         assertFalse(snapshot.details!!.balanceUnavailable)
+        val moat = snapshot.details!!.moat
+        assertNotNull(moat)
+        assertEquals("monthly", moat!!.interval)
+        assertEquals(Instant.ofEpochMilli(1800003600000), moat.currentPeriodEnd)
+        assertFalse(moat.cancelAtPeriodEnd)
+        assertEquals(0, BigDecimal("12").compareTo(moat.savings?.amount))
     }
 
     @Test fun commandCodeUsesCreditsPlanIdFallback() {
@@ -143,6 +152,7 @@ class ProviderMappingTest {
         }
         val snapshot = runBlocking { CommandCodeProvider(client).fetch(ProviderCredential("cc-key"), now) }
         assertEquals("GOAT", snapshot.planName)
+        assertNull(snapshot.details?.moat)
     }
 
     @Test fun openCodeMapsBudgetsReadSpendLimit() {

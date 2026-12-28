@@ -55,7 +55,7 @@ enum CommandCodeMapper {
     let purchased = creditsData?.purchasedCredits.map { Money(amount: max(Decimal(0), $0), currency: "USD") }
     let free = creditsData?.freeCredits.map { Money(amount: max(Decimal(0), $0), currency: "USD") }
     let threshold = creditsData?.creditThreshold.map { Money(amount: max(Decimal(0), $0), currency: "USD") }
-    let moat = moatStatus(from: creditsData?.moat)
+    let moat = moatStatus(from: decoded.moat ?? creditsData?.moat)
     let belowThreshold = creditsData?.belowThreshold ?? false
     let details: ProviderDetails? =
       purchased != nil || free != nil || belowThreshold || moat != nil || !orgLimits.isEmpty || nonEmpty(orgID) != nil
@@ -124,6 +124,7 @@ enum CommandCodeMapper {
 
   private struct CreditsResponse: Decodable {
     let credits: Credits?
+    let moat: MoatData?
     let windowLimits: WindowLimits?
   }
 

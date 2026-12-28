@@ -218,9 +218,9 @@ Field mapping:
   monthly plan gauge.
 - `credits.belowThreshold` and `credits.creditThreshold` -> low-credit warning
   and threshold in USD.
-- `credits.moat` -> MOAT membership: `interval`, `currentPeriodEnd` (epoch ms),
-  `cancelAtPeriodEnd`, `savingsTotalUsd`. Presence shows the MOAT badge and
-  savings/renewal line.
+- `moat` (top level, not inside `credits`) -> MOAT membership: `interval`,
+  `currentPeriodEnd` (epoch ms), `cancelAtPeriodEnd`, `savingsTotalUsd`.
+  Presence shows the MOAT badge and savings/renewal line. Ignore `discounts`.
 - Ignore unrelated fields (the string `exceeded` reason, future additions).
 - If no usable windows can be built, fail with `decode`.
 

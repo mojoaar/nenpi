@@ -289,6 +289,12 @@ private fun ProviderHeader(
                 style = TextStyle(color = ColorProvider(colors.muted), fontSize = 10.sp)
             )
         }
+        if (card.snapshot?.details?.moat != null) {
+            Text(
+                text = "  MOAT",
+                style = TextStyle(color = ColorProvider(colors.orange), fontSize = 10.sp)
+            )
+        }
     }
 }
 

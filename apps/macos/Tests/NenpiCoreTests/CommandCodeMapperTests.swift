@@ -38,13 +38,14 @@ struct CommandCodeMapperTests {
         "purchasedCredits": 10.5,
         "freeCredits": 2.25,
         "belowThreshold": true,
-        "creditThreshold": 5,
-        "moat": {
-          "interval": "month",
-          "currentPeriodEnd": 1798627858097,
-          "cancelAtPeriodEnd": true,
-          "savingsTotalUsd": 12.34
-        }
+        "creditThreshold": 5
+      },
+      "moat": {
+        "interval": "month",
+        "currentPeriodEnd": 1798627858097,
+        "cancelAtPeriodEnd": true,
+        "savingsTotalUsd": 12.34,
+        "discounts": [{"percent": 20}]
       },
       "windowLimits": {
         "fiveHour": { "used": 1, "cap": 14, "exceeded": false, "resetAt": 0 }

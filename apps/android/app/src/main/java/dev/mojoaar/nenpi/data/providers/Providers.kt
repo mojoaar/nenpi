@@ -315,7 +315,7 @@ class CommandCodeProvider(private val client: ApiClient) {
     val fiveHour = moneyWindow(WindowId.FIVE_HOUR, limits.obj("fiveHour"), now)
     val weekly = moneyWindow(WindowId.WEEKLY, limits.obj("weekly"), now)
 
-    val moat = credits.obj("moat")?.let { node ->
+    val moat = (creditsRoot.obj("moat") ?: credits.obj("moat"))?.let { node ->
       MoatStatus(
         interval = node.str("interval"),
         currentPeriodEnd = epochMillis(node.long("currentPeriodEnd")),
