@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/mojoaar/nenpi/compare/android-v0.7.0...android-v0.8.0) (2026-12-28)
+
+
+### Features
+
+* **android:** add no-background widget option ([16d9b1b](https://github.com/mojoaar/nenpi/commit/16d9b1b1e5e6bc7e285d35882278188a2ef4af74))
+
 ## [0.7.0](https://github.com/mojoaar/nenpi/compare/android-v0.6.2...android-v0.7.0) (2026-12-28)
 
 
