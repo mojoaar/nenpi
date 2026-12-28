@@ -75,7 +75,7 @@ with local history, archive, and delete is planned for Phase 2.
 
 ![Nenpi Focus Glance widget on Android showing Command Code, OpenCode Go, and DeepSeek API](docs/screenshots/android-widgets.png)
 
-Install the release-signed APK from [GitHub Releases](https://github.com/mojoaar/nenpi/releases/tag/android-v0.7.0):
+Install the release-signed APK from [GitHub Releases](https://github.com/mojoaar/nenpi/releases/tag/android-v0.8.0):
 
 1. Download `Nenpi-android-<version>.apk`.
 2. Allow installs from your browser, open the APK, and confirm installation.
@@ -110,7 +110,7 @@ the release signing environment variables documented in `AGENTS.md`; run
 ### Android
 
 Download `Nenpi-android-<version>.apk` from the
-[Android release](https://github.com/mojoaar/nenpi/releases/tag/android-v0.7.0),
+[Android release](https://github.com/mojoaar/nenpi/releases/tag/android-v0.8.0),
 allow installs from your browser, and open it. The APK is release-signed; keys
 stay on-device in Android Keystore and are not synced with macOS. Uninstall
 older debug-signed builds before upgrading, then re-enter stored provider keys.
