@@ -41,6 +41,9 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.time.Instant
 import dev.mojoaar.nenpi.MainActivity
 import dev.mojoaar.nenpi.NenpiApplication
 import dev.mojoaar.nenpi.data.AppSettings
@@ -71,12 +74,14 @@ data class WidgetData(
 private suspend fun loadWidgetData(context: Context): WidgetData {
     val app = context.applicationContext as NenpiApplication
     val settings = app.graph.settings.settings.first()
-    val localization = Localization.load(context, settings.language)
-    val cached = app.graph.usage.cachedSnapshots()
+    val now = Instant.now()
+    val (localization, cached) = withContext(Dispatchers.IO) {
+        Localization.load(context, settings.language) to app.graph.usage.cachedSnapshots()
+    }
     val cards = ProviderId.ordered
         .filter { it in settings.enabledProviders }
         .map { id ->
-            val snapshot = cached[id]
+            val snapshot = cached[id]?.normalizedAt(now)
             ProviderCardState(
                 provider = id,
                 snapshot = snapshot,

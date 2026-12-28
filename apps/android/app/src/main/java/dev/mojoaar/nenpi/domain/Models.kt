@@ -163,6 +163,30 @@ data class ProviderSnapshot(
         }
       }.thenBy { it.fraction ?: -Double.MAX_VALUE }
     )
+
+  fun normalizedAt(now: Instant): ProviderSnapshot {
+    val updated = windows.map { window ->
+      val resetAt = window.resetAt
+      if (resetAt == null || resetAt.isAfter(now)) {
+        window
+      } else {
+        when (val value = window.value) {
+          is WindowValue.MoneyAmount -> window.copy(
+            value = value.copy(used = BigDecimal.ZERO, remaining = value.cap ?: value.remaining),
+            resetAt = null,
+            isLimited = false
+          )
+          is WindowValue.Percent -> window.copy(
+            value = WindowValue.Percent(0.0),
+            resetAt = null,
+            isLimited = false
+          )
+          is WindowValue.Credits -> window
+        }
+      }
+    }
+    return copy(windows = updated)
+  }
 }
 
 data class ProviderCredential(val apiKey: String, val orgID: String? = null)

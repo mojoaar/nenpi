@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -21,6 +20,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -42,7 +42,9 @@ import dev.mojoaar.nenpi.localization.Localization
 import dev.mojoaar.nenpi.data.SecretAccounts
 import dev.mojoaar.nenpi.domain.ProviderId
 import dev.mojoaar.nenpi.ui.theme.LocalNenpi
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 internal fun ProvidersScreen(
@@ -56,10 +58,16 @@ internal fun ProvidersScreen(
     val scope = rememberCoroutineScope()
     val inputs = remember { mutableStateMapOf<ProviderId, String>() }
     val savedFlag = remember { mutableStateMapOf<ProviderId, Boolean>() }
-    val hasKeyByProvider = remember(credentialRevision) {
-        ProviderId.ordered.associateWith { graph.credentials.hasKey(it) }
+    var hasKeyByProvider by remember { mutableStateOf<Map<ProviderId, Boolean>>(emptyMap()) }
+    var orgInput by remember { mutableStateOf("") }
+    LaunchedEffect(credentialRevision) {
+        val (keys, org) = withContext(Dispatchers.IO) {
+            ProviderId.ordered.associateWith { graph.credentials.hasKey(it) } to
+                (graph.credentials.organizationID() ?: "")
+        }
+        hasKeyByProvider = keys
+        orgInput = org
     }
-    var orgInput by remember(credentialRevision) { mutableStateOf(graph.credentials.organizationID() ?: "") }
 
     Column(
         Modifier
@@ -82,8 +90,6 @@ internal fun ProvidersScreen(
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(loc.t(provider.labelKey), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = colors.text, modifier = Modifier.weight(1f))
-                        Text(if (enabled) "ON" else "OFF", fontSize = 10.sp, color = colors.muted)
-                        Spacer(Modifier.width(6.dp))
                         Switch(
                             checked = enabled,
                             onCheckedChange = { value ->
@@ -107,9 +113,9 @@ internal fun ProvidersScreen(
                         onValueChange = { inputs[provider] = it },
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text(loc.t("settings.apiKey")) },
-                        placeholder = { Text(loc.t(keyHint(provider))) },
+                        placeholder = { Text(keyHint(provider, loc)) },
                         visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
                         singleLine = true
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -117,21 +123,29 @@ internal fun ProvidersScreen(
                             onClick = {
                                 val value = (inputs[provider] ?: "").trim()
                                 if (value.isNotEmpty()) {
-                                    graph.secrets.save(secretAccount(provider), value)
-                                    inputs[provider] = ""
-                                    savedFlag[provider] = true
-                                    onCredentialsChanged()
+                                    scope.launch {
+                                        withContext(Dispatchers.IO) {
+                                            graph.secrets.save(SecretAccounts.forProvider(provider), value)
+                                        }
+                                        inputs[provider] = ""
+                                        savedFlag[provider] = true
+                                        onCredentialsChanged()
+                                    }
                                 }
                             },
                             enabled = !inputs[provider].isNullOrBlank()
                         ) { Text(loc.t("action.save")) }
                         if (hasKey) {
                             TextButton(onClick = {
-                                graph.secrets.delete(secretAccount(provider))
-                                if (provider == ProviderId.OPEN_CODE_GO) graph.secrets.delete(SecretAccounts.OPEN_CODE_ORG_ID)
-                                graph.usage.removeCachedSnapshot(provider)
-                                savedFlag[provider] = false
-                                onCredentialsChanged()
+                                scope.launch {
+                                    withContext(Dispatchers.IO) {
+                                        graph.secrets.delete(SecretAccounts.forProvider(provider))
+                                        if (provider == ProviderId.OPEN_CODE_GO) graph.secrets.delete(SecretAccounts.OPEN_CODE_ORG_ID)
+                                    }
+                                    graph.usage.removeCachedSnapshot(provider)
+                                    savedFlag[provider] = false
+                                    onCredentialsChanged()
+                                }
                             }) { Text(loc.t("action.remove")) }
                         }
                         if (savedFlag[provider] == true) {
@@ -155,9 +169,13 @@ internal fun ProvidersScreen(
                             Button(
                                 onClick = {
                                     val trimmed = orgInput.trim()
-                                    if (trimmed.isEmpty()) graph.secrets.delete(SecretAccounts.OPEN_CODE_ORG_ID)
-                                    else graph.secrets.save(SecretAccounts.OPEN_CODE_ORG_ID, trimmed)
-                                    onCredentialsChanged()
+                                    scope.launch {
+                                        withContext(Dispatchers.IO) {
+                                            if (trimmed.isEmpty()) graph.secrets.delete(SecretAccounts.OPEN_CODE_ORG_ID)
+                                            else graph.secrets.save(SecretAccounts.OPEN_CODE_ORG_ID, trimmed)
+                                        }
+                                        onCredentialsChanged()
+                                    }
                                 }
                             ) { Text(loc.t("action.save")) }
                         }
@@ -169,14 +187,8 @@ internal fun ProvidersScreen(
     }
 }
 
-private fun keyHint(provider: ProviderId): String = when (provider) {
+private fun keyHint(provider: ProviderId, loc: Localization): String = when (provider) {
     ProviderId.COMMAND_CODE -> "COMMAND_CODE_API_KEY"
-    ProviderId.OPEN_CODE_GO -> "OpenCode Go API key"
+    ProviderId.OPEN_CODE_GO -> loc.t("settings.openCodeKey")
     ProviderId.DEEP_SEEK -> "DEEPSEEK_API_KEY"
-}
-
-private fun secretAccount(provider: ProviderId): String = when (provider) {
-    ProviderId.COMMAND_CODE -> SecretAccounts.COMMAND_CODE
-    ProviderId.OPEN_CODE_GO -> SecretAccounts.OPEN_CODE_GO
-    ProviderId.DEEP_SEEK -> SecretAccounts.DEEP_SEEK
 }

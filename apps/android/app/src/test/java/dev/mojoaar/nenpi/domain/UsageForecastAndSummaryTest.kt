@@ -101,4 +101,33 @@ class UsageForecastAndSummaryTest {
         assertEquals("oc-key", oc?.apiKey)
         assertEquals("org-123", oc?.orgID)
     }
+
+    @Test fun normalizedAtResetsExpiredWindowsAndClearsLimit() {
+        val expiredReset = now.minusSeconds(60)
+        val futureReset = now.plusSeconds(600)
+        val snapshot = ProviderSnapshot(
+            provider = ProviderId.COMMAND_CODE,
+            updatedAt = now.minusSeconds(1200),
+            windows = listOf(
+                UsageWindow(WindowId.FIVE_HOUR, WindowValue.Percent(100.0), resetAt = expiredReset, isLimited = true),
+                UsageWindow(WindowId.WEEKLY, WindowValue.MoneyAmount(java.math.BigDecimal("15"), java.math.BigDecimal("20")), resetAt = expiredReset, isLimited = true),
+                UsageWindow(WindowId.MONTHLY, WindowValue.Percent(42.0), resetAt = futureReset, isLimited = false)
+            )
+        )
+
+        val normalized = snapshot.normalizedAt(now)
+        val fiveHour = normalized.windows[0]
+        assertEquals(UsageLevel.NORMAL, fiveHour.level)
+        assertEquals(0.0, (fiveHour.value as WindowValue.Percent).points, 0.001)
+        assertNull(fiveHour.resetAt)
+
+        val weekly = normalized.windows[1]
+        assertEquals(UsageLevel.NORMAL, weekly.level)
+        assertEquals(java.math.BigDecimal.ZERO, (weekly.value as WindowValue.MoneyAmount).used)
+        assertNull(weekly.resetAt)
+
+        val monthly = normalized.windows[2]
+        assertEquals(42.0, (monthly.value as WindowValue.Percent).points, 0.001)
+        assertEquals(futureReset, monthly.resetAt)
+    }
 }

@@ -60,7 +60,9 @@ import dev.mojoaar.nenpi.domain.ThemeColor
 import dev.mojoaar.nenpi.domain.ThemeMode
 import dev.mojoaar.nenpi.domain.WidgetBackground
 import dev.mojoaar.nenpi.ui.theme.LocalNenpi
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 internal fun SettingsScreen(graph: AppGraph, settings: AppSettings, loc: Localization) {
@@ -76,7 +78,7 @@ internal fun SettingsScreen(graph: AppGraph, settings: AppSettings, loc: Localiz
             notificationDenied = false
             scope.launch {
                 graph.settings.setLimitNotificationsEnabled(true)
-                graph.notifications.seedFromCurrentSnapshots()
+                withContext(Dispatchers.IO) { graph.notifications.seedFromCurrentSnapshots() }
             }
         } else {
             notificationDenied = true
@@ -227,7 +229,7 @@ internal fun SettingsScreen(graph: AppGraph, settings: AppSettings, loc: Localiz
                 if (!enabled) {
                     scope.launch {
                         graph.settings.setLimitNotificationsEnabled(false)
-                        graph.notifications.onNotificationsDisabled()
+                        withContext(Dispatchers.IO) { graph.notifications.onNotificationsDisabled() }
                     }
                 } else if (Build.VERSION.SDK_INT < 33 ||
                     ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
@@ -235,7 +237,7 @@ internal fun SettingsScreen(graph: AppGraph, settings: AppSettings, loc: Localiz
                 ) {
                     scope.launch {
                         graph.settings.setLimitNotificationsEnabled(true)
-                        graph.notifications.seedFromCurrentSnapshots()
+                        withContext(Dispatchers.IO) { graph.notifications.seedFromCurrentSnapshots() }
                     }
                 } else {
                     permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)

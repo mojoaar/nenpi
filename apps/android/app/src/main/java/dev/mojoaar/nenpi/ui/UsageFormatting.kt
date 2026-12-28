@@ -5,11 +5,13 @@ import dev.mojoaar.nenpi.localization.Localization
 import dev.mojoaar.nenpi.domain.Money
 import dev.mojoaar.nenpi.domain.ProviderId
 import dev.mojoaar.nenpi.domain.ProviderSnapshot
+import dev.mojoaar.nenpi.domain.SpendLimit
 import dev.mojoaar.nenpi.domain.UsageForecast
 import dev.mojoaar.nenpi.domain.UsageLevel
 import dev.mojoaar.nenpi.domain.UsageWindow
 import dev.mojoaar.nenpi.domain.WindowValue
 import dev.mojoaar.nenpi.domain.openCodePlanBadgeText
+import java.math.BigDecimal
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.ZoneId
@@ -31,7 +33,20 @@ internal fun formatMoney(money: Money): String {
     }
 }
 
-internal fun formatPercent(points: Double): String = String.format(Locale.US, "%.0f%%", floor(points))
+internal fun formatPercent(points: Double): String {
+    if (!points.isFinite()) return "-"
+    return String.format(Locale.US, "%.0f%%", maxOf(0.0, floor(points)))
+}
+
+internal fun spendLimitValueText(limit: SpendLimit, loc: Localization, showDollars: Boolean): String {
+    val cap = limit.limit.amount
+    return if (!showDollars && cap > BigDecimal.ZERO) {
+        val percent = (limit.spent.amount.toDouble() / cap.toDouble()) * 100.0
+        formatPercent(percent)
+    } else {
+        loc.t("window.of", formatMoney(limit.spent), formatMoney(limit.limit))
+    }
+}
 
 internal fun formatTime(instant: Instant): String =
     DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault()).format(instant)

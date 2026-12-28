@@ -19,6 +19,12 @@ object SecretAccounts {
     const val OPEN_CODE_GO = "openCodeGo"
     const val OPEN_CODE_ORG_ID = "openCodeGo.orgID"
     const val DEEP_SEEK = "deepSeek"
+
+    fun forProvider(provider: dev.mojoaar.nenpi.domain.ProviderId): String = when (provider) {
+        dev.mojoaar.nenpi.domain.ProviderId.COMMAND_CODE -> COMMAND_CODE
+        dev.mojoaar.nenpi.domain.ProviderId.OPEN_CODE_GO -> OPEN_CODE_GO
+        dev.mojoaar.nenpi.domain.ProviderId.DEEP_SEEK -> DEEP_SEEK
+    }
 }
 
 interface SecretStore {

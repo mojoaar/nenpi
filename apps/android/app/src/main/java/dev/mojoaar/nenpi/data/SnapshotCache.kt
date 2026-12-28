@@ -1,6 +1,7 @@
 package dev.mojoaar.nenpi.data
 
 import android.content.Context
+import android.util.Log
 import dev.mojoaar.nenpi.domain.MoatStatus
 import dev.mojoaar.nenpi.domain.Money
 import dev.mojoaar.nenpi.domain.PrepaidBalanceBreakdown
@@ -87,6 +88,7 @@ class SnapshotCache(private val file: File) {
 
   private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
+  @Synchronized
   fun load(): Map<ProviderId, ProviderSnapshot> {
     if (!file.exists()) return emptyMap()
     return try {
@@ -122,11 +124,13 @@ class SnapshotCache(private val file: File) {
         )
         provider to snapshot
       }.toMap()
-    } catch (_: Exception) {
+    } catch (error: Exception) {
+      runCatching { Log.w("NenpiSnapshotCache", "Failed to load snapshot cache", error) }
       emptyMap()
     }
   }
 
+  @Synchronized
   fun save(snapshots: Map<ProviderId, ProviderSnapshot>): Boolean {
     return try {
       file.parentFile?.mkdirs()
@@ -136,11 +140,13 @@ class SnapshotCache(private val file: File) {
       if (file.exists()) file.delete()
       temp.renameTo(file)
       true
-    } catch (_: Exception) {
+    } catch (error: Exception) {
+      runCatching { Log.w("NenpiSnapshotCache", "Failed to save snapshot cache", error) }
       false
     }
   }
 
+  @Synchronized
   fun remove(provider: ProviderId): Boolean {
     val current = load().toMutableMap()
     if (current.remove(provider) == null) return true
