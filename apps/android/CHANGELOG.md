@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.2](https://github.com/mojoaar/nenpi/compare/android-v0.6.1...android-v0.6.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* **providers:** parse top-level MOAT membership ([54e63f0](https://github.com/mojoaar/nenpi/commit/54e63f03779d059e267bea03c3057bcba0464811))
+
 ## [0.6.1](https://github.com/mojoaar/nenpi/compare/android-v0.6.0...android-v0.6.1) (2026-12-27)
 
 
