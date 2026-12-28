@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.1](https://github.com/mojoaar/nenpi/compare/android-v0.8.0...android-v0.8.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **android:** resolve audit bugs, harden storage, and preserve dashboard state ([6ac88ca](https://github.com/mojoaar/nenpi/commit/6ac88ca72b721e15420d7bc734c94616163b8a15))
+* **android:** resolve audit bugs, harden storage, and preserve dashboard state ([dc07787](https://github.com/mojoaar/nenpi/commit/dc077870a340f3c16c719e3e577cf9ad176ffa79))
+
 ## [0.8.0](https://github.com/mojoaar/nenpi/compare/android-v0.7.0...android-v0.8.0) (2026-12-28)
 
 
