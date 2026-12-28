@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/mojoaar/nenpi/compare/android-v0.6.2...android-v0.7.0) (2026-12-28)
+
+
+### Features
+
+* **android:** sign public release APKs ([cc908aa](https://github.com/mojoaar/nenpi/commit/cc908aabeea8df42dc67b8d43efc62788ed75bc1))
+
 ## [0.6.2](https://github.com/mojoaar/nenpi/compare/android-v0.6.1...android-v0.6.2) (2026-12-28)
 
 
