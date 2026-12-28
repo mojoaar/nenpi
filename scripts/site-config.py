@@ -50,7 +50,7 @@ def release_download_url(
         return f"https://github.com/mojoaar/nenpi/releases/download/macos-v{macos_version}/Nenpi-{macos_version}.zip"
     return (
         "https://github.com/mojoaar/nenpi/releases/download/"
-        f"android-v{android_version}/Nenpi-android-{android_version}-debug.apk"
+        f"android-v{android_version}/Nenpi-android-{android_version}.apk"
     )
 
 

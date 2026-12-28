@@ -93,18 +93,25 @@ the Android resource parser.
   `python3 scripts/app-size.py --check`.
 - Release artifacts come from GitHub Releases only: no App Store, no Sparkle.
 - macOS release asset: `Nenpi-<macos-version>.zip` on `macos-v<version>`.
-  Android release asset: `Nenpi-android-<android-version>-debug.apk` on
+  Android release asset: `Nenpi-android-<android-version>.apk` on
   `android-v<version>`.
 - GitHub-hosted runners can queue indefinitely. If `release.yml` does not
   attach the macOS zip, build locally with `bash apps/macos/scripts/build-app.sh`,
   verify it, and upload `dist/Nenpi-X.Y.Z.zip` with
   `gh release upload macos-vX.Y.Z dist/Nenpi-X.Y.Z.zip --clobber`.
-- Build and upload the Android APK manually until a stable release signing key
-  exists: under `apps/android` run `./gradlew :app:testDebugUnitTest :app:assembleDebug`,
-  copy the APK to `dist/Nenpi-android-<version>-debug.apk`, verify it, and run
-  `gh release upload android-vX.Y.Z dist/Nenpi-android-X.Y.Z-debug.apk --clobber`.
-  Do not let hosted runners upload debug-signed APKs because their generated
-  debug keystore differs and breaks in-place app updates.
+- Build and upload the Android release APK manually with the dedicated release
+  signing key. On this machine the keystore and `signing.env` live in
+  `~/.config/nenpi/android-release/` (mode 600, outside the repo); the env file
+  sets `NENPI_ANDROID_KEYSTORE`, `NENPI_ANDROID_KEYSTORE_PASSWORD`,
+  `NENPI_ANDROID_KEY_ALIAS`, and `NENPI_ANDROID_KEY_PASSWORD`. Source it, run
+  `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease` under
+  `apps/android`, copy `app-release.apk` to `dist/Nenpi-android-<version>.apk`,
+  verify the signature with `apksigner verify --print-certs` and badging with
+  `aapt2 dump badging`, then run
+  `gh release upload android-vX.Y.Z dist/Nenpi-android-X.Y.Z.apk --clobber`.
+  Never commit the keystore or passwords. Older debug-signed installs must be
+  uninstalled before installing a release-signed APK; stored provider keys are
+  lost and must be re-entered.
 
 ## Secrets
 

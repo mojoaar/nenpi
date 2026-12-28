@@ -60,9 +60,9 @@ OpenCode org spend limits, provider dashboard links, configurable auto refresh
 reset. Pull to refresh, an optional refresh-on-open setting, Auto/Light/Dark
 theme mode, 8 languages, a selectable theme and app icon palette (Petrol,
 Purple, Yellow, Blue, Red, or Black), and solid or see-through widget
-backgrounds are included. Keys are entered on-device and stored with Android
-on-device and stored with Android Keystore; there is no macOS-to-Android
-credential sync. Phase 1 covers usage and widgets, and a daily DeepSeek chat
+backgrounds are included. Keys are entered in **Providers** and stored
+on-device with Android Keystore; there is no macOS-to-Android credential sync.
+Phase 1 covers usage and widgets, and a daily DeepSeek chat
 with local history, archive, and delete is planned for Phase 2.
 
 ![Nenpi Android dashboard with Cards style and reset dates](docs/screenshots/android-dashboard.png)
@@ -71,11 +71,15 @@ with local history, archive, and delete is planned for Phase 2.
 
 ![Nenpi Focus Glance widget on Android showing Command Code, OpenCode Go, and DeepSeek API](docs/screenshots/android-widgets.png)
 
-Install the debug-signed APK from [GitHub Releases](https://github.com/mojoaar/nenpi/releases/tag/android-v0.6.2):
+Install the release-signed APK from [GitHub Releases](https://github.com/mojoaar/nenpi/releases/tag/android-v0.7.0):
 
-1. Download `Nenpi-android-<version>-debug.apk`.
+1. Download `Nenpi-android-<version>.apk`.
 2. Allow installs from your browser, open the APK, and confirm installation.
 3. Open Nenpi, enable providers and enter your API keys in **Providers**.
+
+If an earlier debug-signed APK is installed, uninstall it first because Android
+rejects the signature change. Uninstalling clears stored provider keys, so
+enter them again after installing.
 
 Build and test from `apps/android` with Android Studio's bundled JBR and an
 Android SDK (on this machine Homebrew's command-line tools live at
@@ -91,17 +95,21 @@ cd apps/android
 On this repo's exFAT volume, `settings.gradle.kts` redirects Gradle build
 outputs to `java.io.tmpdir/nenpi-android-build` so AppleDouble `._*` files do
 not break the Android resource parser. The debug APK is written under that
-temp build root at `app/outputs/apk/debug/app-debug.apk`.
+temp build root at `app/outputs/apk/debug/app-debug.apk`. Release builds need
+the release signing environment variables documented in `AGENTS.md`; run
+`./gradlew :app:assembleRelease` and copy the APK from
+`app/outputs/apk/release/app-release.apk`.
 
 ## Install
 
 
 ### Android
 
-Download `Nenpi-android-<version>-debug.apk` from the
-[Android release](https://github.com/mojoaar/nenpi/releases/tag/android-v0.6.2),
-allow installs from your browser, and open it. The APK is debug-signed; keys
-stay on-device in Android Keystore and are not synced with macOS.
+Download `Nenpi-android-<version>.apk` from the
+[Android release](https://github.com/mojoaar/nenpi/releases/tag/android-v0.7.0),
+allow installs from your browser, and open it. The APK is release-signed; keys
+stay on-device in Android Keystore and are not synced with macOS. Uninstall
+older debug-signed builds before upgrading, then re-enter stored provider keys.
 
 ### macOS
 
