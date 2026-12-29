@@ -77,5 +77,7 @@
   "Android APK": "Android-APK",
   "Download": "Hämta",
   "from GitHub Releases, allow installs from your browser, and open it. Add your keys in": "från GitHub Releases, tillåt installation från din webbläsare och öppna filen. Lägg till dina nycklar under",
-  "Providers": "Leverantörer"
+  "Providers": "Leverantörer",
+  "Download Nenpi for macOS": "Ladda ner Nenpi för macOS",
+  "Download Nenpi for Android": "Ladda ner Nenpi för Android"
 }

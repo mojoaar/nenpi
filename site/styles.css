@@ -211,6 +211,20 @@ a { color: inherit; }
   margin-bottom: 16px;
 }
 
+.store-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.store-badges img {
+  display: block;
+  height: 44px;
+  width: auto;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;

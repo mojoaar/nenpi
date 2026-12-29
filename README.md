@@ -4,6 +4,9 @@
   <a href='https://nenpi.en.uptodown.com/mac' title='Download Nenpi for macOS'>
     <img src='https://stc.utdstc.com/img/mediakit/download-gio-small.png' alt='Download Nenpi for macOS'>
   </a>
+  <a href='https://nenpi.en.uptodown.com/android' title='Download Nenpi for Android'>
+    <img src='https://stc.utdstc.com/img/mediakit/download-aao-small.png' alt='Download Nenpi for Android'>
+  </a>
 </p>
 
 # Nenpi (燃費)
