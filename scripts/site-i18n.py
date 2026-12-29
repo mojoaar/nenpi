@@ -154,7 +154,7 @@ def alternates_block() -> str:
 
 
 def localize_assets(source: str) -> str:
-    source = source.replace('href="styles.css"', 'href="/styles.css"')
+    source = re.sub(r'href="styles\.css(\?[^"]*)?"', r'href="/styles.css\1"', source)
     source = source.replace('src="app.js"', 'src="/app.js"')
     source = re.sub(r'(href|src)="assets/', r'\1="/assets/', source)
     return source
